@@ -1,0 +1,25 @@
+{
+  "downloaded_at_utc": "2026-12-12T21:00:11+00:00",
+  "series": {
+    "cz_gdp_real_sa.csv": {
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/namq_10_gdp?geo=CZ&unit=CLV20_MNAC&s_adj=SCA&na_item=B1GQ&format=JSON&lang=en",
+      "eurostat_label": "Gross domestic product (GDP) and main components (output, expenditure and income) - quarterly data",
+      "eurostat_updated": "2026-12-09T23:00:00+0100",
+      "first": "1995Q1",
+      "last": "2026Q3",
+      "n_obs": 127
+    },
+    "cz_cpi_monthly.csv": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CZECPIALLMINMEI",
+      "first": "1991-01",
+      "last": "2025-04",
+      "n_obs": 412
+    },
+    "cz_repo_changes.csv": {
+      "url": "https://www.cnb.cz/cs/casto-kladene-dotazy/.galleries/vyvoj_repo_historie.txt",
+      "first": "1995-12-08",
+      "last": "2026-11-06",
+      "n_changes": 118
+    }
+  }
+}
