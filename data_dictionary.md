@@ -47,3 +47,5 @@ Průměry před centrováním (2001Q1-2012Q4): `outputgap` 0,058; `inflationq` 2
 ## Eurozóna
 
 Doplní Osoba 4 ve stejné struktuře (reálný HDP SCA, HICP, sazba hlavních refinančních operací ECB). Pro kontrolu sezónního očištění lze použít oficiální SA HICP ECB, řada `ICP.M.U2.Y.000000.3.INX`.
+
+Poznámka k sazbě MRO: od 28. 6. 2000 do 14. 10. 2008 probíhaly hlavní refinanční operace jako tendry s proměnnou sazbou a ECB vyhlašovala jen minimální nabídkovou sazbu. Do sloupce „Úpravy“ uvést, která sazba byla pro toto období použita (viz `DECISIONS.md`, D9).

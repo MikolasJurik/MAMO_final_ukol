@@ -11,6 +11,10 @@ Stahuje tri rady beze zmeny hodnot a uklada je do data_raw/:
 
 Metadata stazeni (URL, cas stazeni, vintage Eurostatu) -> download_log_cz.json
 
+POZOR: skript prepisuje surove soubory. Data projektu jsou zmrazena k vintage v
+download_log_cz.json (12. 12. 2026) a jsou v gitu. Novy beh by po revizich Eurostatu
+zmenil vysledky, proto pro replikaci NESPOUSTET znovu, pouzit ulozene CSV.
+
 Spusteni (z korene repa):  python data_raw/download_cz.py
 Zavislosti: Python 3.9+, pandas
 """
@@ -42,6 +46,11 @@ def fetch(url: str) -> bytes:
 def download_gdp() -> tuple[pd.DataFrame, dict]:
     """Eurostat JSON-stat -> tabulka (quarter, gdp_real_mczk, flag)."""
     d = json.loads(fetch(URL_GDP))
+    # JSON-stat ma ploche indexovani pres vsechny dimenze. Pozice v "value" se rovna
+    # poradi casu jen tehdy, kdyz maji vsechny ostatni dimenze velikost 1.
+    other = {k: s for k, s in zip(d["id"], d["size"]) if k != "time"}
+    if any(s != 1 for s in other.values()):
+        raise ValueError(f"Eurostat vratil vic nez jednu radu, velikosti dimenzi: {other}")
     time_index = d["dimension"]["time"]["category"]["index"]  # {"2000-Q1": 0, ...}
     values = d["value"]
     status = d.get("status", {})

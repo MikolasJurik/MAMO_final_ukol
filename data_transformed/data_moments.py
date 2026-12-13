@@ -8,7 +8,7 @@ Vystupy v results/data/:
   xx_data_series.pdf/.png        transformovane rady za zakladni vzorek (necentrovane)
   xx_inflation_sa_vs_nsa.pdf/.png  inflace s/bez sezonniho ocisteni (podklad k DECISIONS.md D5)
 
-Momenty: SD, autokorelace lag 1 a parove korelace se pocitaji z centrovanych rad
+Momenty: SD, autokorelace lag 1 (klasicka ACF, viz acf1) a parove korelace se pocitaji z centrovanych rad
 xx_obs.csv (centrovani je nemeni); prumery jsou prumery pred centrovanim.
 
 Spusteni z korene repa:  python data_transformed/data_moments.py CZ
@@ -29,6 +29,10 @@ IN_DIR = ROOT / "data_transformed"
 OUT_DIR = ROOT / "results" / "data"
 
 COUNTRY_NAMES = {"CZ": "Česká republika", "EA": "Eurozóna"}
+SOURCES = {
+    "CZ": "ČSÚ (Eurostat), OECD MEI, ČNB",
+    "EA": "Eurostat, ECB",  # Osoba 4 upresni podle skutecne pouzitych zdroju
+}
 VARS = ["outputgap", "inflationq", "interest"]
 LABELS = {
     "outputgap": "Mezera výstupu (% odchylka HDP od trendu)",
@@ -62,6 +66,18 @@ def quarter_to_time(dates: pd.Series) -> pd.DatetimeIndex:
 
 # ---------------------------------------------------------------- momenty
 
+def acf1(x: pd.Series) -> float:
+    """Autokorelace lag 1, klasicky odhad ACF: sum((x_t - m)(x_{t-1} - m)) / sum((x_t - m)^2).
+
+    Spolecny prumer a rozptyl cele rady, stejna definice jako populacni autokorelace
+    v Dynare. pandas.Series.autocorr() pocita Pearsonovu korelaci dvou posunutych
+    podvzorku zvlast, coz u trendujicich rad (sazba 2001-2012) vychazi vyrazne vys.
+    Pro modelove momenty ze simulace se musi pouzit stejna funkce.
+    """
+    d = x.dropna() - x.dropna().mean()
+    return float((d.iloc[1:].values * d.iloc[:-1].values).sum() / (d.values ** 2).sum())
+
+
 def compute_moments(obs: pd.DataFrame, means: pd.Series) -> pd.DataFrame:
     rows = []
     for v in VARS:
@@ -69,7 +85,7 @@ def compute_moments(obs: pd.DataFrame, means: pd.Series) -> pd.DataFrame:
     for v in VARS:
         rows.append((f"SD {v}", obs[v].std(ddof=1)))
     for v in VARS:
-        rows.append((f"Autokorelace {v} lag 1", obs[v].autocorr(1)))
+        rows.append((f"Autokorelace {v} lag 1", acf1(obs[v])))
     for a, b in [("outputgap", "inflationq"), ("outputgap", "interest"), ("inflationq", "interest")]:
         rows.append((f"Corr({a}, {b})", obs[a].corr(obs[b])))
     return pd.DataFrame(rows, columns=["moment", "value"])
@@ -92,7 +108,7 @@ def moments_tex(obs: pd.DataFrame, means: pd.Series, country: str, sample: str) 
         r"\hline",
         "Průměr před centrováním & " + " & ".join(fmt(means[v]) for v in VARS) + r" \\",
         "Směrodatná odchylka & " + " & ".join(fmt(obs[v].std(ddof=1)) for v in VARS) + r" \\",
-        "Autokorelace (lag 1) & " + " & ".join(fmt(obs[v].autocorr(1)) for v in VARS) + r" \\",
+        "Autokorelace (lag 1) & " + " & ".join(fmt(acf1(obs[v])) for v in VARS) + r" \\",
         r"\hline",
         r"\multicolumn{4}{l}{Korelace} \\",
         "Mezera výstupu & 1 & " + fmt(corr.loc["outputgap", "inflationq"]) + " & "
@@ -127,7 +143,7 @@ def plot_series(full: pd.DataFrame, sample_mask: pd.Series, country: str, sample
     )
     fig.text(
         0.01, 0.005,
-        "Zdroj: ČSÚ (Eurostat), OECD MEI, ČNB; vlastní výpočty. Řady před centrováním.",
+        f"Zdroj: {SOURCES.get(country, '?')}; vlastní výpočty. Řady před centrováním.",
         fontsize=8, color=TEXT2,
     )
     fig.tight_layout(rect=(0, 0.02, 1, 0.97))
