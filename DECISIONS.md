@@ -11,7 +11,7 @@ Rozhodnutí, která doplňují nebo zpřesňují PLAN.md. Každé rozhodnutí uv
 | D5 | Sezónní očištění cenového indexu metodou X-13ARIMA-SEATS (dříve STL) | Osoba 2 | návrh |
 | D6 | Formát vstupního CSV pro Dynare | Osoba 2 | návrh, ověří Osoba 3 |
 | D7 | Odhad autokorelace: klasická ACF | Osoba 2 (po nezávislé kontrole) | návrh, týká se i Osoby 4 |
-| D8 | Surová data zmrazena k vintage 12. 12. 2026 | Osoba 2 | návrh |
+| D8 | Surová data zmrazena k vintage 12. 12. 2026 (ČR) a 16. 12. 2026 (EA) | Osoba 2 | návrh |
 | D9 | Známá omezení transformace (do paperu) | Osoba 2 | návrh, zapracuje Osoba 1 |
 | D10 | Data EA stahuje Osoba 2, kontroluje Osoba 4 | Osoba 2 | návrh, odsouhlasí Osoba 4 |
 | D11 | Eurozóna v proměnlivém složení, sazba MRO včetně minimální nabídkové sazby | Osoba 2 | návrh, ověří Osoba 4 |
@@ -30,7 +30,7 @@ Podrobnosti v `data_dictionary.md`.
 
 ## D3 Čtvrtletní průměr sazby přes denní řadu
 
-ČNB publikuje jen data změn sazby. Ze seznamu změn se vytvoří denní schodovitá řada (sazba platí od dne změny do další změny) a ta se zprůměruje přes kalendářní dny čtvrtletí. Je to přesnější než průměr tří měsíčních hodnot. Stejný postup se hodí i pro sazbu MRO ECB, která se také mění skokově.
+ČNB publikuje jen data změn sazby. Ze seznamu změn se vytvoří denní schodovitá řada (sazba platí od dne změny do další změny) a ta se zprůměruje přes kalendářní dny čtvrtletí. Je to přesnější než průměr tří měsíčních hodnot. Stejný postup se používá i pro sazbu MRO ECB, která se také mění skokově (D11).
 
 ## D4 Okno HP filtru 2000Q1-2019Q4
 
@@ -49,7 +49,9 @@ Plán říká aplikovat HP filtr na celou dodanou délku surových dat, která m
 
 Odlehlé hodnoty se při odhadu sezónní složky vyřadí, ale v očištěné řadě zůstávají, takže jednorázové cenové skoky nejsou považovány za sezónnost. Pro ČR X-13 zvolil model (1 1 0)(0 1 1) a jako odlehlou hodnotu označil posun úrovně v lednu 2008 (`LS2008.Jan`, t = 6,0). Skok v lednu 2012 jako odlehlou hodnotu neoznačil, ale sezónní faktor pro leden se v letech 2005-2014 drží mezi 1,0028 a 1,0040, takže jej do sezónnosti nepřenáší. Úplný výstup X-13 je v `data_transformed/cz_x13_output.txt`.
 
-Oficiální SA řada CPI pro ČR neexistuje, proto se stejná metoda použije i pro EA, aby byly obě ekonomiky srovnatelné. Pro EA lze výsledek zkontrolovat proti SA HICP ECB (`ICP.M.U2.Y.000000.3.INX`). Program je v `tools/x13as/x13as_ascii.exe` (Windows). Na Linuxu nebo macOS je potřeba binárka `x13as` a cesta k její složce v proměnné prostředí `X13PATH`.
+Oficiální SA řada CPI pro ČR neexistuje, proto se stejná metoda používá i pro EA, aby byly obě ekonomiky srovnatelné. Výsledek pro EA je zkontrolován proti oficiálnímu SA HICP ECB (`ICP.M.U2.Y.000000.3.INX`), viz níže.
+
+**Program X-13 není v repozitáři.** Hotová data (`XX_obs.csv` a ostatní výstupy) v gitu jsou, takže pro práci s nimi program potřeba není. Pouze pro nový běh `transform_data.py` je nutné stáhnout `x13as_ascii-v1-1-b62.zip` z https://www2.census.gov/software/x-13arima-seats/x13as/windows/program-archives/ a rozbalit do `tools/x13as/` (Windows). Na Linuxu nebo macOS je potřeba binárka `x13as` a cesta k její složce v proměnné prostředí `X13PATH`. Skript při chybějícím programu vypíše tento návod.
 
 **Dopad (ČR, 2001Q1-2012Q4):**
 
@@ -86,14 +88,14 @@ Autokorelace lag 1 v datových momentech (`data_moments.py`, funkce `acf1`) se p
 
 Klasická ACF odpovídá definici populační autokorelace, kterou vrací Dynare. **Pro modelové momenty ze simulace (část 11.1) se musí použít stejná funkce `acf1`**, a to pro ČR i EA, jinak srovnání data vs. model není konzistentní.
 
-## D8 Surová data zmrazena k vintage 12. 12. 2026
+## D8 Surová data zmrazena k vintage 12. 12. 2026 (ČR) a 16. 12. 2026 (EA)
 
-`download_cz.py` při spuštění surové CSV přepíše. Eurostat HDP průběžně reviduje, takže nový běh by mohl tiše změnit výsledky. Pro replikaci se proto používají CSV uložená v gitu (vintage v `download_log_cz.json`) a skript pro stažení se znovu nespouští. Skript nově také ověřuje, že Eurostat vrátil právě jednu řadu (jinak by indexování JSON-stat přiřadilo hodnoty ke špatným čtvrtletím). Kontrolní stažení 13. 12. 2026 dalo pro 2000-2019 shodné hodnoty HDP.
+`download_cz.py` i `download_ea.py` při spuštění surové CSV přepíšou. Eurostat HDP průběžně reviduje, takže nový běh by mohl tiše změnit výsledky. Pro replikaci se proto používají CSV uložená v gitu (vintage v `download_log_cz.json` a `download_log_ea.json`) a skripty pro stažení se znovu nespouštějí. Oba skripty také ověřují, že Eurostat vrátil právě jednu řadu (jinak by indexování JSON-stat přiřadilo hodnoty ke špatným čtvrtletím). Kontrolní stažení 13. 12. 2026 dalo pro 2000-2019 shodné hodnoty HDP.
 
 ## D9 Známá omezení transformace (do paperu)
 
 1. **Dvoustranné filtry.** HP filtr i sezónní očištění (X-13, klouzavé průměry X-11) jsou dvoustranné, takže hodnoty za 2001-2012 částečně využívají data z let 2013-2019. To je u ex post analýzy standardní postup, v paperu stačí jedna věta.
-2. **Centrování a reálná úroková sazba.** Každá řada se centruje svým průměrem (inflace 2,44 %, sazba 2,28 %), jak určuje plán. Průměrná reálná sazba ve vzorku je tak zhruba 0 % ročně, kdežto $\beta = 0{,}9913$ implikuje steady-state reálnou sazbu zhruba 3,5 % ročně. Model pracuje s odchylkami, takže to odhad neovlivní, ale jde o pravděpodobný dotaz u obhajoby a patří to do části o omezeních.
+2. **Centrování a reálná úroková sazba.** Každá řada se centruje svým průměrem, jak určuje plán (ČR: inflace 2,43 %, sazba 2,28 %; EA: inflace 2,10 %, sazba 2,39 %). Průměrná reálná sazba ve vzorku je tak v ČR zhruba -0,15 % a v EA zhruba +0,3 % ročně, kdežto $\beta = 0{,}9913$ implikuje steady-state reálnou sazbu zhruba 3,5 % ročně. Model pracuje s odchylkami, takže to odhad neovlivní, ale jde o pravděpodobný dotaz u obhajoby a patří to do části o omezeních.
 3. **Tendry ECB.** V období 6/2000-10/2008 ECB prováděla hlavní refinanční operace jako tendry s proměnnou sazbou a vyhlašovala jen minimální nabídkovou sazbu. Používáme ji (D11), skutečné sazby v tendrech byly mírně vyšší.
 
 ## D10 Data EA stahuje Osoba 2, kontroluje Osoba 4
