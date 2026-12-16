@@ -118,7 +118,7 @@ def moments_tex(obs: pd.DataFrame, means: pd.Series, country: str, sample: str) 
         r"\hline",
         r"\end{tabular}",
         r"\par\smallskip\footnotesize Pozn.: Mezera výstupu v \% odchylky od HP trendu ($\lambda=1600$), "
-        r"inflace anualizovaná mezičtvrtletní ze sezónně očištěného indexu (STL), sazba v \% p.a. "
+        r"inflace anualizovaná mezičtvrtletní ze sezónně očištěného indexu (X-13ARIMA-SEATS), sazba v \% p.a. "
         rf"{len(obs)} čtvrtletních pozorování.",
         r"\end{table}",
         "",
@@ -162,8 +162,10 @@ def plot_sa_vs_nsa(full: pd.DataFrame, country: str, sample_start: str, sample_e
             va="top", fontsize=8, color=TEXT2)
     ax.plot(t, full["inflationq_nsa"], color=GRAY, linewidth=1.2, linestyle="--",
             label="bez sezónního očištění")
-    ax.plot(t, full["inflationq"], color=BLUE, linewidth=2, label="sezónně očištěno (STL)")
-    ax.legend(frameon=False, fontsize=9, loc="upper right", labelcolor=TEXT2)
+    ax.plot(t, full["inflationq"], color=BLUE, linewidth=2, label="sezónně očištěno (X-13ARIMA-SEATS)")
+    lo, hi = ax.get_ylim()
+    ax.set_ylim(lo, hi + 0.3 * (hi - lo))  # misto pro legendu nad daty
+    ax.legend(frameon=False, fontsize=9, loc="upper right", labelcolor=TEXT2, ncol=2)
     ax.set_title(
         f"{COUNTRY_NAMES.get(country, country)}: anualizovaná mezičtvrtletní inflace (%)",
         loc="left", fontsize=10, color=TEXT, pad=6,

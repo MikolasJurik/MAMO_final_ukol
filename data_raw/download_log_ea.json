@@ -1,0 +1,36 @@
+{
+  "downloaded_at_utc": "2026-12-16T12:57:40+00:00",
+  "series": {
+    "ea_gdp_real_sa.csv": {
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/namq_10_gdp?geo=EA&unit=CLV20_MEUR&s_adj=SCA&na_item=B1GQ&format=JSON&lang=en",
+      "eurostat_label": "Gross domestic product (GDP) and main components (output, expenditure and income) - quarterly data",
+      "eurostat_updated": "2026-12-09T23:00:00+0100",
+      "geo_label": {
+        "EA": "Euro area (EA11-1999, EA12-2001, EA13-2007, EA15-2008, EA16-2009, EA17-2011, EA18-2014, EA19-2015, EA20-2023, EA21-2026)"
+      },
+      "first": "1995Q1",
+      "last": "2026Q3",
+      "n_obs": 127
+    },
+    "ea_hicp_monthly.csv": {
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_midx?geo=EA&unit=I15&coicop=CP00&format=JSON&lang=en",
+      "eurostat_label": "HICP - monthly data (index) (1996-2025)",
+      "eurostat_updated": "2026-02-06T23:00:00+0100",
+      "geo_label": {
+        "EA": "Euro area (EA11-1999, EA12-2001, EA13-2007, EA15-2008, EA16-2009, EA17-2011, EA18-2014, EA19-2015, EA20-2023, EA21-2026)"
+      },
+      "first": "1996-01",
+      "last": "2025-12",
+      "n_obs": 360
+    },
+    "ea_mro_changes.csv": {
+      "url": [
+        "https://data-api.ecb.europa.eu/service/data/FM/D.U2.EUR.4F.KR.MRR_FR.LEV?format=csvdata",
+        "https://data-api.ecb.europa.eu/service/data/FM/D.U2.EUR.4F.KR.MRR_MBR.LEV?format=csvdata"
+      ],
+      "first": "1999-01-01",
+      "last": "2026-09-16",
+      "n_changes": 62
+    }
+  }
+}

@@ -8,15 +8,17 @@ Rozhodnutí, která doplňují nebo zpřesňují PLAN.md. Každé rozhodnutí uv
 | D2 | Zdroje českých dat | Osoba 2 | návrh |
 | D3 | Čtvrtletní průměr sazby přes denní řadu | Osoba 2 | návrh |
 | D4 | Okno HP filtru 2000Q1-2019Q4 | Osoba 2 | návrh |
-| D5 | Sezónní očištění cenového indexu metodou STL | Osoba 2 | návrh |
+| D5 | Sezónní očištění cenového indexu metodou X-13ARIMA-SEATS (dříve STL) | Osoba 2 | návrh |
 | D6 | Formát vstupního CSV pro Dynare | Osoba 2 | návrh, ověří Osoba 3 |
 | D7 | Odhad autokorelace: klasická ACF | Osoba 2 (po nezávislé kontrole) | návrh, týká se i Osoby 4 |
 | D8 | Surová data zmrazena k vintage 12. 12. 2026 | Osoba 2 | návrh |
 | D9 | Známá omezení transformace (do paperu) | Osoba 2 | návrh, zapracuje Osoba 1 |
+| D10 | Data EA stahuje Osoba 2, kontroluje Osoba 4 | Osoba 2 | návrh, odsouhlasí Osoba 4 |
+| D11 | Eurozóna v proměnlivém složení, sazba MRO včetně minimální nabídkové sazby | Osoba 2 | návrh, ověří Osoba 4 |
 
 ## D1 Datové skripty v Pythonu
 
-Stažení a transformace dat jsou v Pythonu (`data_raw/download_cz.py`, `data_transformed/transform_data.py`). Testováno na Python 3.14.7, pandas 3.0.5, numpy 2.5.2, statsmodels 0.15.0. Stejný transformační skript se použije pro ČR i EA (`python data_transformed/transform_data.py CZ|EA`), Osoba 4 jen doplní konfiguraci vstupních souborů EA.
+Stažení a transformace dat jsou v Pythonu (`data_raw/download_cz.py`, `data_transformed/transform_data.py`). Testováno na Python 3.14.7, pandas 3.0.5, numpy 2.5.2, statsmodels 0.15.0, X-13ARIMA-SEATS 1.1 build 62 (D5). Stejný transformační skript se použije pro ČR i EA (`python data_transformed/transform_data.py CZ|EA`). Data EA stahuje `data_raw/download_ea.py` (D10).
 
 ## D2 Zdroje českých dat
 
@@ -34,46 +36,39 @@ Podrobnosti v `data_dictionary.md`.
 
 Plán říká aplikovat HP filtr na celou dodanou délku surových dat, která má být pokud možno 2000Q1-2019Q4. Staženo je sice 1995-2026, ale filtr běží na 2000Q1-2019Q4: covidové roky by zbytečně pohnuly trendem a okno je stejné pro ČR i EA. Základní vzorek 2001Q1-2012Q4 leží uvnitř okna, takže je omezen problém koncových bodů HP filtru. Okno se mění konstantami `HP_START`, `HP_END` ve skriptu.
 
-## D5 Sezónní očištění cenového indexu metodou STL
+## D5 Sezónní očištění cenového indexu metodou X-13ARIMA-SEATS
 
 **Problém:** CPI ČR (stejně jako HICP) není sezónně očištěný. Anualizovaná mezičtvrtletní inflace má v 2001-2012 průměr v Q1 6,7 %, ale v Q4 -0,4 % (lednové změny regulovaných cen a DPH). Řada pak má autokorelaci 0,00 a model s inflační setrvačností by sezónní vzor vysvětloval jako nabídkové šoky.
 
-**Řešení:** log čtvrtletního cenového indexu se před výpočtem inflace sezónně očistí metodou STL (statsmodels, period = 4, robust = True), odhadnuto na okně 1999Q4-2019Q4. Oficiální SA řada CPI pro ČR neexistuje, proto se stejná metoda použije i pro EA, aby byly obě ekonomiky srovnatelné. Pro EA lze výsledek zkontrolovat proti SA HICP ECB (`ICP.M.U2.Y.000000.3.INX`).
+**Řešení (od 16. 12. 2026):** měsíční cenový index se sezónně očistí programem X-13ARIMA-SEATS (U.S. Census Bureau, verze 1.1 build 62) a teprve potom se zprůměruje na čtvrtletí a spočítá se inflace. Nastavení:
+
+- okno 1999-10 až 2019-12 (měsíce okna HP filtru plus předchozí čtvrtletí),
+- multiplikativní model (logaritmická transformace),
+- automatický výběr regARIMA modelu, automatická detekce odlehlých hodnot (aditivní AO a posuny úrovně LS),
+- dekompozice X-11, bez efektu pracovních dnů (u cenového indexu nedává smysl).
+
+Odlehlé hodnoty se při odhadu sezónní složky vyřadí, ale v očištěné řadě zůstávají, takže jednorázové cenové skoky nejsou považovány za sezónnost. Pro ČR X-13 zvolil model (1 1 0)(0 1 1) a jako odlehlou hodnotu označil posun úrovně v lednu 2008 (`LS2008.Jan`, t = 6,0). Skok v lednu 2012 jako odlehlou hodnotu neoznačil, ale sezónní faktor pro leden se v letech 2005-2014 drží mezi 1,0028 a 1,0040, takže jej do sezónnosti nepřenáší. Úplný výstup X-13 je v `data_transformed/cz_x13_output.txt`.
+
+Oficiální SA řada CPI pro ČR neexistuje, proto se stejná metoda použije i pro EA, aby byly obě ekonomiky srovnatelné. Pro EA lze výsledek zkontrolovat proti SA HICP ECB (`ICP.M.U2.Y.000000.3.INX`). Program je v `tools/x13as/x13as_ascii.exe` (Windows). Na Linuxu nebo macOS je potřeba binárka `x13as` a cesta k její složce v proměnné prostředí `X13PATH`.
 
 **Dopad (ČR, 2001Q1-2012Q4):**
 
-| | Bez očištění | STL |
-|---|---|---|
-| SD inflace | 3,62 | 2,57 |
-| Autokorelace lag 1 (klasická ACF, D7) | 0,00 | 0,36 |
-| Průměr | 2,45 | 2,44 |
-| p-hodnota F-testu sezónních dummy | 0,000 | 0,151 |
+| | Bez očištění | X-13 (použito) | STL robustní (dříve) |
+|---|---|---|---|
+| SD inflace | 3,62 | 2,41 | 2,57 |
+| Autokorelace lag 1 (klasická ACF, D7) | 0,00 | 0,41 | 0,36 |
+| Průměr | 2,45 | 2,43 | 2,44 |
+| Průměr Q1 / Q2 / Q3 / Q4 | 6,7 / 2,1 / 1,4 / -0,4 | 3,0 / 2,3 / 2,3 / 2,0 | 3,6 / 2,7 / 2,3 / 1,2 |
+| p-hodnota F-testu sezónních dummy | 0,000 | 0,820 | 0,151 |
+| totéž bez 2008Q1 a 2012Q1 | 0,000 | 0,916 | 0,323 |
 
-Zbylý vyšší průměr Q1 po očištění tvoří jednorázové šoky 2008Q1 a 2012Q1 (zvýšení DPH a regulovaných cen). Bez nich je p-hodnota 0,32. Robustní STL je nechává v datech jako skutečné šoky, nikoli jako sezónnost. Neočištěná inflace je pro kontrolu uložena ve sloupci `inflationq_nsa` v `cz_transformed_full.csv`.
+Po vyřazení skoků 2008Q1 a 2012Q1 vychází u X-13 průměr Q1 1,8 % proti celkovému průměru 2,15 %, tedy mírně nižší, ale zdaleka ne významně. X-13 tak odstraňuje sezónnost rovnoměrněji než robustní STL, u které zůstávalo Q4 zhruba o 1 p.b. níže.
 
-Po očištění zůstává průměr Q1 3,6 % proti Q4 1,2 % (Q2 2,7 %, Q3 2,3 %). Rozdíl není statisticky významný a tvoří ho z velké části právě šoky 2008Q1 a 2012Q1. V paperu to uvést.
+**Proč nejdřív STL a pak přechod na X-13:** STL byla původně zvolena, protože nevyžaduje externí program. Rozbor citlivosti ukázal její slabiny: robustní varianta nedočišťovala Q4 a s nulovou vahou vyřadila 9 z 81 čtvrtletí, nerobustní varianta naopak rozprostírala skoky z DPH do Q1 všech let (průměr Q1 bez skoků 1,55 % proti 2,20 %). X-13ARIMA-SEATS je standardní metoda statistických úřadů a centrálních bank, odlehlé hodnoty modeluje explicitně a ve výsledné řadě nezůstává statisticky významná sezónnost. Neočištěná inflace (`inflationq_nsa`) a varianta s robustní STL (`inflationq_stl`) zůstávají pro kontrolu v `cz_transformed_full.csv`. STL lze uvést jako citlivostní variantu v robustnosti.
 
-**Citlivost na robustní variantu STL (ČR, 2001Q1-2012Q4):**
+Volba metody ovlivní hlavně SD a autokorelaci inflace, a tím odhad `sd_supply` a datové momenty.
 
-| | STL robustní (použito) | STL nerobustní |
-|---|---|---|
-| SD inflace | 2,57 | 2,32 |
-| Autokorelace lag 1 | 0,36 | 0,50 |
-| Průměr Q1 / Q4 | 3,6 / 1,2 | 2,6 / 2,2 |
-| p-hodnota F-testu sezónních dummy | 0,151 | 0,976 |
-
-Ani jedna varianta není jednoznačně lepší. Kontrola po vyřazení skoků 2008Q1 a 2012Q1 (průměr inflace podle čtvrtletí):
-
-| Bez 2008Q1 a 2012Q1 | Průměr | Q1 | Q2 | Q3 | Q4 | p-hodnota |
-|---|---|---|---|---|---|---|
-| STL robustní | 2,15 | 2,45 | 2,74 | 2,26 | 1,20 | 0,323 |
-| STL nerobustní | 2,20 | 1,55 | 2,57 | 2,41 | 2,19 | 0,681 |
-
-- **Nerobustní STL přečišťuje Q1.** Skoky z DPH započítá do sezónní složky (průměrný efekt na inflaci v Q1 je 4,2 p.b. proti 3,2 p.b. u robustní varianty), takže v běžných letech vychází inflace v Q1 zhruba o 1 p.b. nižší, než by měla. Vysoké p = 0,976 je dané hlavně tím, že vysoké hodnoty z let 2008 a 2012 rozprostře do všech Q1.
-- **Robustní STL nedočišťuje Q4.** Q1 v běžných letech sedí na průměru, ale Q4 vychází zhruba o 1 p.b. níž. Navíc s nulovou vahou (< 0,1) vyřadí 9 z 81 čtvrtletí (2001Q3, 2003Q3, 2003Q4, 2006Q4, 2007Q1, 2008Q1-Q3, 2012Q1), z nichž ne všechna odpovídají známé jednorázové události.
-- Nejčistším řešením by byl X-13ARIMA-SEATS s explicitními dummy proměnnými pro změny DPH a regulovaných cen.
-
-Závěr: robustní varianta zůstává základní, protože jednorázové cenové skoky nechá v datech jako nabídkové šoky, což odpovídá interpretaci modelu, a nesnižuje inflaci v Q1 běžných let. Zbytková sezónnost v Q4 je její známá slabina. Volba ovlivní hlavně SD a autokorelaci inflace, a tím odhad `sd_supply` a datové momenty. Nerobustní STL (případně X-13) se uvede jako citlivostní varianta v robustnosti, pokud zbyde čas.
+**Eurozóna (2001Q1-2012Q4):** HICP EA má jiný sezónní vzor než CPI ČR (nízké Q1 a Q3 kvůli výprodejům, vysoké Q2): neočištěná inflace má průměr Q1 0,96 % a Q2 4,99 %, autokorelaci -0,45 a p-hodnotu F-testu 0,000. Po očištění X-13 (model (1 1 0)(0 1 1), bez odlehlých hodnot) je SD 1,14, autokorelace 0,36, průměry čtvrtletí 2,0-2,2 % a p-hodnota 0,974. Robustní STL by dala SD 1,33, autokorelaci 0,12 a p = 0,102. Oficiální SA HICP ECB koreluje s naší řadou 0,90 (se STL 0,87), podrobnosti v `data_dictionary.md`.
 
 ## D6 Formát vstupního CSV pro Dynare
 
@@ -83,7 +78,7 @@ Závěr: robustní varianta zůstává základní, protože jednorázové cenov�
 
 Autokorelace lag 1 v datových momentech (`data_moments.py`, funkce `acf1`) se počítá jako klasická ACF: $\sum_t (x_t-\bar x)(x_{t-1}-\bar x) / \sum_t (x_t-\bar x)^2$, se společným průměrem a rozptylem celé řady. Původně byla použita `pandas.Series.autocorr()`, tj. Pearsonova korelace dvou posunutých podvzorků, každého s vlastním průměrem. Ta u řad s trendem uvnitř vzorku vychází výrazně výš:
 
-| Autokorelace lag 1, ČR 2001Q1-2012Q4 | pandas `autocorr` (původně) | klasická ACF (nyní) |
+| Autokorelace lag 1, ČR 2001Q1-2012Q4 (data se STL, před přechodem na X-13) | pandas `autocorr` (původně) | klasická ACF (nyní) |
 |---|---|---|
 | outputgap | 0,926 | 0,915 |
 | inflationq | 0,362 | 0,359 |
@@ -97,6 +92,17 @@ Klasická ACF odpovídá definici populační autokorelace, kterou vrací Dynare
 
 ## D9 Známá omezení transformace (do paperu)
 
-1. **Dvoustranné filtry.** HP filtr i STL jsou dvoustranné, takže hodnoty za 2001-2012 částečně využívají data z let 2013-2019. To je u ex post analýzy standardní postup, v paperu stačí jedna věta.
+1. **Dvoustranné filtry.** HP filtr i sezónní očištění (X-13, klouzavé průměry X-11) jsou dvoustranné, takže hodnoty za 2001-2012 částečně využívají data z let 2013-2019. To je u ex post analýzy standardní postup, v paperu stačí jedna věta.
 2. **Centrování a reálná úroková sazba.** Každá řada se centruje svým průměrem (inflace 2,44 %, sazba 2,28 %), jak určuje plán. Průměrná reálná sazba ve vzorku je tak zhruba 0 % ročně, kdežto $\beta = 0{,}9913$ implikuje steady-state reálnou sazbu zhruba 3,5 % ročně. Model pracuje s odchylkami, takže to odhad neovlivní, ale jde o pravděpodobný dotaz u obhajoby a patří to do části o omezeních.
-3. **Tendry ECB (kontrola EA).** V období 6/2000-10/2008 ECB prováděla hlavní refinanční operace jako tendry s proměnnou sazbou a sazba MRO byla jen minimální nabídková sazba. Uvést v datovém slovníku EA.
+3. **Tendry ECB.** V období 6/2000-10/2008 ECB prováděla hlavní refinanční operace jako tendry s proměnnou sazbou a vyhlašovala jen minimální nabídkovou sazbu. Používáme ji (D11), skutečné sazby v tendrech byly mírně vyšší.
+
+## D10 Data EA stahuje Osoba 2, kontroluje Osoba 4
+
+PLAN.md původně svěřil surová data EA Osobě 4 a kontrolu jejich transformace Osobě 2. Protože transformační skript, sezónní očištění X-13 i stahovací postup už existovaly pro ČR, připravila data EA Osoba 2 stejným postupem (`data_raw/download_ea.py`, `transform_data.py EA`, `data_moments.py EA`). Tím odpadá i nutnost, aby Osoba 4 instalovala X-13. Role kontroly se prohazují: **Osoba 4 kontroluje data EA i ČR** (zdroje, agregát eurozóny, sazbu MRO, transformaci a momenty), aby žádná datová řada nezůstala bez nezávislé kontroly. Osobě 4 zůstává odhad EA a všechno další podle plánu.
+
+## D11 Eurozóna v proměnlivém složení, sazba MRO včetně minimální nabídkové sazby
+
+- **Agregát:** HDP i HICP za eurozónu v proměnlivém složení (Eurostat `geo=EA`: EA12 v roce 2001, EA13 2007, EA15 2008, EA16 2009, EA17 2011 atd.). Odpovídá oblasti, pro kterou ECB v daném čase dělala měnovou politiku, a na HICP v tomto složení ECB definuje inflační cíl. Alternativa s pevným složením (EA19, EA20) by do vzorku 2001-2012 zahrnula i země, které tehdy euro neměly. Obě řady (HDP i HICP) používají stejný agregát.
+- **Sazba MRO:** ECB Data Portal má dvě řady: pevnou sazbu (`MRR_FR`, do 27. 6. 2000 a od 15. 10. 2008) a minimální nabídkovou sazbu při tendrech s proměnnou sazbou (`MRR_MBR`, 28. 6. 2000 až 14. 10. 2008). Řady se nepřekrývají a skript je spojí do jednoho seznamu změn (sloupec `source`). Minimální nabídková sazba byla v tomto období oficiálně vyhlašovanou měnověpolitickou sazbou ECB. Skutečné průměrné sazby v tendrech byly o něco vyšší, proto tuto volbu uvádíme mezi omezeními (D9). PLAN.md vylučuje EURIBOR bez rozhodnutí celého týmu.
+- **HICP:** tabulka Eurostatu `prc_hicp_midx` (index 2015 = 100) končí 2025-12. Pro okno 1999-2019 to nevadí.
+

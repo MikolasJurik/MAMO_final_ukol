@@ -32,12 +32,12 @@ outputgap_t = 100 \cdot \left( \ln Y_t - \tau_t \right),
 \end{equation}
 kde $Y_t$ je reálný HDP a~$\tau_t$ je jeho HP trend. Filtr aplikujeme na~okno 2000Q1--2019Q4. Základní vzorek tak leží uvnitř okna, čímž omezujeme známý problém nepřesného odhadu trendu na~koncích řady. Období pandemie covidu-19 do~okna záměrně nezahrnujeme, protože by výrazně pohnulo odhadem trendu v~posledních letech.
 
-\emph{Inflace} je anualizovaná mezičtvrtletní změna cenové hladiny. Měsíční index nejprve zprůměrujeme na~čtvrtletí a~poté zlogaritmujeme. Protože CPI není sezónně očištěný, má neočištěná mezičtvrtletní inflace výrazný sezónní vzor: v~letech 2001--2012 činí její průměr v~prvním čtvrtletí 6,7~\%, ale ve~čtvrtém jen $-0{,}4$~\%. Vzor vzniká hlavně lednovými úpravami regulovaných cen a~daní. Bez očištění by měla inflace prakticky nulovou autokorelaci a~model by sezónní výkyvy vykládal jako nabídkové šoky. Logaritmus cenového indexu proto sezónně očišťujeme metodou STL \cite{cleveland1990} v~robustní variantě (perioda~4), odhadnutou na~okně 1999Q4--2019Q4. Oficiální sezónně očištěná řada CPI pro~Českou republiku neexistuje, a~proto stejnou metodu použijeme i~pro eurozónu. Inflaci pak počítáme jako
+\emph{Inflace} je anualizovaná mezičtvrtletní změna cenové hladiny. Protože CPI není sezónně očištěný, má neočištěná mezičtvrtletní inflace výrazný sezónní vzor: v~letech 2001--2012 činí její průměr v~prvním čtvrtletí 6,7~\%, ale ve~čtvrtém jen $-0{,}4$~\%. Vzor vzniká hlavně lednovými úpravami regulovaných cen a~daní. Bez očištění by měla inflace prakticky nulovou autokorelaci a~model by sezónní výkyvy vykládal jako nabídkové šoky. Měsíční cenový index proto sezónně očišťujeme programem X-13ARIMA-SEATS \cite{x13} amerického statistického úřadu, standardní metodou statistických úřadů a~centrálních bank. Používáme multiplikativní model s~automatickým výběrem regARIMA modelu, automatickou detekcí odlehlých hodnot a~dekompozicí X-11, odhadnutý na~měsících 1999/10--2019/12. Očištěný měsíční index pak zprůměrujeme na~čtvrtletí. Oficiální sezónně očištěná řada CPI pro~Českou republiku neexistuje, a~proto stejnou metodu použijeme i~pro eurozónu. Inflaci pak počítáme jako
 \begin{equation}
 inflationq_t = 400 \cdot \left( p^{SA}_t - p^{SA}_{t-1} \right),
 \label{eq:inflation}
 \end{equation}
-kde $p^{SA}_t$ je sezónně očištěný logaritmus čtvrtletního CPI. Výsledek je v~procentních bodech ročně. Robustní varianta STL přiřazuje jednorázovým cenovým skokům nízkou váhu, takže je nechá v~datech jako šoky a~nezapočítá je do~sezónní složky. To se týká zejména zvýšení snížené sazby DPH v~lednu 2008 a~v~lednu 2012. Po~očištění klesne směrodatná odchylka inflace ze~3,62 na~2,57~p.b. a~autokorelace prvního řádu vzroste z~0,00 na~0,36. F-test sezónních umělých proměnných už nulovou hypotézu o~absenci sezónnosti nezamítá (p-hodnota 0,15, po~vyřazení čtvrtletí 2008Q1 a~2012Q1 0,32). Srovnání obou řad ukazuje Obrázek~\ref{obr:cz_sa_nsa}.
+kde $p^{SA}_t$ je logaritmus čtvrtletního průměru sezónně očištěného CPI. Výsledek je v~procentních bodech ročně. Odlehlé hodnoty X-13 při~odhadu sezónní složky vyřadí, ve~výsledné řadě je však ponechá, takže jednorázové cenové skoky nejsou považovány za~sezónnost. Pro~Českou republiku program zvolil model ARIMA $(1,1,0)(0,1,1)_{12}$ a~jako odlehlou hodnotu identifikoval trvalý posun cenové hladiny v~lednu 2008, kdy se zvýšila snížená sazba DPH a~regulované ceny. Lednový skok z~roku 2012 sice za~odlehlou hodnotu označen nebyl, sezónní faktor pro~leden je však v~letech 2005--2014 stabilní, takže ani tento skok do~sezónní složky nepřešel. Po~očištění klesne směrodatná odchylka inflace ze~3,62 na~2,41~p.b. a~autokorelace prvního řádu vzroste z~0,00 na~0,41. F-test sezónních umělých proměnných nulovou hypotézu o~absenci sezónnosti nezamítá (p-hodnota 0,82). Srovnání obou řad ukazuje Obrázek~\ref{obr:cz_sa_nsa}.
 
 \emph{Úroková sazba} je čtvrtletní průměr 2T repo sazby v~procentech ročně. Ze~seznamu změn sestavíme denní řadu, v~níž sazba platí ode dne změny do~další změny, a~tu zprůměrujeme přes kalendářní dny čtvrtletí. Oproti průměru tří měsíčních hodnot tak přesně zachytíme i~změny sazby uprostřed měsíce.
 
@@ -46,17 +46,17 @@ kde $p^{SA}_t$ je sezónně očištěný logaritmus čtvrtletního CPI. Výslede
 obs_t = x_t - \bar{x}_{2001Q1\text{--}2012Q4}.
 \label{eq:centering}
 \end{equation}
-Průměry před centrováním činí 0,06~\% u~mezery výstupu, 2,44~\% u~inflace a~2,28~\% u~úrokové sazby. Datový soubor prošel kontrolami, že nechybí ani se neopakuje žádné čtvrtletí, že HDP a~CPI jsou před logaritmováním kladné a~že sazba je uvedena v~procentech, nikoli v~desetinném tvaru. Proměnné odpovídají modelu takto: \texttt{outputgap}~$= x_t$, \texttt{inflationq}~$= 4\pi_t$ a~\texttt{interest}~$= 4 i_t$.
+Průměry před centrováním činí 0,06~\% u~mezery výstupu, 2,43~\% u~inflace a~2,28~\% u~úrokové sazby. Datový soubor prošel kontrolami, že nechybí ani se neopakuje žádné čtvrtletí, že HDP a~CPI jsou před logaritmováním kladné a~že sazba je uvedena v~procentech, nikoli v~desetinném tvaru. Proměnné odpovídají modelu takto: \texttt{outputgap}~$= x_t$, \texttt{inflationq}~$= 4\pi_t$ a~\texttt{interest}~$= 4 i_t$.
 
 \subsubsection*{Vývoj řad a datové momenty}
 
 Transformované řady za~základní vzorek zobrazuje Obrázek~\ref{obr:cz_series}. Mezera výstupu zachycuje dva výrazné cykly. Po~mírně kladné mezeře na~počátku vzorku následuje období let 2002--2005, kdy se výstup nacházel pod~svým trendem (minimum $-2{,}4$~\% v~roce 2004). V~letech 2006--2008 se mezera výstupu prudce otevřela a~ve~druhém čtvrtletí 2008 dosáhla maxima 4,3~\%. S~nástupem globální finanční krize se během tří čtvrtletí propadla do~záporných hodnot kolem $-2{,}5$~\% v~roce 2009. Po~krátkém oživení v~letech 2010--2011 se ke~konci vzorku znovu prohlubuje (na~$-1{,}5$~\% ve~čtvrtém čtvrtletí 2012), což odpovídá druhé recesi české ekonomiky.
 
-Inflace je výrazně volatilnější. Nejvyšších hodnot dosahuje v~prvním čtvrtletí 2008 (11,7~\%) a~v~prvním čtvrtletí 2012 (6,5~\%), kdy se do~cen promítlo zvýšení DPH a~regulovaných cen. Vrchol z~roku 2008 navíc časově souvisí s~vrcholem hospodářského cyklu a~s~růstem cen potravin a~energií. Po~vypuknutí krize se inflace v~letech 2009--2010 pohybovala zhruba mezi $-0{,}4$ a~2,7~\%.
+Inflace je výrazně volatilnější. Nejvyšších hodnot dosahuje v~prvním čtvrtletí 2008 (11,5~\%) a~v~prvním čtvrtletí 2012 (6,1~\%), kdy se do~cen promítlo zvýšení DPH a~regulovaných cen. Vrchol z~roku 2008 navíc časově souvisí s~vrcholem hospodářského cyklu a~s~růstem cen potravin a~energií. Po~vypuknutí krize se inflace v~letech 2009--2010 pohybovala zhruba mezi $-0{,}9$ a~2,6~\%.
 
 Repo sazba ČNB klesla z~5--5,25~\% v~roce 2001 na~2~\% v~srpnu 2003 a~do~poloviny roku 2006 se pohybovala mezi 1,75 a~2,5~\%. V~reakci na~přehřívání ekonomiky ji ČNB postupně zvýšila až na~3,75~\% v~únoru 2008 a~během krize ji rychle snížila, do~konce roku 2009 na~1~\%. Od~května 2010 činila 0,75~\% a~od~konce června do~listopadu 2012 ji ČNB ve~třech krocích snížila na~technickou nulu 0,05~\%.
 
-Datové momenty shrnuje Tabulka~\ref{tab:data_moments_cz}. Mezera výstupu a~úroková sazba jsou velmi persistentní (autokorelace prvního řádu 0,92 a~0,89), zatímco inflace je po~sezónním očištění persistentní jen mírně (0,36). Kladná korelace mezery výstupu a~inflace (0,50) je v~souladu s~Phillipsovou křivkou. Kladná korelace mezery výstupu a~sazby (0,32) i~inflace a~sazby (0,24) odpovídá proticyklické měnové politice, slabší vazbu však lze přičíst vyhlazování sazby a~tomu, že sazba reaguje na~vývoj se~zpožděním. Tyto momenty v~části~\ref{sec:momenty} porovnáme s~momenty odhadnutého modelu.\footnote{Autokorelace je počítána jako klasický odhad autokorelační funkce se~společným průměrem a~rozptylem celé řady. Stejný odhad použijeme i~pro modelové momenty ze~simulace, aby bylo srovnání konzistentní.}
+Datové momenty shrnuje Tabulka~\ref{tab:data_moments_cz}. Mezera výstupu a~úroková sazba jsou velmi persistentní (autokorelace prvního řádu 0,92 a~0,89), zatímco inflace je po~sezónním očištění persistentní jen mírně (0,41). Kladná korelace mezery výstupu a~inflace (0,52) je v~souladu s~Phillipsovou křivkou. Kladná korelace mezery výstupu a~sazby (0,32) i~inflace a~sazby (0,25) odpovídá proticyklické měnové politice, slabší vazbu však lze přičíst vyhlazování sazby a~tomu, že sazba reaguje na~vývoj se~zpožděním. Tyto momenty v~části~\ref{sec:momenty} porovnáme s~momenty odhadnutého modelu.\footnote{Autokorelace je počítána jako klasický odhad autokorelační funkce se~společným průměrem a~rozptylem celé řady. Stejný odhad použijeme i~pro modelové momenty ze~simulace, aby bylo srovnání konzistentní.}
 
 %% Obrazek: transformovane rady
 \begin{figure}[htb]
@@ -70,7 +70,7 @@ Datové momenty shrnuje Tabulka~\ref{tab:data_moments_cz}. Mezera výstupu a~úr
 \begin{figure}[htb]
 \centering
 \includegraphics[width=.85\textwidth]{results/data/cz_inflation_sa_vs_nsa.pdf}
-\caption{Anualizovaná mezičtvrtletní inflace CPI v~České republice bez sezónního očištění a~po~očištění metodou STL, 2000Q1--2019Q4. Šedá plocha vyznačuje základní vzorek. \textbf{Zdroj:} OECD MEI (FRED); vlastní výpočty.}
+\caption{Anualizovaná mezičtvrtletní inflace CPI v~České republice bez sezónního očištění a~po~očištění metodou X-13ARIMA-SEATS, 2000Q1--2019Q4. Šedá plocha vyznačuje základní vzorek. \textbf{Zdroj:} OECD MEI (FRED); vlastní výpočty.}
 \label{obr:cz_sa_nsa}
 \end{figure}
 
@@ -79,7 +79,7 @@ Datové momenty shrnuje Tabulka~\ref{tab:data_moments_cz}. Mezera výstupu a~úr
 
 \subsubsection*{Omezení dat}
 
-Uvedená konstrukce dat má několik omezení. Mezera výstupu není přímo pozorovatelná a~její odhad pomocí HP filtru závisí na~zvoleném okně a~parametru $\lambda$. HP filtr i~metoda STL jsou navíc dvoustranné, takže hodnoty v~základním vzorku částečně využívají i~data z~let 2013--2019. Pro~ex post analýzu je to standardní postup, neodpovídá však informacím, které měla ČNB k~dispozici v~reálném čase. Robustní STL odstraní sezónnost v~prvním čtvrtletí běžných let, ale ve~čtvrtém čtvrtletí zůstává inflace v~průměru zhruba o~1~p.b. nižší, což sezónní testy nepovažují za~významné. Nerobustní varianta STL by odstranila sezónní vzor úplně, ale za~cenu toho, že by skoky způsobené DPH rozprostřela do~prvních čtvrtletí všech let. Inflace by pak měla nižší volatilitu (směrodatná odchylka 2,32) a~vyšší persistenci (0,50). Konečně centrování každé řady jejím vlastním průměrem implikuje průměrnou reálnou úrokovou sazbu blízkou nule, kdežto kalibrace $\beta = 0{,}9913$ odpovídá ustálené reálné sazbě zhruba 3,5~\% ročně. Protože model pracuje pouze s~odchylkami, odhad to neovlivní.
+Uvedená konstrukce dat má několik omezení. Mezera výstupu není přímo pozorovatelná a~její odhad pomocí HP filtru závisí na~zvoleném okně a~parametru $\lambda$. HP filtr i~sezónní očištění (klouzavé průměry X-11) jsou navíc dvoustranné, takže hodnoty v~základním vzorku částečně využívají i~data z~let 2013--2019. Pro~ex post analýzu je to standardní postup, neodpovídá však informacím, které měla ČNB k~dispozici v~reálném čase. Momenty inflace závisejí na~zvolené metodě sezónního očištění. Při~očištění robustní metodou STL \cite{cleveland1990}, kterou uvádíme jako citlivostní variantu, by inflace měla mírně vyšší volatilitu (směrodatná odchylka 2,57) a~nižší persistenci (0,36) a~ve~čtvrtém čtvrtletí by zůstávala zhruba o~1~p.b. pod~průměrem. Konečně centrování každé řady jejím vlastním průměrem implikuje průměrnou reálnou úrokovou sazbu blízkou nule, kdežto kalibrace $\beta = 0{,}9913$ odpovídá ustálené reálné sazbě zhruba 3,5~\% ročně. Protože model pracuje pouze s~odchylkami, odhad to neovlivní.
 
 %% ---------------------------------------------------------------------
 %% Polozky do \begin{thebibliography} v paper.tex:
@@ -88,6 +88,10 @@ Uvedená konstrukce dat má několik omezení. Mezera výstupu není přímo poz
 %%  Hodrick,~R.~J., Prescott,~E.~C. 1997. Postwar U.S. business cycles:
 %%  An empirical investigation. \emph{Journal of Money, Credit and Banking},
 %%  vol.~29, issue~1, pp.~1--16.
+%%
+%%  \bibitem{x13}
+%%  U.S. Census Bureau. 2017. \emph{X-13ARIMA-SEATS Reference Manual, Version 1.1}.
+%%  Washington, DC: U.S. Census Bureau. Program verze 1.1 build 62.
 %%
 %%  \bibitem{cleveland1990}
 %%  Cleveland,~R.~B., Cleveland,~W.~S., McRae,~J.~E., Terpenning,~I. 1990.
