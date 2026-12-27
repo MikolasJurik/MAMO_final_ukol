@@ -1,4 +1,4 @@
-  Reading input spec file from C:\Users\VOJTCH~1\AppData\Local\Temp\tmpmrpw2sn7.spc
+  Reading input spec file from C:\Users\VOJTCH~1\AppData\Local\Temp\tmp5drb9gof.spc
 
 1
 
@@ -31,7 +31,7 @@
 
      Series Title- Unnamed Series
      Series Name- Unnamed Series
-     Dec 16, 2026  14.00.11 
+     Dec 27, 2026  11.59.11 
 
         -Period covered- 10th month,1999 to 12th month,2019
         -Type of run - multiplicative seasonal adjustment
@@ -44,14 +44,14 @@
         -Spectral plots generated for series starting in 2012.Jan
 
  FILE SAVE REQUESTS (* indicates file exists and will be overwritten)
-  C:\Users\VOJTCH~1\AppData\Local\Temp\tmp8d3egwkr.d11  final seasonally adjusted data
-  C:\Users\VOJTCH~1\AppData\Local\Temp\tmp8d3egwkr.d12  final trend cycle
-  C:\Users\VOJTCH~1\AppData\Local\Temp\tmp8d3egwkr.d13  final irregular component
-  C:\Users\VOJTCH~1\AppData\Local\Temp\tmp8d3egwkr.out  program output file
-  C:\Users\VOJTCH~1\AppData\Local\Temp\tmp8d3egwkr.err  program error file
+  C:\Users\VOJTCH~1\AppData\Local\Temp\tmpyi9beg8o.d11  final seasonally adjusted data
+  C:\Users\VOJTCH~1\AppData\Local\Temp\tmpyi9beg8o.d12  final trend cycle
+  C:\Users\VOJTCH~1\AppData\Local\Temp\tmpyi9beg8o.d13  final irregular component
+  C:\Users\VOJTCH~1\AppData\Local\Temp\tmpyi9beg8o.out  program output file
+  C:\Users\VOJTCH~1\AppData\Local\Temp\tmpyi9beg8o.err  program error file
         Unnamed Series            PAGE   1, SERIES Unnamed Series
 
-     Contents of spc file C:\Users\VOJTCH~1\AppData\Local\Temp\tmpmrpw2sn7.spc
+     Contents of spc file C:\Users\VOJTCH~1\AppData\Local\Temp\tmp5drb9gof.spc
 
  Line #
  ------

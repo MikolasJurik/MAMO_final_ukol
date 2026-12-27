@@ -1,13 +1,19 @@
 moment,value
 Průměr outputgap (před centrováním),0.0585
-Průměr inflationq (před centrováním),2.4261
-Průměr interest (před centrováním),2.2756
+Průměr inflationq (před centrováním),2.2760
+Průměr interest (před centrováním),2.5414
 SD outputgap,2.0533
-SD inflationq,2.4139
-SD interest,1.3227
+SD inflationq,2.5353
+SD interest,1.2319
+Minimum outputgap (před centrováním),-2.5616
+Minimum inflationq (před centrováním),-1.1260
+Minimum interest (před centrováním),0.5833
+Maximum outputgap (před centrováním),4.3355
+Maximum inflationq (před centrováním),12.6385
+Maximum interest (před centrováním),5.4100
 Autokorelace outputgap lag 1,0.9150
-Autokorelace inflationq lag 1,0.4133
-Autokorelace interest lag 1,0.8938
-"Corr(outputgap, inflationq)",0.5195
-"Corr(outputgap, interest)",0.3216
-"Corr(inflationq, interest)",0.2507
+Autokorelace inflationq lag 1,0.4328
+Autokorelace interest lag 1,0.8815
+"Corr(outputgap, inflationq)",0.5221
+"Corr(outputgap, interest)",0.3660
+"Corr(inflationq, interest)",0.2152

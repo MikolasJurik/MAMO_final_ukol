@@ -27,9 +27,9 @@
 | Osoba                                        | Je odpovědná za                                                                                                                                           | První odevzdání                       |
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
 | **Osoba 1 — Teorie a model**                 | výzkumnou otázku, popis modelu, hybridní rovnice, odvození FOC domácnosti a firmy, interpretaci parametrů, tabulku proměnných a parametrů, psaní části o robustnosti a omezeních, finální jazykovou a věcnou kontrolu paperu, draft banky dotazů pro kolegy | kostra paperu s rovnicemi do 48 hodin |
-| **Osoba 2 — Data ČR**                        | surová česká data, transformace, grafy dat, deskriptivní statistiky a datové momenty ČR, datový slovník, **české modelové momenty a českou historickou dekompozici po dodání posterioru od Osoby 3**, kontrola transformace EA | CZ raw data + první grafy             |
+| **Osoba 2 — Data ČR**                        | surová data ČR i EA, text o datech pro obě ekonomiky, transformace, grafy dat, deskriptivní statistiky a datové momenty ČR, datový slovník, **české modelové momenty a českou historickou dekompozici po dodání posterioru od Osoby 3** | CZ raw data + první grafy             |
 | **Osoba 3 — Dynare a odhad ČR**              | audit `.mod`, rekonstrukci parametrů pravidla, kalibrovanou simulaci, estimation-ready kopii, odhad ČR, diagnostiku MCMC, technický replication appendix | funkční kalibrovaný běh modelu        |
-| **Osoba 4 — Eurozóna, výsledky a integrace** | surová data EA, klon odhadu pro EA, srovnání posteriorů a IRF obou ekonomik, evropské modelové momenty a historickou dekompozici EA, koordinaci kompletace paperu a prezentace, finální ZIP | EA raw data + srovnávací tabulky      |
+| **Osoba 4 — Eurozóna, výsledky a integrace** | kontrolu dat ČR i EA, klon odhadu pro EA, srovnání posteriorů a IRF obou ekonomik, evropské modelové momenty a historickou dekompozici EA, koordinaci kompletace paperu a prezentace, finální ZIP | kontrola dat + srovnávací tabulky      |
 |                                              |                                                                                                                                                           |                                       |
 
 ### Pravidla spolupráce
@@ -194,8 +194,8 @@ Osoba 1 nesmí tvrdit, že hybridní členy jsou odvozeny stejným způsobem jak
 
 ## Krok 4 — Data ČR a eurozóny (Osoba 2 a Osoba 4)
 
-**Osoba 2:** Česká republika.  
-**Osoba 4:** eurozóna.
+**Osoba 2:** Česká republika i eurozóna.  
+**Osoba 4:** kontrola obou datových sad (`DECISIONS.md`, D10).
 
 ### 7.1 Surové řady
 
@@ -203,9 +203,11 @@ Pro každou ekonomiku dodat:
 
 | Proměnná | ČR | Eurozóna |
 |---|---|---|
-| Reálný HDP | sezónně očištěný, stálé ceny, ČSÚ | sezónně očištěný objem, Eurostat/ECB |
-| Cenový index | CPI Česká republika | HICP eurozóna |
-| Krátká sazba | 2týdenní repo sazba ČNB, čtvrtletní průměr | sazba hlavních refinančních operací ECB, čtvrtletní průměr |
+| Reálný HDP | Eurostat, sezónně očištěný, stálé ceny | Eurostat, sezónně očištěný, stálé ceny, pevné složení EA12 |
+| Cenový index | HICP, Eurostat (očištění X-13) | HICP, Eurostat (očištění X-13) |
+| Krátká sazba | 3M PRIBOR, Eurostat, čtvrtletní průměr | 3M EURIBOR, Eurostat, čtvrtletní průměr |
+
+Změna podle doporučení poradce, odsouhlasena týmem v prosinci 2026: všechny řady z Eurostatu, tříměsíční sazby místo repo sazby ČNB a MRO ECB (`DECISIONS.md`, D2 a D3).
 
 Do `data_dictionary.md` každá osoba zapíše:
 
@@ -226,7 +228,7 @@ Osoba 2 připraví jeden společný skript `transform_data.m` nebo `transform_da
    - aplikuj HP filtr s $\lambda=1600$ na celou dodanou surovou délku;
    - cyklickou složku vynásob 100.
 2. **Inflace**
-   - `inflace_ann = 400 * (log(CPI_t) - log(CPI_{t-1}))`;
+   - `inflace_ann = 400 * (log(HICP_t) - log(HICP_{t-1}))`, HICP předem sezónně očištěn X-13ARIMA-SEATS;
    - výsledek je v procentních bodech ročně.
 3. **Úroková sazba**
    - převeď měsíční sazby na čtvrtletní průměr;
@@ -250,7 +252,7 @@ date, outputgap, inflationq, interest
 7. Kontrola dat:
    - žádná chybějící čtvrtletí;
    - žádná duplicitní data;
-   - žádné nulové nebo záporné hodnoty HDP/CPI před logaritmem;
+   - žádné nulové nebo záporné hodnoty HDP/HICP před logaritmem;
    - sazby nejsou v desetinném tvaru, pokud zdroj uvádí procenta.
 
 ### 7.3 Grafy a datové momenty
@@ -482,8 +484,8 @@ Použij kopii školní šablony `sablona/sablona.tex`.
 |---|---|---|
 | Abstrakt a úvod | Osoba 1 + Osoba 4 | Osoba 2 |
 | Model a odvození | Osoba 1 | Osoba 3 |
-| Data ČR | Osoba 2 | Osoba 4 |
-| Data EA a odhad | Osoba 4 | Osoba 3 |
+| Data ČR a EA | Osoba 2 | Osoba 4 |
+| Odhad EA | Osoba 4 | Osoba 3 |
 | Odhad ČR a diagnostika | Osoba 3 | Osoba 1 |
 | Srovnání IRF a momentů | Osoba 4 | Osoba 2 |
 | České modelové momenty a historická dekompozice | Osoba 2 | Osoba 4 |
@@ -508,7 +510,7 @@ Připravit odpovědi na otázky:
 3. Proč stejné priors pro ČR a EA?
 4. Jak jsou definovány jednotky proměnných?
 5. Proč končí vzorek rokem 2012?
-6. Proč je použita repo sazba ČNB a MRO sazba ECB?
+6. Proč jsou použity tříměsíční sazby PRIBOR a EURIBOR, a ne sazby centrálních bank?
 7. Jak poznáte Taylorův princip v odhadu?
 8. Co když se posteriorn​í intervaly ČR a EA překrývají?
 9. Proč model neobsahuje kurz a kapitál?
@@ -580,7 +582,7 @@ Před zabalením:
 | Dynare neběží v lokálním prostředí | ověřit prostředí v M1; použít MATLAB/Dynare nebo Octave/Dynare podle dostupnosti; verze zapsat do README |
 | MCMC nekonverguje | předem dohodnutý fallback v části 9: fixovat `sigma_e`, potom i `lambda` |
 | Indeterminacy při některých draws | meze priors v části 9; zaznamenat podíl zamítnutých draws |
-| Odlišná definice sazby EA | použít čtvrtletní průměr MRO sazby; EURIBOR nepoužívat bez změny rozhodnutí celého týmu |
+| Riziková prémie v 3M sazbách (2008-2009) | uvést v omezeních; momenty se sazbami centrálních bank jsou v `results/data/robustness_moments.csv` |
 | Slabá identifikace | stejné priors pro obě ekonomiky; interpretovat intervaly, ne pouze body |
 | Nedostatek času | povinné jádro jsou části 4–8 a 11.1; historická dekompozice a rozšířený vzorek jsou až po nich |
 | Přetížení Osoby 4 nebo výpadek klíčové osoby | zástupci kritických rolí podle části 2; české momenty/dekompozici přebírá Osoba 2, robustnost píše Osoba 1, integraci a ZIP zástupně zajišťuje Osoba 1 podle pokynů Osoby 4 |

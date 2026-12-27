@@ -2,37 +2,31 @@
 Spolecny transformacni skript pro CR i eurozonu (PLAN.md, krok 4, cast 7.2).
 
 Postup (stejny pro obe ekonomiky):
-  1. Mezera vystupu: 100 * cyklicka slozka HP filtru (lambda = 1600) z log realneho HDP.
-     HP filtr se aplikuje na cele okno HP_START-HP_END (dodana delka surovych dat).
-  2. Inflace: mesicni cenovy index -> sezonni ocisteni X-13ARIMA-SEATS (U.S. Census Bureau;
-     multiplikativne, automaticky regARIMA model, automaticka detekce odlehlych hodnot AO/LS,
-     dekompozice X-11) -> ctvrtletni prumer -> 400 * (log P_t - log P_{t-1}),
-     tj. anualizovana mezictvrtletni inflace v p.b. Index CPI/HICP neni sezonne ocisten
-     a bez ocisteni ma mezictvrtletni inflace silny vzor (skok v Q1). Pro CR oficialni
-     SA rada neexistuje, proto se stejna metoda pouziva pro obe ekonomiky.
-     Pro kontrolu robustnosti se pocita i varianta STL (robustni, perioda 4, na ctvrtletnim
-     log indexu) a neocistena inflace.
-     Potreba program x13as: tools/x13as/x13as_ascii.exe (Windows) nebo cesta v promenne
-     prostredi X13PATH (Linux/macOS, viz chybova hlaska).
-  3. Urokova sazba: ctvrtletni prumer v % p.a.
-     - format "changes": seznam dnu zmeny sazby -> denni schodovita rada -> prumer pres kalendarni dny
-     - format "monthly": mesicni hodnoty -> prumer tri mesicu
+  1. Mezera vystupu: 100 * cyklicka slozka HP filtru (lambda = 1600) z log realneho HDP,
+     filtr na okne HP_START-HP_END.
+  2. Inflace: mesicni HICP -> sezonni ocisteni X-13ARIMA-SEATS (multiplikativne, automaticky
+     regARIMA model, automaticka detekce odlehlych hodnot AO/LS, dekompozice X-11)
+     -> ctvrtletni prumer -> 400 * (log P_t - log P_{t-1}). Eurostat sezonne ocisteny HICP
+     nepublikuje, proto se ocistuje zde (DECISIONS.md D5).
+  3. Urokova sazba: ctvrtletni prumer mesicni sazby 3M PRIBOR / 3M EURIBOR v % p.a.
   4. Orez na zakladni vzorek SAMPLE_START-SAMPLE_END.
-  5. Centrovani: odecteni prumeru za zakladni vzorek (pro kazdou promennou a ekonomiku zvlast).
+  5. Centrovani: odecteni prumeru za zakladni vzorek (kazda promenna a ekonomika zvlast).
 
-Vystupy v data_transformed/ (XX = kod zeme):
-  XX_obs.csv              date, outputgap, inflationq, interest   (centrovano, vstup do Dynare)
-  XX_transformed_full.csv tytez rady necentrovane za cele okno HP_START-HP_END (grafy, robustnost),
-                          navic inflationq_stl = inflace ocistena robustni STL (robustnost)
-                          a inflationq_nsa = inflace bez sezonniho ocisteni (pro kontrolu)
-  XX_x13_output.txt       uplny vystup X-13 (zvoleny model, odlehle hodnoty, diagnostika)
-  XX_sample_means.csv     prumery pred centrovanim (tabulka steady-state/kalibrace)
+Vystupy v data_transformed/ (xx = cz, ea):
+  xx_obs.csv              date, outputgap, inflationq, interest   (centrovano, vstup do Dynare)
+  xx_transformed_full.csv tytez rady necentrovane za cele okno a navic varianty pro kontrolu:
+                          inflationq_stl  inflace ocistena robustni STL
+                          inflationq_nsa  inflace bez sezonniho ocisteni
+                          interest_policy sazba centralni banky (2T repo CNB / MRO ECB), denni prumer
+  xx_sample_means.csv     prumery pred centrovanim (steady state)
+  xx_x13_output.txt       uplny vystup X-13
 
 Spusteni z korene repa:
-  python data_transformed/transform_data.py CZ
-  python data_transformed/transform_data.py EA      (po doplneni konfigurace EA, Osoba 4)
+  python data_transformed/transform_data.py          (obe ekonomiky)
+  python data_transformed/transform_data.py CZ       (jen jedna)
 
-Zavislosti: pandas, numpy, statsmodels
+Zavislosti: pandas, numpy, statsmodels a program x13as: tools/x13as/x13as_ascii.exe (Windows)
+nebo cesta v promenne prostredi X13PATH (Linux/macOS, viz chybova hlaska).
 """
 
 import os
@@ -59,44 +53,18 @@ STL_PERIOD = 4                                 # ctvrtletni sezonnost (varianta 
 # u X-13 na mesicich tohoto okna.
 X13_DIR = Path(os.getenv("X13PATH", ROOT / "tools" / "x13as"))
 
-# Konfigurace vstupu pro kazdou ekonomiku. Surove soubory musi mit uvedene sloupce.
-CONFIG = {
-    "CZ": {
-        "gdp": {"file": "cz_gdp_real_sa.csv", "period_col": "quarter", "value_col": "gdp_real_mczk"},
-        "price": {"file": "cz_cpi_monthly.csv", "date_col": "date", "value_col": "cpi_2015_100"},
-        "rate": {
-            "file": "cz_repo_changes.csv",
-            "format": "changes",
-            "date_col": "valid_from",
-            "value_col": "repo_rate_pct",
-        },
-    },
-    # Eurozona v promenlivem slozeni: HDP SCA a HICP z Eurostatu, sazba MRO ECB (data_raw/download_ea.py).
-    "EA": {
-        "gdp": {"file": "ea_gdp_real_sa.csv", "period_col": "quarter", "value_col": "gdp_real_meur"},
-        "price": {"file": "ea_hicp_monthly.csv", "date_col": "date", "value_col": "hicp_2015_100"},
-        "rate": {
-            "file": "ea_mro_changes.csv",
-            "format": "changes",
-            "date_col": "valid_from",
-            "value_col": "mro_rate_pct",
-        },
-    },
-}
+COUNTRIES = ("CZ", "EA")
+GDP_COL = {"CZ": "gdp_real_mczk", "EA": "gdp_real_meur"}
 
 
 # ---------------------------------------------------------------- nacteni a agregace
 
-def load_gdp(cfg: dict) -> pd.Series:
-    df = pd.read_csv(RAW_DIR / cfg["file"])
-    s = pd.Series(df[cfg["value_col"]].values, index=pd.PeriodIndex(df[cfg["period_col"]], freq="Q"))
-    return s.sort_index()
-
-
-def load_price_monthly(cfg: dict) -> pd.Series:
-    df = pd.read_csv(RAW_DIR / cfg["file"])
-    s = pd.Series(df[cfg["value_col"]].values, index=pd.PeriodIndex(df[cfg["date_col"]], freq="M"))
-    return s.sort_index()
+def load_series(fname: str, period_col: str, value_col: str, freq: str) -> pd.Series:
+    df = pd.read_csv(RAW_DIR / fname)
+    s = pd.Series(df[value_col].values, index=pd.PeriodIndex(df[period_col], freq=freq)).sort_index()
+    if s.index.duplicated().any():
+        raise ValueError(f"{fname}: duplicitni obdobi")
+    return s
 
 
 def to_quarterly(monthly: pd.Series) -> pd.Series:
@@ -140,31 +108,15 @@ def x13_summary(output: str) -> str:
             f"odlehle hodnoty: {', '.join(outliers) if outliers else 'zadne'}")
 
 
-def load_rate_quarterly(cfg: dict) -> pd.Series:
-    """Sazba -> ctvrtletni prumer v % p.a."""
-    df = pd.read_csv(RAW_DIR / cfg["file"])
-    if cfg["format"] == "changes":
-        changes = pd.Series(
-            df[cfg["value_col"]].values, index=pd.to_datetime(df[cfg["date_col"]])
-        ).sort_index()
-        if changes.index.duplicated().any():
-            raise ValueError("Duplicitni datum zmeny sazby v " + cfg["file"])
-        # denni schodovita rada: sazba plati od data zmeny do dalsi zmeny
-        end = pd.Period(HP_END, freq="Q").end_time.normalize()
-        days = pd.date_range(changes.index[0], end, freq="D")
-        daily = changes.reindex(days).ffill()
-        q = daily.groupby(daily.index.to_period("Q"))
-        out = q.mean()
-        # pouze ctvrtleti, kde sazba platila po cele ctvrtleti
-        first_full_q = changes.index[0].to_period("Q")
-        if changes.index[0] != first_full_q.start_time:
-            first_full_q += 1
-        return out[out.index >= first_full_q]
-    if cfg["format"] == "monthly":
-        s = pd.Series(df[cfg["value_col"]].values, index=pd.PeriodIndex(df[cfg["date_col"]], freq="M"))
-        q = s.sort_index().groupby(s.index.asfreq("Q"))
-        return q.mean()[q.count() == 3]
-    raise ValueError("Neznamy format sazby: " + cfg["format"])
+def load_policy_rate_quarterly(fname: str) -> pd.Series:
+    """Seznam dnu zmeny sazby -> denni schodovita rada -> prumer pres kalendarni dny ctvrtleti."""
+    df = pd.read_csv(RAW_DIR / fname)
+    changes = pd.Series(df["policy_rate_pct"].values, index=pd.to_datetime(df["valid_from"])).sort_index()
+    if changes.index.duplicated().any():
+        raise ValueError("Duplicitni datum zmeny sazby v " + fname)
+    days = pd.date_range(changes.index[0], pd.Period(HP_END, freq="Q").end_time.normalize(), freq="D")
+    daily = changes.reindex(days).ffill()
+    return daily.groupby(daily.index.to_period("Q")).mean()
 
 
 # ---------------------------------------------------------------- kontroly
@@ -192,19 +144,21 @@ def check_rate_in_percent(s: pd.Series) -> None:
 # ---------------------------------------------------------------- transformace
 
 def transform(country: str) -> None:
-    cfg = CONFIG[country]
+    prefix = country.lower()
     q_hp = pd.period_range(HP_START, HP_END, freq="Q")
 
-    gdp = load_gdp(cfg["gdp"])
-    price_m = load_price_monthly(cfg["price"])
+    gdp = load_series(f"{prefix}_gdp_real_sa.csv", "quarter", GDP_COL[country], "Q")
+    price_m = load_series(f"{prefix}_hicp_monthly.csv", "date", "hicp_2015_100", "M")
     price = to_quarterly(price_m)
-    rate = load_rate_quarterly(cfg["rate"])
+    rate = to_quarterly(load_series(f"{prefix}_rate_3m_monthly.csv", "date", "rate_3m_pct", "M"))
+    policy = load_policy_rate_quarterly(f"{prefix}_policy_rate_changes.csv")
 
     # Inflace pro HP_START potrebuje cenu z predchoziho ctvrtleti.
     prev_q = (pd.Period(HP_START, "Q") - 1).strftime("%YQ%q")
     check_quarterly("HDP", gdp, HP_START, HP_END, positive=True)
     check_quarterly("Cenovy index", price, prev_q, HP_END, positive=True)
-    check_quarterly("Sazba", rate, HP_START, HP_END)
+    check_quarterly("Sazba 3M", rate, HP_START, HP_END)
+    check_quarterly("Sazba centralni banky", policy, HP_START, HP_END)
 
     # 1. mezera vystupu
     log_gdp = np.log(gdp.loc[q_hp])
@@ -242,14 +196,14 @@ def transform(country: str) -> None:
     obs = sample - means
 
     OUT_DIR.mkdir(exist_ok=True)
-    prefix = country.lower()
 
     def write(df: pd.DataFrame, fname: str) -> None:
         out = df.copy()
         out.insert(0, "date", out.index.strftime("%YQ%q"))
         out.to_csv(OUT_DIR / fname, index=False, float_format="%.6f")
 
-    write(full.assign(inflationq_stl=inflationq_stl, inflationq_nsa=inflationq_nsa),
+    write(full.assign(inflationq_stl=inflationq_stl, inflationq_nsa=inflationq_nsa,
+                      interest_policy=policy.loc[q_hp]),
           f"{prefix}_transformed_full.csv")
     (OUT_DIR / f"{prefix}_x13_output.txt").write_text(x13_out, encoding="utf-8")
     write(obs, f"{prefix}_obs.csv")
@@ -264,6 +218,8 @@ def transform(country: str) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or sys.argv[1] not in CONFIG:
-        sys.exit("Pouziti: python data_transformed/transform_data.py {" + "|".join(CONFIG) + "}")
-    transform(sys.argv[1])
+    selected = sys.argv[1:] or list(COUNTRIES)
+    if any(c not in COUNTRIES for c in selected):
+        sys.exit("Pouziti: python data_transformed/transform_data.py [CZ] [EA]")
+    for c in selected:
+        transform(c)
