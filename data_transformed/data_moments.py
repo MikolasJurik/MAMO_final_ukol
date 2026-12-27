@@ -8,7 +8,6 @@ Vstup: vystupy transform_data.py. Vystupy v results/data/:
   data_series.pdf/.png         transformovane rady CR a EA, zakladni vzorek, pred centrovanim
   inflation_sa_vs_nsa.pdf/.png inflace pred a po sezonnim ocisteni
   rate_3m_vs_policy.pdf/.png   3M sazba a sazba centralni banky
-Verze PDF se ukladaji i do paper_draft/images/ (pro Overleaf).
 
 Spusteni z korene repa:  python data_transformed/data_moments.py
 Zavislosti: pandas, matplotlib
@@ -27,7 +26,6 @@ from matplotlib.ticker import MaxNLocator
 ROOT = Path(__file__).resolve().parent.parent
 IN_DIR = ROOT / "data_transformed"
 OUT_DIR = ROOT / "results" / "data"
-PAPER_IMG = ROOT / "paper_draft" / "images"
 
 COUNTRIES = ("CZ", "EA")
 NAMES = {"CZ": "Česká republika", "EA": "Eurozóna"}
@@ -193,7 +191,6 @@ def plot_pair(fulls: dict, main: str, other: str, main_label: dict, other_label:
 
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    PAPER_IMG.mkdir(parents=True, exist_ok=True)
     samples, fulls = {}, {}
     for c in COUNTRIES:
         obs, full = load(c)
@@ -221,8 +218,7 @@ def main() -> None:
     }
     for name, fig in figs.items():
         fig.savefig(OUT_DIR / f"{name}.png", dpi=150)
-        for folder in (OUT_DIR, PAPER_IMG):
-            fig.savefig(folder / f"{name}.pdf", metadata={"CreationDate": None})
+        fig.savefig(OUT_DIR / f"{name}.pdf", metadata={"CreationDate": None})
         plt.close(fig)
 
 

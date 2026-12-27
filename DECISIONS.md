@@ -12,7 +12,7 @@ Rozhodnutí, která doplňují nebo zpřesňují PLAN.md: co, proč a s jakým d
 | D6 | Formát vstupního CSV pro Dynare | ověří Osoba 3 |
 | D7 | Odhad autokorelace: klasická ACF | platí i pro modelové momenty |
 | D8 | Surová data zmrazena (vintage v `data_raw/download_log.json`) | platí |
-| D9 | Známá omezení dat (do paperu) | zapracováno v `paper_draft/data.tex` |
+| D9 | Známá omezení dat (do paperu) | zapracuje Osoba 2 do sekce Data |
 | D10 | Data ČR i EA a text k nim dělá Osoba 2, kontroluje Osoba 4 | odsouhlaseno týmem |
 | D11 | HDP eurozóny v pevném složení EA12, HICP v proměnlivém složení | odsouhlaseno týmem |
 
