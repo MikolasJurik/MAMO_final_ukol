@@ -1,18 +1,16 @@
 """
-Grafy a datove momenty transformovanych rad (PLAN.md, krok 4, cast 7.3).
+Datove momenty, tabulka a grafy pro CR a eurozonu (PLAN.md, krok 4, cast 7.3).
 
-Vstup: vystupy transform_data.py v data_transformed/ (XX = kod zeme).
-Vystupy v results/data/:
-  xx_data_moments.csv            momenty v dlouhem formatu (moment, value), poradi jako tabulka 11.1
-  xx_data_moments.tex            tabulka pro paper (desetinna carka)
-  xx_data_series.pdf/.png        transformovane rady za zakladni vzorek (necentrovane)
-  xx_inflation_sa_vs_nsa.pdf/.png  inflace s/bez sezonniho ocisteni (podklad k DECISIONS.md D5)
+Vstup: vystupy transform_data.py. Vystupy v results/data/:
+  xx_data_moments.csv          momenty jedne ekonomiky (moment, value)
+  data_moments.tex             spolecna tabulka CR vs. EA pro paper
+  robustness_moments.csv       momenty kontrolnich variant (sazba centralni banky, STL, bez ocisteni)
+  data_series.pdf/.png         transformovane rady CR a EA, zakladni vzorek, pred centrovanim
+  inflation_sa_vs_nsa.pdf/.png inflace pred a po sezonnim ocisteni
+  rate_3m_vs_policy.pdf/.png   3M sazba a sazba centralni banky
 
-Momenty: SD, autokorelace lag 1 (klasicka ACF, viz acf1) a parove korelace se pocitaji z centrovanych rad
-xx_obs.csv (centrovani je nemeni); prumery jsou prumery pred centrovanim.
-
-Spusteni z korene repa:  python data_transformed/data_moments.py CZ
-Zavislosti: pandas, numpy, matplotlib
+Spusteni z korene repa:  python data_transformed/data_moments.py
+Zavislosti: pandas, matplotlib
 """
 
 import sys
@@ -23,191 +21,207 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
+from matplotlib.ticker import MaxNLocator
 
 ROOT = Path(__file__).resolve().parent.parent
 IN_DIR = ROOT / "data_transformed"
 OUT_DIR = ROOT / "results" / "data"
 
-COUNTRY_NAMES = {"CZ": "Česká republika", "EA": "Eurozóna"}
-SOURCES = {
-    "CZ": "ČSÚ (Eurostat), OECD MEI, ČNB",
-    "EA": "Eurostat, ECB",  # Osoba 4 upresni podle skutecne pouzitych zdroju
-}
+COUNTRIES = ("CZ", "EA")
+NAMES = {"CZ": "Česká republika", "EA": "Eurozóna"}
+RATE_3M = {"CZ": "3M PRIBOR", "EA": "3M EURIBOR"}
+RATE_POLICY = {"CZ": "2T repo sazba ČNB", "EA": "sazba MRO ECB"}
 VARS = ["outputgap", "inflationq", "interest"]
+PAIRS = [("outputgap", "inflationq"), ("outputgap", "interest"), ("inflationq", "interest")]
 LABELS = {
     "outputgap": "Mezera výstupu (% odchylka HDP od trendu)",
     "inflationq": "Inflace (% ročně, sezónně očištěno)",
-    "interest": "Krátká úroková sazba (% p.a.)",
+    "interest": "Tříměsíční úroková sazba (% p.a.)",
 }
-VAR_TEX = {"outputgap": "mezera výstupu", "inflationq": "inflace", "interest": "úroková sazba"}
 
-# Barvy a styl (validovana reference paleta, svetly rezim)
-BLUE = "#257de0"
-GRAY = "#8a8a8a"
-TEXT = "#191919"
-TEXT2 = "#666666"
-GRID = "#e7e7e7"
-AXIS = "#c2c2c2"
-
-
-def style_axis(ax) -> None:
-    ax.grid(axis="y", color=GRID, linewidth=0.6)
-    ax.set_axisbelow(True)
-    for side in ("top", "right"):
-        ax.spines[side].set_visible(False)
-    for side in ("left", "bottom"):
-        ax.spines[side].set_color(AXIS)
-    ax.tick_params(colors=TEXT2, labelsize=9)
-
-
-def quarter_to_time(dates: pd.Series) -> pd.DatetimeIndex:
-    return pd.PeriodIndex(dates, freq="Q").to_timestamp(how="start")
+COLOR = {"CZ": "#257de0", "EA": "#f47230"}  # barva patri ekonomice ve vsech grafech
+GRAY, TEXT, TEXT2, GRID, AXIS = "#8a8a8a", "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 
 
 # ---------------------------------------------------------------- momenty
 
 def acf1(x: pd.Series) -> float:
-    """Autokorelace lag 1, klasicky odhad ACF: sum((x_t - m)(x_{t-1} - m)) / sum((x_t - m)^2).
+    """Autokorelace lag 1, klasicky odhad ACF se spolecnym prumerem a rozptylem cele rady.
 
-    Spolecny prumer a rozptyl cele rady, stejna definice jako populacni autokorelace
-    v Dynare. pandas.Series.autocorr() pocita Pearsonovu korelaci dvou posunutych
-    podvzorku zvlast, coz u trendujicich rad (sazba 2001-2012) vychazi vyrazne vys.
-    Pro modelove momenty ze simulace se musi pouzit stejna funkce.
+    Stejna definice jako populacni autokorelace v Dynare; pro modelove momenty ze simulace
+    pouzit tutez funkci (DECISIONS.md D7). pandas.Series.autocorr() pocita neco jineho.
     """
-    d = x.dropna() - x.dropna().mean()
-    return float((d.iloc[1:].values * d.iloc[:-1].values).sum() / (d.values ** 2).sum())
+    d = (x.dropna() - x.dropna().mean()).values
+    return float((d[1:] * d[:-1]).sum() / (d ** 2).sum())
 
 
-def compute_moments(obs: pd.DataFrame, means: pd.Series) -> pd.DataFrame:
-    rows = []
-    for v in VARS:
-        rows.append((f"Průměr {v} (před centrováním)", means[v]))
-    for v in VARS:
-        rows.append((f"SD {v}", obs[v].std(ddof=1)))
-    for v in VARS:
-        rows.append((f"Autokorelace {v} lag 1", acf1(obs[v])))
-    for a, b in [("outputgap", "inflationq"), ("outputgap", "interest"), ("inflationq", "interest")]:
-        rows.append((f"Corr({a}, {b})", obs[a].corr(obs[b])))
+def load(country: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+    p = country.lower()
+    obs = pd.read_csv(IN_DIR / f"{p}_obs.csv").set_index("date")
+    full = pd.read_csv(IN_DIR / f"{p}_transformed_full.csv").set_index("date")
+    return obs, full
+
+
+def moments(s: pd.DataFrame) -> pd.DataFrame:
+    """s: necentrovane rady za zakladni vzorek."""
+    rows = [(f"Průměr {v} (před centrováním)", s[v].mean()) for v in VARS]
+    rows += [(f"SD {v}", s[v].std(ddof=1)) for v in VARS]
+    rows += [(f"Minimum {v} (před centrováním)", s[v].min()) for v in VARS]
+    rows += [(f"Maximum {v} (před centrováním)", s[v].max()) for v in VARS]
+    rows += [(f"Autokorelace {v} lag 1", acf1(s[v])) for v in VARS]
+    rows += [(f"Corr({a}, {b})", s[a].corr(s[b])) for a, b in PAIRS]
     return pd.DataFrame(rows, columns=["moment", "value"])
 
 
+def robustness(samples: dict) -> pd.DataFrame:
+    rows = []
+    for c, s in samples.items():
+        for var, base in [("interest", "interest"), ("interest_policy", "interest"),
+                          ("inflationq", "inflationq"), ("inflationq_stl", "inflationq"),
+                          ("inflationq_nsa", "inflationq")]:
+            rows.append({"economy": c, "series": var, "mean": s[var].mean(), "sd": s[var].std(ddof=1),
+                         "acf1": acf1(s[var]), "corr_with_main": s[var].corr(s[base]),
+                         "corr_outputgap": s[var].corr(s["outputgap"])})
+    return pd.DataFrame(rows)
+
+
 def fmt(x: float) -> str:
-    return f"{x:.2f}".replace(".", "{,}").replace("-", "$-$")
+    t = f"{x:.2f}"
+    t = "0.00" if t == "-0.00" else t
+    return "$" + t.replace(".", "{,}") + "$"
 
 
-def moments_tex(obs: pd.DataFrame, means: pd.Series, country: str, sample: str) -> str:
-    corr = obs[VARS].corr()
-    lines = [
-        r"\begin{table}[htbp]",
+def moments_tex(samples: dict, sample: str) -> str:
+    def row(label, f):
+        return label + " & " + " & ".join(fmt(f(samples[c], v)) for c in COUNTRIES for v in VARS) + r" \\"
+
+    def corr_row(label, a):
+        cells = []
+        for c in COUNTRIES:
+            for v in VARS:
+                done = VARS.index(v) < VARS.index(a)
+                cells.append("" if done else "$1$" if v == a else fmt(samples[c][a].corr(samples[c][v])))
+        return label + " & " + " & ".join(cells) + r" \\"
+
+    n = len(next(iter(samples.values())))
+    return "\n".join([
+        r"\begin{table}[htb]",
         r"\centering",
-        rf"\caption{{Datové momenty, {COUNTRY_NAMES.get(country, country)}, {sample}}}",
-        rf"\label{{tab:data_moments_{country.lower()}}}",
-        r"\begin{tabular}{lrrr}",
+        rf"\caption{{Datové momenty, Česká republika a~eurozóna, {sample}. \textbf{{Zdroj:}} Eurostat; vlastní výpočty.}}",
+        r"\label{tab:data_moments}",
+        r"\small",
+        r"\begin{tabular}{lrrrrrr}",
         r"\hline",
-        r" & Mezera výstupu & Inflace & Úroková sazba \\",
+        r" & \multicolumn{3}{c}{\textbf{Česká republika}} & \multicolumn{3}{c}{\textbf{Eurozóna}} \\",
+        r" & Mezera & Inflace & Sazba & Mezera & Inflace & Sazba \\",
         r"\hline",
-        "Průměr před centrováním & " + " & ".join(fmt(means[v]) for v in VARS) + r" \\",
-        "Směrodatná odchylka & " + " & ".join(fmt(obs[v].std(ddof=1)) for v in VARS) + r" \\",
-        "Autokorelace (lag 1) & " + " & ".join(fmt(acf1(obs[v])) for v in VARS) + r" \\",
+        row("Průměr", lambda s, v: s[v].mean()),
+        row("Směrodatná odchylka", lambda s, v: s[v].std(ddof=1)),
+        row("Minimum", lambda s, v: s[v].min()),
+        row("Maximum", lambda s, v: s[v].max()),
+        row("Autokorelace (lag 1)", lambda s, v: acf1(s[v])),
         r"\hline",
-        r"\multicolumn{4}{l}{Korelace} \\",
-        "Mezera výstupu & 1 & " + fmt(corr.loc["outputgap", "inflationq"]) + " & "
-        + fmt(corr.loc["outputgap", "interest"]) + r" \\",
-        "Inflace & & 1 & " + fmt(corr.loc["inflationq", "interest"]) + r" \\",
-        r"Úroková sazba & & & 1 \\",
+        r"\multicolumn{7}{l}{\emph{Korelace}} \\",
+        corr_row("Mezera výstupu", "outputgap"),
+        corr_row("Inflace", "inflationq"),
+        corr_row("Úroková sazba", "interest"),
         r"\hline",
         r"\end{tabular}",
-        r"\par\smallskip\footnotesize Pozn.: Mezera výstupu v \% odchylky od HP trendu ($\lambda=1600$), "
-        r"inflace anualizovaná mezičtvrtletní ze sezónně očištěného indexu (X-13ARIMA-SEATS), sazba v \% p.a. "
-        rf"{len(obs)} čtvrtletních pozorování.",
+        "",
+        r"\smallskip",
+        r"{\footnotesize Pozn.: Řady před centrováním, " + str(n) + r" čtvrtletí. Mezera výstupu v~\% "
+        r"odchylky od~HP trendu, inflace anualizovaná mezičtvrtletní v~\%, sazba 3M PRIBOR, resp. 3M EURIBOR v~\% p.a.}",
         r"\end{table}",
         "",
-    ]
-    return "\n".join(lines)
+    ])
 
 
 # ---------------------------------------------------------------- grafy
 
-def plot_series(full: pd.DataFrame, sample_mask: pd.Series, country: str, sample: str) -> plt.Figure:
-    d = full[sample_mask]
-    t = quarter_to_time(d["date"])
-    fig, axes = plt.subplots(3, 1, figsize=(7.0, 7.2), sharex=True)
+def style_axis(ax) -> None:
+    ax.grid(axis="y", color=GRID, linewidth=0.6)
+    ax.set_axisbelow(True)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.spines[["left", "bottom"]].set_color(AXIS)
+    ax.tick_params(colors=TEXT2, labelsize=9)
+    ax.axhline(0, color=AXIS, linewidth=0.8)
+    ax.yaxis.set_major_locator(MaxNLocator(nbins=6, integer=True))  # cela cisla, bez desetinne tecky
+
+
+def time(df: pd.DataFrame) -> pd.DatetimeIndex:
+    return pd.PeriodIndex(df.index, freq="Q").to_timestamp(how="start")
+
+
+def top_legend(fig, ax, ncol: int) -> None:
+    h, lab = ax.get_legend_handles_labels()
+    fig.legend(h, lab, loc="upper left", ncol=ncol, frameon=False, fontsize=9.5, labelcolor=TEXT)
+
+
+def plot_series(samples: dict) -> plt.Figure:
+    fig, axes = plt.subplots(3, 1, figsize=(7.0, 7.4), sharex=True)
     for ax, v in zip(axes, VARS):
         style_axis(ax)
-        ax.axhline(0, color=AXIS, linewidth=0.8)
-        ax.plot(t, d[v], color=BLUE, linewidth=2)
+        for c in COUNTRIES:
+            ax.plot(time(samples[c]), samples[c][v], color=COLOR[c], linewidth=2, label=NAMES[c])
         ax.set_title(LABELS[v], loc="left", fontsize=10, color=TEXT, pad=6)
-    fig.suptitle(
-        f"{COUNTRY_NAMES.get(country, country)}: transformované řady, {sample}",
-        x=0.01, ha="left", fontsize=11, color=TEXT,
-    )
-    fig.text(
-        0.01, 0.005,
-        f"Zdroj: {SOURCES.get(country, '?')}; vlastní výpočty. Řady před centrováním.",
-        fontsize=8, color=TEXT2,
-    )
-    fig.tight_layout(rect=(0, 0.02, 1, 0.97))
+    top_legend(fig, axes[0], 2)
+    fig.tight_layout(rect=(0, 0, 1, 0.96))
     return fig
 
 
-def plot_sa_vs_nsa(full: pd.DataFrame, country: str, sample_start: str, sample_end: str) -> plt.Figure:
-    t = quarter_to_time(full["date"])
-    fig, ax = plt.subplots(figsize=(7.0, 3.4))
-    style_axis(ax)
-    ax.axhline(0, color=AXIS, linewidth=0.8)
-    s0 = pd.Period(sample_start, "Q").start_time
-    s1 = pd.Period(sample_end, "Q").end_time
-    ax.axvspan(s0, s1, color="#f3f3f3", zorder=0)
-    ax.text(s0, 1.0, " základní vzorek", transform=ax.get_xaxis_transform(),
-            va="top", fontsize=8, color=TEXT2)
-    ax.plot(t, full["inflationq_nsa"], color=GRAY, linewidth=1.2, linestyle="--",
-            label="bez sezónního očištění")
-    ax.plot(t, full["inflationq"], color=BLUE, linewidth=2, label="sezónně očištěno (X-13ARIMA-SEATS)")
-    lo, hi = ax.get_ylim()
-    ax.set_ylim(lo, hi + 0.3 * (hi - lo))  # misto pro legendu nad daty
-    ax.legend(frameon=False, fontsize=9, loc="upper right", labelcolor=TEXT2, ncol=2)
-    ax.set_title(
-        f"{COUNTRY_NAMES.get(country, country)}: anualizovaná mezičtvrtletní inflace (%)",
-        loc="left", fontsize=10, color=TEXT, pad=6,
-    )
+def plot_pair(fulls: dict, main: str, other: str, main_label: dict, other_label: dict,
+              title: str, start: str, end: str) -> plt.Figure:
+    """Dva panely (CR, EA) se spolecnou osou y: hlavni rada barevne, srovnavaci sede carkovane."""
+    fig, axes = plt.subplots(2, 1, figsize=(7.0, 5.6), sharex=True, sharey=True)
+    for ax, c in zip(axes, COUNTRIES):
+        d = fulls[c]
+        style_axis(ax)
+        ax.axvspan(pd.Period(start, "Q").start_time, pd.Period(end, "Q").start_time, color="#f3f3f3", zorder=0)
+        ax.plot(time(d), d[other], color=GRAY, linewidth=1.3, linestyle="--", label=other_label[c])
+        ax.plot(time(d), d[main], color=COLOR[c], linewidth=2, label=main_label[c])
+        ax.set_title(f"{NAMES[c]}: {title}", loc="left", fontsize=10, color=TEXT, pad=6)
+        ax.legend(loc="upper right", frameon=False, fontsize=8.5, labelcolor=TEXT2, ncol=2)
+    lo, hi = axes[0].get_ylim()
+    axes[0].set_ylim(lo, hi + 0.18 * (hi - lo))  # misto pro legendu
     fig.tight_layout()
     return fig
 
 
 # ---------------------------------------------------------------- hlavni beh
 
-def run(country: str) -> None:
-    prefix = country.lower()
-    obs = pd.read_csv(IN_DIR / f"{prefix}_obs.csv")
-    full = pd.read_csv(IN_DIR / f"{prefix}_transformed_full.csv")
-    means = pd.read_csv(IN_DIR / f"{prefix}_sample_means.csv", index_col=0).iloc[:, 0]
-
-    start, end = obs["date"].iloc[0], obs["date"].iloc[-1]
-    sample = f"{start}–{end}"
-    mask = (full["date"] >= start) & (full["date"] <= end)
-
+def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    samples, fulls = {}, {}
+    for c in COUNTRIES:
+        obs, full = load(c)
+        fulls[c] = full
+        samples[c] = full.loc[obs.index]
+        gap = (samples[c][VARS] - samples[c][VARS].mean() - obs[VARS]).abs().max().max()
+        if gap > 1e-5:
+            raise ValueError(f"{c}: xx_obs.csv neodpovida xx_transformed_full.csv")
+        m = moments(samples[c])
+        m.to_csv(OUT_DIR / f"{c.lower()}_data_moments.csv", index=False, float_format="%.4f")
+        print(c, m.round(3).to_string(index=False), sep="\n")
+    start, end = samples["CZ"].index[0], samples["CZ"].index[-1]
+    (OUT_DIR / "data_moments.tex").write_text(moments_tex(samples, f"{start}--{end}"), encoding="utf-8", newline="\n")
+    rob = robustness(samples)
+    rob.to_csv(OUT_DIR / "robustness_moments.csv", index=False, float_format="%.4f")
+    print(rob.round(3).to_string(index=False))
 
-    moments = compute_moments(obs, means)
-    moments.to_csv(OUT_DIR / f"{prefix}_data_moments.csv", index=False, float_format="%.4f")
-    (OUT_DIR / f"{prefix}_data_moments.tex").write_text(
-        moments_tex(obs, means, country, sample), encoding="utf-8"
-    )
-
-    for fig, name in [
-        (plot_series(full, mask, country, sample), f"{prefix}_data_series"),
-        (plot_sa_vs_nsa(full, country, start, end), f"{prefix}_inflation_sa_vs_nsa"),
-    ]:
-        fig.savefig(OUT_DIR / f"{name}.pdf")
+    both = lambda t: {c: t for c in COUNTRIES}
+    figs = {
+        "data_series": plot_series(samples),
+        "inflation_sa_vs_nsa": plot_pair(fulls, "inflationq", "inflationq_nsa", both("sezónně očištěno (X-13)"),
+                                         both("bez očištění"), "mezičtvrtletní inflace (% ročně)", start, end),
+        "rate_3m_vs_policy": plot_pair(fulls, "interest", "interest_policy", RATE_3M, RATE_POLICY,
+                                       "úrokové sazby (% p.a.)", start, end),
+    }
+    for name, fig in figs.items():
         fig.savefig(OUT_DIR / f"{name}.png", dpi=150)
+        fig.savefig(OUT_DIR / f"{name}.pdf", metadata={"CreationDate": None})
         plt.close(fig)
-
-    print(f"{country}: momenty a grafy ulozeny do results/data/")
-    print(moments.round(3).to_string(index=False))
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")  # cesky vypis i v konzoli Windows
-    if len(sys.argv) != 2:
-        sys.exit("Pouziti: python data_transformed/data_moments.py {CZ|EA}")
-    run(sys.argv[1])
+    main()
