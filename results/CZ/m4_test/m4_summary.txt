@@ -1,0 +1,6 @@
+Rezim: m4, mh_replic=1000, mh_nblocks=2, mh_drop=0.2
+Dynare/Octave: 6.0 / 8.4.0
+Acceptance ratio (chain 1..n): 0.1840 0.1320
+Posterior summary: posterior_summary.csv
+Poznamka: M4 je kratky test (mh_replic=1000); MCMC konvergencni
+diagnostika vyzaduje >2000 iteraci a patri do M5.

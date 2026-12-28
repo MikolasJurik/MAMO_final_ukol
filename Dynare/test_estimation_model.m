@@ -1,0 +1,238 @@
+% test_estimation_model.m
+%
+% Staticke testy estimation-ready modelu (Krok 5 / M4) a vystupu M4.
+%
+% Spusteni z korene repozitare:
+%   octave --no-gui --eval "run('Dynare/test_estimation_model.m')"
+%   matlab -batch "run('Dynare/test_estimation_model.m')"
+
+this_file = mfilename('fullpath');
+if isempty(this_file)
+    dynare_dir = fullfile(pwd, 'Dynare');
+else
+    dynare_dir = fileparts(this_file);
+end
+root = fileparts(dynare_dir);
+failures = 0;
+
+fprintf('=== Testy estimation-ready modelu (M4) ===\n');
+
+% 1) Existence souboru
+required = {
+    'Dynare/CGG99_estimation.mod', ...
+    'Dynare/run_estimation.m', ...
+    'results/CZ/m4_test/CGG99_estimation_results.mat', ...
+    'results/CZ/m4_test/CGG99_estimation_mode.mat', ...
+    'results/CZ/m4_test/posterior_summary.csv', ...
+    'results/CZ/m4_test/m4_summary.txt', ...
+    'results/CZ/m4_test/run_estimation.log'
+};
+for k = 1:numel(required)
+    if ~exist(fullfile(root, required{k}), 'file')
+        fprintf('FAIL: chybi soubor %s\n', required{k});
+        failures = failures + 1;
+    end
+end
+
+% 2) Nacist .mod a pripravit text bez komentaru a bilych znaku
+mod_txt = fileread(fullfile(root, 'Dynare', 'CGG99_estimation.mod'));
+lines = regexp(mod_txt, '\r?\n', 'split');
+clean_lines = {};
+for k = 1:numel(lines)
+    code = regexprep(lines{k}, '//.*$', '');
+    code = regexprep(code, '%.*$', '');
+    code = strtrim(code);
+    if ~isempty(code)
+        clean_lines{end+1, 1} = code; %#ok<AGROW>
+    end
+end
+code_all = strjoin(clean_lines, ' ');
+code_norm = regexprep(code_all, '\s', '');
+mod_lower = lower(code_norm);
+
+% 3) Odstraneni starych nepouzitych parametru a zadny load policy_param
+if ~isempty(strfind(mod_lower, 'cofint')) || ...
+   ~isempty(strfind(mod_lower, 'std_r_')) || ...
+   ~isempty(strfind(mod_lower, 'coffispol'))
+    fprintf('FAIL: estimation mod obsahuje stare nepouzivane parametry (cofint*/std_r_*/coffispol)\n');
+    failures = failures + 1;
+end
+if ~isempty(strfind(mod_lower, 'load'))
+    fprintf('FAIL: estimation mod obsahuje load (policy_param.mat)\n');
+    failures = failures + 1;
+end
+if ~isempty(strfind(mod_lower, 'policy_param'))
+    % jen pokud by se objevil mimo komentar (komentare uz jsou odstranene)
+    fprintf('FAIL: estimation mod obsahuje policy_param v kodu\n');
+    failures = failures + 1;
+end
+
+% 4) Fixni kalibrace a rovnice
+fixed_tokens = {
+    'theta=0.44;', ...
+    'phi=0.48;', ...
+    'beta=0.9913258984;'
+};
+for k = 1:numel(fixed_tokens)
+    if isempty(strfind(code_norm, fixed_tokens{k}))
+        fprintf('FAIL: chybi nebo je jina fixni kalibrace: %s\n', fixed_tokens{k});
+        failures = failures + 1;
+    end
+end
+expected_eq = {
+    'interest=i*4;', ...
+    'inflationq=pi*4;', ...
+    'outputgap=x;', ...
+    'interest=rho_r*interest(-1)+(1-rho_r)*(phi_pi*inflationq+phi_y*outputgap)+interest_;', ...
+    'x=-sigma_e*(i-pi(+1))+theta*x(-1)+(1-theta)*x(+1)+demand_;', ...
+    'pi=lambda*x+phi*pi(-1)+(1-phi)*beta*pi(+1)+inflation_;', ...
+    'varobsoutputgapinflationqinterest;'
+};
+for k = 1:numel(expected_eq)
+    if isempty(strfind(code_norm, expected_eq{k}))
+        fprintf('FAIL: chybi ocekavana rovnice/deklarace: %s\n', expected_eq{k});
+        failures = failures + 1;
+    end
+end
+if isempty(strfind(code_norm, 'inflation=pi+pi(-1)+pi(-2)+pi(-3);'))
+    fprintf('FAIL: chybi puvodni pomocna promenna inflation\n');
+    failures = failures + 1;
+end
+
+% 5) Shocks block a priors presne podle PLAN.md
+shock_tokens = {
+    'vardemand_;stderr0.63;', ...
+    'varinflation_;stderr0.4;', ...
+    'varinterest_;stderr0.4;'
+};
+for k = 1:numel(shock_tokens)
+    if isempty(strfind(code_norm, shock_tokens{k}))
+        fprintf('FAIL: chybi/nesedi shock block: %s\n', shock_tokens{k});
+        failures = failures + 1;
+    end
+end
+prior_tokens = {
+    'lambda,gamma_pdf,0.0244,0.012,0.001,0.12;', ...
+    'sigma_e,gamma_pdf,6.25,3.00,0.1,20;', ...
+    'rho_r,beta_pdf,0.81,0.05,0.30,0.98;', ...
+    'phi_pi,gamma_pdf,2.00,0.60,0.05,5.00;', ...
+    'phi_y,gamma_pdf,0.50,0.35,0,3.00;', ...
+    'stderrdemand_,inv_gamma_pdf,0.63,0.30,0.01,3.00;', ...
+    'stderrinflation_,inv_gamma_pdf,0.40,0.20,0.01,2.00;', ...
+    'stderrinterest_,inv_gamma_pdf,0.40,0.20,0.01,2.00;'
+};
+for k = 1:numel(prior_tokens)
+    if isempty(strfind(code_norm, prior_tokens{k}))
+        fprintf('FAIL: chybi/nesedi prior: %s\n', prior_tokens{k});
+        failures = failures + 1;
+    end
+end
+
+% 6) Estimation options v sablone (plny M5 se mh_replic=20000)
+opt_tokens = {
+    "datafile='cz_obs.csv'", ...
+    'mode_compute=4', ...
+    'mh_replic=20000', ...
+    'mh_nblocks=2', ...
+    'mh_drop=0.2', ...
+    "MCMC_jumping_covariance='prior_variance'", ...
+    'mh_init_scale_factor=0.1', ...
+    'mh_jscale=0.05', ...
+    'nograph'
+};
+for k = 1:numel(opt_tokens)
+    if isempty(strfind(code_norm, opt_tokens{k}))
+        fprintf('FAIL: chybi estimation option: %s\n', opt_tokens{k});
+        failures = failures + 1;
+    end
+end
+
+% 7) Data CSV: header a 48 pozorovani bez chybejicich hodnot
+fid = fopen(fullfile(root, 'data_transformed', 'cz_obs.csv'), 'r');
+if fid < 0
+    fprintf('FAIL: nelze otevrit cz_obs.csv\n');
+    failures = failures + 1;
+else
+    header = fgetl(fid);
+    if ~strcmp(strtrim(header), 'date,outputgap,inflationq,interest')
+        fprintf('FAIL: neocekavana hlavicka cz_obs.csv: %s\n', header);
+        failures = failures + 1;
+    end
+    n = 0; bad = 0;
+    while ~feof(fid)
+        line = fgetl(fid);
+        if isempty(strtrim(line)), continue; end
+        parts = strsplit(line, ',');
+        if numel(parts) ~= 4
+            bad = bad + 1;
+        else
+            vals = cellfun(@str2double, parts(2:4));
+            if any(~isfinite(vals)), bad = bad + 1; end
+        end
+        n = n + 1;
+    end
+    fclose(fid);
+    if n ~= 48
+        fprintf('FAIL: cz_obs.csv ma %d radku, cekano 48\n', n);
+        failures = failures + 1;
+    end
+    if bad > 0
+        fprintf('FAIL: cz_obs.csv ma %d chybnych radku\n', bad);
+        failures = failures + 1;
+    end
+end
+
+% 8) Vystup M4: posterior_summary.csv a results .mat
+csvp = fullfile(root, 'results', 'CZ', 'm4_test', 'posterior_summary.csv');
+fid = fopen(csvp, 'r');
+if fid < 0
+    fprintf('FAIL: nelze otevrit posterior_summary.csv\n');
+    failures = failures + 1;
+else
+    header = fgetl(fid);
+    if ~strcmp(strtrim(header), 'parameter,prior_mean,posterior_mean,posterior_std,hpd90_low,hpd90_high')
+        fprintf('FAIL: neocekavana hlavicka posterior_summary.csv\n');
+        failures = failures + 1;
+    end
+    n = 0; bad = 0;
+    while ~feof(fid)
+        line = fgetl(fid);
+        if isempty(strtrim(line)), continue; end
+        parts = strsplit(line, ',');
+        if numel(parts) ~= 6 || any(~isfinite(str2double(parts(2:6))))
+            bad = bad + 1;
+        end
+        n = n + 1;
+    end
+    fclose(fid);
+    if n ~= 8
+        fprintf('FAIL: posterior_summary.csv ma %d radku, cekano 8\n', n);
+        failures = failures + 1;
+    end
+    if bad > 0
+        fprintf('FAIL: posterior_summary.csv ma %d chybnych radku\n', bad);
+        failures = failures + 1;
+    end
+end
+
+res = load(fullfile(root, 'results', 'CZ', 'm4_test', ...
+                    'CGG99_estimation_results.mat'));
+if ~isfield(res.oo_, 'posterior_mean') || ~isfield(res.oo_, 'posterior_std')
+    fprintf('FAIL: results .mat neobsahuje posterior_mean/posterior_std\n');
+    failures = failures + 1;
+end
+if ~isfield(res, 'M_') || ~isfield(res.M_, 'Sigma_e') || any(diag(res.M_.Sigma_e) <= 0)
+    fprintf('FAIL: M_.Sigma_e neni kladne definitni\n');
+    failures = failures + 1;
+end
+sum_txt = fileread(fullfile(root, 'results', 'CZ', 'm4_test', 'm4_summary.txt'));
+if isempty(strfind(sum_txt, 'Acceptance ratio')) || ~isempty(strfind(sum_txt, 'NaN'))
+    fprintf('FAIL: m4_summary.txt nema platnou miru prijeti\n');
+    failures = failures + 1;
+end
+
+if failures == 0
+    fprintf('ALL TESTS PASSED (M4 estimation model)\n');
+else
+    error('M4 estimation model tests failed: %d failure(s)', failures);
+end

@@ -9,12 +9,13 @@ Rozhodnutí, která doplňují nebo zpřesňují PLAN.md: co, proč a s jakým d
 | D3 | Tříměsíční sazby PRIBOR a EURIBOR místo repo sazby a MRO | odsouhlaseno týmem (doporučení poradce) |
 | D4 | Okno HP filtru 2000Q1-2019Q4 | platí |
 | D5 | Sezónní očištění HICP metodou X-13ARIMA-SEATS | platí |
-| D6 | Formát vstupního CSV pro Dynare | ověří Osoba 3 |
+| D6 | Formát vstupního CSV pro Dynare | ověřeno: `date` ve formátu `2001Q1` funguje v Dynare 6.0 / Octave 8.4, varianta bez data není potřeba |
 | D7 | Odhad autokorelace: klasická ACF | platí i pro modelové momenty |
 | D8 | Surová data zmrazena (vintage v `data_raw/download_log.json`) | platí |
 | D9 | Známá omezení dat (do paperu) | zapracuje Osoba 2 do sekce Data |
 | D10 | Data ČR i EA a text k nim dělá Osoba 2, kontroluje Osoba 4 | odsouhlaseno týmem |
 | D11 | HDP eurozóny v pevném složení EA12, HICP v proměnlivém složení | odsouhlaseno týmem |
+| D12 | Technické nastavení MCMC pro estimation-ready šablonu | platí pro M4/M5 (dokumentováno níže) |
 
 Starší verze (CPI z OECD, repo sazba, MRO, HDP eurozóny v proměnlivém složení) je v historii gitu do commitu `d5859fb`.
 
@@ -56,7 +57,17 @@ Kontrola pro EA: oficiální sezónně očištěný HICP ECB (`ICP.M.U2.Y.000000
 
 ## D6 Formát vstupního CSV pro Dynare
 
-`XX_obs.csv` má sloupce `date, outputgap, inflationq, interest`, datum ve formátu `2001Q1`. Osoba 3 ověří načtení ve své verzi Dynare; pokud sloupec `date` vadí, doplní se varianta bez něj.
+`XX_obs.csv` má sloupce `date, outputgap, inflationq, interest`, datum ve formátu `2001Q1`. Načtení bylo ověřeno v Dynare 6.0 / Octave 8.4 v rámci M4 na `data_transformed/cz_obs.csv`: sloupec `date` funguje (48 pozorování, 3 pozorované proměnné v pořadí `outputgap, inflationq, interest`). Varianta bez sloupce `date` proto není potřeba. Stejný soubor a pravidlo platí pro EA.
+
+## D12 Technické nastavení MCMC (Krok 5 / M4)
+
+Posteriorní mód odhadu ČR leží velmi blízko hranice determinacy (jedno eigenvalue v blízkosti qz kritéria), takže numerický Hessian v módu není pozitivně definitní (obsahuje NaN/Inf) a výchozí Dynare proposal covariance `'hessian'` selže při inicializaci MCMC. Pro estimation-ready šablonu `Dynare/CGG99_estimation.mod` je proto nastaveno:
+
+- `MCMC_jumping_covariance='prior_variance'`,
+- `mh_init_scale_factor=0.1`,
+- `mh_jscale=0.05`.
+
+Ostatní nastavení podle PLAN.md zůstává (`mode_compute=4`, `mh_replic=20000`, `mh_nblocks=2`, `mh_drop=0.2`); krátký M4 test používá jen `mh_replic=1000`. Toto nastavení nemění model, rovnice ani priors; je technické pro inicializaci MCMC. Při M4 vyšla míra přijetí 18,4 % a 13,2 % a posteriorní průměry jsou uloženy v `results/CZ/m4_test/posterior_summary.csv`.
 
 ## D7 Odhad autokorelace: klasická ACF
 

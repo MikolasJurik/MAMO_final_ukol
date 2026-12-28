@@ -1,0 +1,6 @@
+Spusteno: 28-Dec-2026 18:25:55
+Model: Dynare/CGG99_estimation.mod
+Rezim: m4 (mh_replic=1000)
+Data: data_transformed/cz_obs.csv
+Stav: OK
+Vystupy: CGG99_estimation_results.mat, CGG99_estimation_mode.mat, posterior_summary.csv, m4_summary.txt

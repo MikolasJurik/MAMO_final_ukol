@@ -378,3 +378,72 @@ Kroku 7 se IRF stejně přeškáluje na počáteční reakci sazby +25 bp.
 - Rovnice modelu zůstaly beze změny; jediné věcné doplnění kalibrované
   kopie je explicitní zapojení monetárního šoku `interest_` (stderr = 1),
   které v původním `.mod` chybělo.
+
+---
+
+## 7. Estimation-ready model a krátký M4 běh (Krok 5 / M4)
+
+Soubor `Dynare/CGG99_estimation.mod` vychází z kalibrované kopie a je
+šablonou pro odhad ČR i EA (Osoba 4 pro EA mění jen `datafile` a výstupní
+složku).
+
+### 7.1 Změny oproti kalibrované kopii
+
+- Fixní parametry: `beta = 0.9913258984`, `theta = 0.44`, `phi = 0.48`.
+- Nepoužívané parametry původního pravidla (`cofint*`, `std_r_`,
+  `std_r_quart`, `coffispol`) a původní `sigma` byly odstraněny.
+- IS křivka používá `sigma_e > 0`:
+  ```dynare
+  x  = -sigma_e*( i - pi(+1) ) + theta * x(-1) + (1-theta) * x(+1) + demand_;
+  ```
+  což je ekvivalent původního `sigma = -6.25` při `sigma_e = 6.25`.
+- Phillipsova křivka zůstala beze změny.
+- Obecné MacroMod pravidlo bylo nahrazeno Taylorovým pravidlem:
+  ```dynare
+  interest = rho_r*interest(-1)
+           + (1-rho_r)*(phi_pi*inflationq + phi_y*outputgap)
+           + interest_;
+  ```
+  `interest_` je monetární šok (`interest_ = eps_m`); `interest = 4*i` je
+  anualizovaná sazba.
+- Přidáno `varobs outputgap inflationq interest;`.
+
+### 7.2 Priors a mapování šoků
+
+Priors a meze jsou přesně podle PLAN.md, části 9 (stejné pro ČR i EA):
+`lambda` gamma (0.0244, 0.012, [0.001, 0.12]), `sigma_e` gamma (6.25, 3.00,
+[0.1, 20]), `rho_r` beta (0.81, 0.05, [0.30, 0.98]), `phi_pi` gamma (2.00,
+0.60, [0.05, 5.00]), `phi_y` gamma (0.50, 0.35, [0, 3.00]), a `inv_gamma_pdf`
+pro `stderr demand_` = `sd_demand` (0.63, 0.30, [0.01, 3.00]),
+`stderr inflation_` = `sd_supply` (0.40, 0.20, [0.01, 2.00]),
+`stderr interest_` = `sd_monetary` (0.40, 0.20, [0.01, 2.00]). `phi_pi`
+záměrně nemá dolní mez 1.
+
+### 7.3 Ověření D6
+
+Dynare 6.0 / Octave 8.4 načetl `data_transformed/cz_obs.csv` se sloupcem
+`date` ve formátu `2001Q1` (48 pozorování, sloupce `outputgap, inflationq,
+interest` v pořadí odpovídajícím `varobs`). Varianta bez `date` není potřeba.
+
+### 7.4 Technické nastavení MCMC a M4 test
+
+Posteriorní mód leží velmi blízko hranice determinacy; numerický Hessian
+v módu není pozitivně definitní (obsahuje NaN/Inf), proto výchozí
+`MCMC_jumping_covariance='hessian'` selže při inicializaci. Šablona proto
+používá `MCMC_jumping_covariance='prior_variance'`, `mh_init_scale_factor=0.1`
+a `mh_jscale=0.05` (viz `DECISIONS.md`, D12); ostatní nastavení zůstává
+podle PLAN.md (`mode_compute=4`, `mh_nblocks=2`, `mh_drop=0.2`).
+
+Krátký M4 běh ČR (`mh_replic=1000`) proběhl bez chyby přes
+`Dynare/run_estimation.m`; výstupy jsou v `results/CZ/m4_test/`:
+
+- míra přijetí chainů: 18,4 % a 13,2 %,
+- posteriorní průměry: `lambda` 0.0054, `sigma_e` 0.1800, `rho_r` 0.9017,
+  `phi_pi` 0.8749, `phi_y` 0.8204, `sd_demand` 0.6466, `sd_supply` 0.3422,
+  `sd_monetary` 0.3041,
+- úplná tabulka včetně SD a 90% HPD je v `results/CZ/m4_test/posterior_summary.csv`.
+
+Poznámka pro M5: při `mh_replic=1000` Dynare konvergencní diagnostiku
+nepočítá (`mh_replic <= 2000`) a posteriorní mód je blízko hranice
+determinacy, takže acceptance ratio a identifikace budou před finálním
+20 000během vyžadovat kontrolu (a případně fallback podle PLAN.md).
