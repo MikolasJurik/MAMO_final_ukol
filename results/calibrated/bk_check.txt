@@ -1,0 +1,15 @@
+CGG99_calibrated.mod - kontrola reseni (Dynare 6.0)
+M_.nstatic = 2
+M_.npred   = 12
+M_.nboth   = 4
+M_.nfwrd   = 6
+M_.nspred  = 16
+M_.nsfwrd  = 10
+oo_.dr.sdim (pocet stabilnich korenu)   = 16
+oo_.dr.edim (pocet nestabilnich korenu) = 10
+Pocet |eig| < 1 = 16, |eig| >= 1 = 10
+BK podminka (sdim == nspred a edim == nsfwrd): 1
+Poznamka: raw oo_.dr.eigval obsahuje i velke/Inf generalizovane
+eigenvalues pomocnych promennych vzniklych substituci leadu/lagu >= 2;
+pro jednoznacne stabilni reseni je smerodajny pocet korenu a BK podminka.
+Max |IRF| pres vsechny ulozene IRF (40 obdobi): 2.045341845

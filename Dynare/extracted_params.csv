@@ -1,0 +1,40 @@
+parameter,value,category,note
+cofintintb1,0.8103,policy_rule,lag 1 of interest in original general rule (nonzero)
+cofintintb2,0,policy_rule,zero in original rule
+cofintintb3,0,policy_rule,zero in original rule
+cofintintb4,0,policy_rule,zero in original rule
+cofintinf0,0.38780371,policy_rule,current inflationq in original general rule (nonzero)
+cofintinfb1,0,policy_rule,zero in original rule
+cofintinfb2,0,policy_rule,zero in original rule
+cofintinfb3,0,policy_rule,zero in original rule
+cofintinfb4,0,policy_rule,zero in original rule
+cofintinff1,0,policy_rule,zero in original rule
+cofintinff2,0,policy_rule,zero in original rule
+cofintinff3,0,policy_rule,zero in original rule
+cofintinff4,0,policy_rule,zero in original rule
+cofintout,0.96572616,policy_rule,current outputgap in original general rule (nonzero)
+cofintoutb1,-0.8988,policy_rule,lag 1 of outputgap in original general rule (nonzero)
+cofintoutb2,0,policy_rule,zero in original rule
+cofintoutb3,0,policy_rule,zero in original rule
+cofintoutb4,0,policy_rule,zero in original rule
+cofintoutf1,0,policy_rule,zero in original rule
+cofintoutf2,0,policy_rule,zero in original rule
+cofintoutf3,0,policy_rule,zero in original rule
+cofintoutf4,0,policy_rule,zero in original rule
+cofintoutp,0,policy_rule,zero in original rule
+cofintoutpb1,0,policy_rule,zero in original rule
+cofintoutpb2,0,policy_rule,zero in original rule
+cofintoutpb3,0,policy_rule,zero in original rule
+cofintoutpb4,0,policy_rule,zero in original rule
+cofintoutpf1,0,policy_rule,zero in original rule
+cofintoutpf2,0,policy_rule,zero in original rule
+cofintoutpf3,0,policy_rule,zero in original rule
+cofintoutpf4,0,policy_rule,zero in original rule
+std_r_,1,shock_scaling,multiplies interest_ in policy rule; stderr of interest_ is zero in original results file
+std_r_quart,0.25,shock_scaling,defined in mod but not used in any equation
+coffispol,0,unused_parameter,defined in mod but not used in any equation
+theta,0.44,structural_calibration,output-gap persistence in hybrid IS (Clarida et al. 1999 eq. 6.1)
+sigma,-6.25,structural_calibration,IS coefficient = -phi_IS in Clarida et al. 1999 eq. 6.1 (negative by construction)
+phi,0.48,structural_calibration,lagged inflation weight in hybrid Phillips curve (Clarida et al. 1999 eq. 6.2)
+lambda,0.0244,structural_calibration,slope of hybrid Phillips curve
+beta,0.991325898389095,structural_calibration,discount factor 1/(1+0.035/4)

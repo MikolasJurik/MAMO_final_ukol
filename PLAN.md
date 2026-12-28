@@ -125,7 +125,7 @@ Toto jsou pouze výchozí hodnoty pro priors, nikoli výsledky českého ani evr
 
 ### Kritérium M1
 
-Kalibrovaná kopie modelu bez načítání chybějícího `policy_param.mat` doběhne do konce, Dynare hlásí stabilní řešení a všechny eigenvalues jsou uvnitř jednotkového kruhu.
+Kalibrovaná kopie modelu bez načítání chybějícího `policy_param.mat` doběhne do konce, Dynare hlásí stabilní řešení a je splněna Blanchardova–Kahnova podmínka: počet stabilních generalizovaných eigenvalues odpovídá počtu předem daných proměnných (`oo_.dr.sdim == M_.nspred`) a počet nestabilních odpovídá počtu dopředu hledících proměnných (`oo_.dr.edim == M_.nsfwrd`). Pro model s dopředu hledícími proměnnými není podmínkou, aby všechny eigenvalues byly uvnitř jednotkového kruhu.
 
 ---
 

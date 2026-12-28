@@ -1,0 +1,380 @@
+# AUDIT modelu NK_CGG99
+
+**Odpovídá:** Osoba 3 (Dynare a odhad ČR)  
+**Kontroluje:** Osoba 1  
+**Datum auditu:** 2026-12-28  
+**Dynare / prostředí ověření:** Dynare 6.0 v GNU Octave 8.4.0
+
+Tento dokument je audit původního dodaného modelu `NK_CGG99/NK_CGG99.mod`
+(MacroMod, Wieland et al. 2009) a jeho porovnání s Clarida, Galí a Gertler
+(1999), *The Science of Monetary Policy: A New Keynesian Perspective*,
+*Journal of Economic Literature* 37(4), str. 1661–1707. Současně dokumentuje
+extrakci parametrů z `NK_CGG99/NK_CGG99_results.mat` a ověřovací běh
+kalibrované kopie modelu.
+
+Poznámka k původu hodnot: soubor `policy_param.mat`, který původní `.mod`
+načítá, není v repozitáři k dispozici. Všechny hodnoty byly proto extrahovány
+z `NK_CGG99_results.mat` do `Dynare/extracted_params.csv` a
+`Dynare/policy_params_extracted.m`.
+
+---
+
+## 1. Proměnné modelu
+
+### Endogenní proměnné
+
+| Proměnná | Význam | Jednotka |
+|---|---|---|
+| `x` | mezera výstupu | procentní odchylka HDP od trendu |
+| `i` | čtvrtletní nominální úroková sazba | procenta za čtvrtletí |
+| `pi` | čtvrtletní míra inflace | procenta za čtvrtletí |
+
+### Pomocné (Modelbase) proměnné
+
+Definované v `.mod` na řádcích 82–85:
+
+| Proměnná | Definice v `.mod` | Význam a jednotka |
+|---|---|---|
+| `interest` | `interest = i*4` | anualizovaná úroková sazba, % p.a. |
+| `inflation` | `inflation = pi + pi(-1) + pi(-2) + pi(-3)` | součet čtyř čtvrtletních inflací; **v rovnicích modelu se nepoužívá** (viz část 5) |
+| `inflationq` | `inflationq = pi*4` | anualizovaná čtvrtletní inflace, % p.a. |
+| `outputgap` | `outputgap = x` | kopie mezery výstupu, % odchylka |
+
+Pravidlo měnové politiky používá anualizované veličiny `interest`,
+`inflationq` a `outputgap`. Čtvrtletní veličiny `i` a `pi` vstupují do IS
+křivky a Phillipsovy křivky.
+
+### Exogenní šoky
+
+| Šok | Vstupuje do | Ekvivalent v Clarida et al. (1999) |
+|---|---|---|
+| `demand_` | IS křivka | \(g_t\) — poptávkový šok |
+| `inflation_` | Phillipsova křivka | \(u_t\) — nabídkový / cost-push šok |
+| `interest_` | pravidlo měnové politiky přes `std_r_ * interest_` | šok měnové politiky (v CGG není samostatný exogenní šok pravidla) |
+
+Všechny tři šoky jsou v modelu sériově nekorelované (žádné AR(1) členy),
+což odpovídá předpokladu \(\mu=\rho=0\) v Clarida et al. (1999), část 6,
+str. 1691.
+
+---
+
+## 2. Porovnání rovnic s Clarida et al. (1999)
+
+### 2.1 IS křivka
+
+Původní model (`NK_CGG99.mod`, řádek 125):
+
+\[
+x_t=\sigma\bigl(i_t-\pi_{t+1}\bigr)+\theta x_{t-1}+(1-\theta)x_{t+1}+demand_t.
+\]
+
+Clarida et al. (1999), hybridní IS křivka (6.1), str. 1691:
+
+\[
+x_t=-\phi^{IS}_{CGG}\bigl[i_t-\mathbb{E}_t\pi_{t+1}\bigr]
++\theta^{IS}_{CGG}x_{t-1}
++(1-\theta^{IS}_{CGG})\mathbb{E}_t x_{t+1}+g_t.
+\]
+
+Mapování:
+
+| Model `NK_CGG99.mod` | Clarida et al. (6.1) | Hodnota / poznámka |
+|---|---|---|
+| `x`, `outputgap` | \(x_t\) | mezera výstupu |
+| `i` | \(i_t\) | čtvrtletní nominální sazba |
+| `pi(+1)` | \(\mathbb{E}_t\pi_{t+1}\) | v Dynare racionální očekávání |
+| `x(+1)` | \(\mathbb{E}_t x_{t+1}\) | v Dynare racionální očekávání |
+| `theta` | \(\theta^{IS}_{CGG}\) | \(0.44\) — perzistence mezery výstupu |
+| `sigma` | \(-\phi^{IS}_{CGG}\) | \(-6.25\), tedy \(\phi^{IS}_{CGG}=6.25\) |
+| `demand_` | \(g_t\) | poptávkový šok |
+
+**Důležité:** v MacroModu je `sigma = -6.25` záporné, protože odpovídá
+\(-\phi^{IS}_{CGG}\) v rovnici (6.1). Ekvivalentní zápis s kladným parametrem
+bude použit v odhadu: \(x_t=-\sigma_e(i_t-\pi_{t+1})+\dots\), kde
+\(\sigma_e=6.25\) (viz PLAN.md, krok 5).
+
+### 2.2 Hybridní Phillipsova křivka
+
+Původní model (`NK_CGG99.mod`, řádek 126):
+
+\[
+\pi_t=\lambda x_t+\varphi\pi_{t-1}+(1-\varphi)\beta\pi_{t+1}+inflation_t.
+\]
+
+Clarida et al. (1999), hybridní Phillipsova křivka (6.2), str. 1691:
+
+\[
+\pi_t=\lambda x_t+\varphi^{PC}_{CGG}\pi_{t-1}
++(1-\varphi^{PC}_{CGG})\beta\mathbb{E}_t\pi_{t+1}+u_t.
+\]
+
+Mapování:
+
+| Model `NK_CGG99.mod` | Clarida et al. (6.2) | Hodnota / poznámka |
+|---|---|---|
+| `pi` | \(\pi_t\) | čtvrtletní inflace |
+| `pi(-1)` | \(\pi_{t-1}\) | čtvrtletní inflace v \(t-1\) |
+| `pi(+1)` | \(\mathbb{E}_t\pi_{t+1}\) | racionální očekávání |
+| `lambda` | \(\lambda\) | \(0.0244\) — sklon Phillipsovy křivky |
+| `phi` | \(\varphi^{PC}_{CGG}\) | \(0.48\) — váha minulé inflace |
+| `beta` | \(\beta\) | \(0.9913258984 = 1/(1+0.035/4)\) |
+| `inflation_` | \(u_t\) | nabídkový (cost-push) šok |
+
+Clarida et al. (1999) na str. 1691 výslovně uvádějí, že s \(\theta=0\) a
+\(\varphi=0\) se model redukuje na baseline (2.1)–(2.2), kdežto s
+\(\theta=1,\varphi=1\) se přibližně stává čistě zpětně hledícím modelem.
+
+### 2.3 Upozornění na kolizi značení
+
+V Clarida et al. (1999) se stejné symboly používají v různých částech
+článku s odlišným významem:
+
+| Symbol v CGG | Význam v CGG | Význam v `NK_CGG99.mod` |
+|---|---|---|
+| \(\theta\) v (2.2) / pozn. 14 | Calvo pravděpodobnost nezměny ceny | — (model tuto Calvo θ nepoužívá) |
+| \(\theta\) v (6.1) | perzistence mezery výstupu | `theta = 0.44` |
+| \(\phi\) v (2.1) / (6.1) | sklon IS křivky (elasticita k reálné sazbě) | `sigma = -6.25` (tj. \(-\phi^{IS}\)) |
+| \(\varphi\) v (6.2) | váha minulé inflace | `phi = 0.48` |
+
+V dalším textu paperu je proto nutné tyto symboly rozlišovat, např. zápisem
+\(\theta^{IS}_{CGG}\), \(\varphi^{PC}_{CGG}\), \(\phi^{IS}_{CGG}\), a
+nesplétat `phi` MacroModu s \(\phi^{IS}_{CGG}\).
+
+---
+
+## 3. Původní pravidlo měnové politiky
+
+Původní `.mod` (řádky 92–114) obsahuje obecné Modelbase pravidlo:
+
+\[
+\begin{aligned}
+interest_t =\;&
+\sum_{k=1}^{4} cofintintb_k\, interest_{t-k}
++ cofintinf0\, inflationq_t
++\sum_{k=1}^{4} cofintinfb_k\, inflationq_{t-k}
++\sum_{k=1}^{4} cofintinff_k\, inflationq_{t+k}\\
+&+ cofintout\, outputgap_t
++\sum_{k=1}^{4} cofintoutb_k\, outputgap_{t-k}
++\sum_{k=1}^{4} cofintoutf_k\, outputgap_{t+k}\\
+&+ \text{(členy s } cofintoutp,\ cofintoutpb_k,\ cofintoutpf_k\text{)}
++ std\_r\_ \cdot interest\_ .
+\end{aligned}
+\]
+
+Z `NK_CGG99_results.mat` jsou nenulové pouze čtyři koeficienty:
+
+```text
+cofintintb1 =  0.8103
+cofintinf0  =  0.38780371
+cofintout   =  0.96572616
+cofintoutb1 = -0.8988
+```
+
+Všechny ostatní `cofint*` jsou nula. Zjednodušené pravidlo tedy je:
+
+\[
+interest_t =
+0.8103\,interest_{t-1}
++0.38780371\,inflationq_t
++0.96572616\,outputgap_t
+-0.8988\,outputgap_{t-1}
++ interest\_ .
+\]
+
+(Protože `std_r_ = 1`, je \(std\_r\_ \cdot interest\_ = interest\_\).)
+
+Toto pravidlo je obecné zpětně/dopředu hledící pravidlo MacroModu s
+vyhlazováním úrokové sazby. Není to přímo optimální pravidlo (6.6) z
+Clarida et al. (1999), str. 1693,
+\(i_t=\gamma_\pi\mathbb{E}_t\pi_{t+1}+\gamma_x x_{t-1}+g_t\); CGG (6.6)
+slouží v paperu jako teoretická motivace pravidla, nikoli jako jeho
+přesná specifikace.
+
+### 3.1 Dlouhodobé reakce původního pravidla
+
+Ve stacionárním stavu pravidla (s `interest_ = 0`) platí:
+
+\[
+(1-cofintintb1)\,interest
+= cofintinf0\,inflationq
++ (cofintout+cofintoutb1)\,outputgap.
+\]
+
+Odtud dlouhodobé koeficienty:
+
+\[
+\phi_\pi^{LR}
+=\frac{cofintinf0}{1-cofintintb1}
+=\frac{0.38780371}{1-0.8103}
+\approx 2.0443,
+\]
+
+\[
+\phi_y^{LR}
+=\frac{cofintout+cofintoutb1}{1-cofintintb1}
+=\frac{0.96572616-0.8988}{1-0.8103}
+\approx 0.3528.
+\]
+
+**Tyto hodnoty jsou pouze výchozí vodítko pro priors** (PLAN.md, krok 6),
+nikoli výsledky českého ani evropského odhadu.
+
+---
+
+## 4. Extrahované parametry
+
+Plný seznam všech 39 parametrů z `M_.param_names` v
+`NK_CGG99_results.mat` je v `Dynare/extracted_params.csv`; spustitelná
+podoba je v `Dynare/policy_params_extracted.m`.
+
+Klíčové hodnoty:
+
+| Parametr | Hodnota | Poznámka |
+|---|---:|---|
+| `theta` | 0.44 | perzistence output gapu, CGG (6.1) |
+| `phi` | 0.48 | váha \(\pi_{t-1}\), CGG (6.2) |
+| `lambda` | 0.0244 | sklon Phillipsovy křivky |
+| `sigma` | -6.25 | \(-\phi^{IS}_{CGG}\) |
+| `beta` | 0.991325898389095 | \(1/(1+0.035/4)\) |
+| `cofintintb1` | 0.8103 | zpožděná sazba v pravidle |
+| `cofintinf0` | 0.38780371 | současná `inflationq` v pravidle |
+| `cofintout` | 0.96572616 | současný `outputgap` v pravidle |
+| `cofintoutb1` | -0.8988 | zpožděný `outputgap` v pravidle |
+| `std_r_` | 1 | násobek šoku `interest_` |
+| `std_r_quart` | 0.25 | v rovnicích nepoužito |
+| ostatní `cofint*` | 0 | nulové koeficienty |
+
+---
+
+## 5. Zjištění z auditu původního `.mod`
+
+1. **`inflation` se v modelu nepoužívá.** Je definovaná na řádku 83 jako
+   `pi + pi(-1) + pi(-2) + pi(-3)`, ale pravidlo používá `inflationq =
+   4*pi`. Dopad na rovnice: žádný; v paperu je třeba uvést, že pravidlo
+   nereaguje na čtyřčtvrtletní kumulativní inflaci, ale na anualizovanou
+   čtvrtletní inflaci.
+
+2. **`std_r_quart` a `coffispol` se v rovnicích nepoužívají.** `std_r_quart
+   = 0.25` a `coffispol = 0` jsou Modelbase parametry, které se načtou a
+   uloží, ale v žádné rovnici `NK_CGG99.mod` nevystupují. Velikost
+   monetárního šoku v původním modelu tedy neřídí `std_r_quart`, ale
+   `std_r_` (zde 1) násobek `interest_`.
+
+3. **`interest_` chybí v původním `shocks` bloku.** V původním `.mod` je
+   `interest_` deklarovaný ve `varexo` a vystupuje v pravidle, ale `shocks`
+   blok (řádky 130–135) obsahuje pouze `demand_` (stderr 0.63) a
+   `inflation_` (stderr 0.4). V `NK_CGG99_results.mat` je proto
+   `M_.Sigma_e = diag(0.16, 0.3969, 0)` v pořadí `inflation_`, `demand_`,
+   `interest_`; varianta pro `interest_` je nulová. Původní výsledkový
+   soubor tedy neobsahuje žádné monetární šoky.
+
+   Pro projekt (kalibrovaný běh i odhad) musí být monetární šok aktivní.
+   V `Dynare/CGG99_calibrated.mod` je proto doplněno `var interest_; stderr
+   1;` (dohodnuto: unitární anualizovaný monetární šok 1 p.b. p.a., tj.
+   0.25 p.b. ve čtvrtletní sazbě `i`). Rovnice modelu zůstaly beze změny.
+
+---
+
+## 6. Ověřovací běh kalibrované kopie (M1)
+
+Soubor `Dynare/CGG99_calibrated.mod` je kopie originálu s těmito úpravami:
+
+- odstraněno načítání chybějícího `policy_param.mat` a nahrazeno
+  explicitními hodnotami z `NK_CGG99_results.mat`;
+- doplněn `shocks` blok pro `interest_` (`stderr = 1`);
+- aktivováno `stoch_simul(order=1, irf=40, nograph, noprint)`.
+
+Rovnice IS, Phillipsovy křivky, pomocné proměnné ani pravidlo nebyly
+měněny. Běh spouští `Dynare/run_calibrated.m`; výstupy jsou v
+`results/calibrated/`:
+
+- `CGG99_calibrated_results.mat` — results soubor Dynare,
+- `bk_check.txt` — počty proměnných, eigenvalues a BK podmínka,
+- `eigenvalues.csv` — všechny generalized eigenvalues seřazené podle modulu,
+- `moments.csv` — nepodmíněné rozptyly, SD a průměry,
+- `irfs.csv` — IRF na šoky `interest_`, `demand_`, `inflation_` (40 období),
+- `run_calibrated.log` — záznam o běhu.
+
+### 6.1 Blanchard–Kahnova podmínka a stabilita
+
+Hodnoty z `bk_check.txt`:
+
+| Velikost | Hodnota |
+|---|---:|
+| `M_.nstatic` | 2 |
+| `M_.npred` | 12 |
+| `M_.nboth` | 4 |
+| `M_.nfwrd` | 6 |
+| `M_.nspred` | 16 |
+| `M_.nsfwrd` | 10 |
+| `oo_.dr.sdim` (stabilní kořeny) | 16 |
+| `oo_.dr.edim` (nestabilní kořeny) | 10 |
+| `sdim == nspred` a `edim == nsfwrd` | **splněno (1)** |
+
+Počet stabilních kořenů (16) odpovídá počtu předem daných proměnných
+`M_.nspred = 16` a počet nestabilních kořenů (10) odpovídá počtu
+dopředu hledících proměnných `M_.nsfwrd = 10`. Dynare model vyřešil a
+`stoch_simul` proběhl bez chyby; řešení je tedy jednoznačné a stabilní ve
+smyslu Blanchard–Kahnovy podmínky.
+
+**Poznámka k doslovnému znění kritéria M1 v PLAN.md:** v modelu s
+dopředu hledícími proměnnými nelze očekávat, že *všechny* eigenvalues
+budou uvnitř jednotkového kruhu — správnou podmínkou je právě rovnost
+počtu nestabilních kořenů a počtu forward-looking proměnných (BK
+podmínka), což je splněno. Navíc raw vektor `oo_.dr.eigval` obsahuje
+generalizované eigenvalues pomocných proměnných vzniklých substitucí
+leadů/lagů \(\ge 2\) (v `eigenvalues.csv` jsou vidět nulové, velmi velké
+a `Inf` hodnoty). Tyto hodnoty nejsou ekonomicky interpretovatelné
+kořeny stavové tranzice; 16 stabilních kořenů (včetně nulových z
+pomocných proměnných) a 10 nestabilních kořenů dává správný BK počet.
+Maximum absolutní hodnoty všech uložených IRF za 40 období je 2.0453
+(žádná explozivní trajektorie).
+
+### 6.2 Nepodmíněné směrodatné odchylky (kalibrace)
+
+Z `results/calibrated/moments.csv` (jde o kalibrovanou simulaci, nikoli
+o odhad ani datové momenty):
+
+| Proměnná | SD | Rozptyl |
+|---|---:|---:|
+| `x` / `outputgap` | 3.4883 | 12.1684 |
+| `pi` | 0.7817 | 0.6111 |
+| `inflationq` | 3.1270 | 9.7780 |
+| `i` | 0.4932 | 0.2432 |
+| `interest` | 1.9727 | 3.8915 |
+| `inflation` | 2.3233 | 5.3977 |
+
+### 6.3 IRF na jednotkové (1 SD) šoky
+
+Dynare ukládá IRF na jeden standardní šok podle `stderr` v `shocks` bloku:
+`demand_` = 0.63, `inflation_` = 0.4, `interest_` = 1. Prvních šest období
+(odpověď v procentních bodech / procentech dle jednotky proměnné):
+
+| Šok | Proměnná | t=1 | t=2 | t=3 | t=4 | t=5 | t=6 |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `interest_` | `x` | -1.2692 | -1.2315 | -0.8822 | -0.4835 | -0.1411 | 0.1003 |
+| `interest_` | `inflationq` | -0.5393 | -0.8058 | -0.8279 | -0.6887 | -0.4735 | -0.2506 |
+| `interest_` | `interest` | -0.4349 | -0.7133 | -0.6442 | -0.4631 | -0.2605 | -0.0846 |
+| `demand_` | `outputgap` | 0.2882 | 0.0756 | 0.0186 | -0.0060 | -0.0180 | -0.0217 |
+| `demand_` | `inflationq` | 0.0561 | 0.0543 | 0.0388 | 0.0211 | 0.0060 | -0.0046 |
+| `demand_` | `interest` | 0.3001 | 0.0782 | 0.0284 | 0.0087 | -0.0026 | -0.0087 |
+| `inflation_` | `outputgap` | -0.1528 | -0.9629 | -1.4123 | -1.4512 | -1.2092 | -0.8332 |
+| `inflation_` | `inflationq` | 2.0453 | 0.8929 | 0.0098 | -0.5449 | -0.7915 | -0.7991 |
+| `inflation_` | `interest` | 0.6456 | 0.0769 | -0.4323 | -0.6938 | -0.7325 | -0.6212 |
+
+Úplné IRF (všech 7 proměnných, 3 šoky, 40 období) jsou v
+`results/calibrated/irfs.csv`. Monetární šok je v kalibrované simulaci
+nastaven na 1 p.b. p.a. v anualizované sazbě; pro srovnání ČR vs. EA v
+Kroku 7 se IRF stejně přeškáluje na počáteční reakci sazby +25 bp.
+
+### 6.4 Závěr ověření M1
+
+- Kalibrovaná kopie modelu bez `policy_param.mat` doběhla v Dynare 6.0 /
+  Octave 8.4 do konce.
+- BK podmínka je splněna (`sdim = nspred = 16`, `edim = nsfwrd = 10`),
+  řešení je jednoznačné a stabilní.
+- Byly uloženy eigenvalues, BK kontrola, nepodmíněné SD a IRF na všechny
+  tři šoky.
+- Rovnice modelu zůstaly beze změny; jediné věcné doplnění kalibrované
+  kopie je explicitní zapojení monetárního šoku `interest_` (stderr = 1),
+  které v původním `.mod` chybělo.
