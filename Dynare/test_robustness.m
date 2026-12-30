@@ -172,6 +172,19 @@ if numel(rn.value) ~= 3*7*40 || numel(rc.value) ~= numel(rn.value)
     fprintf('FAIL: nohybrid/calibrated irfs.csv nema 840 radku\n');
     nfail = nfail + 1;
 end
+% bk_check.txt musi uvadet maximum stejne jako exportovane jednotkove IRF.
+bk_tok = regexp(txt, 'Max \|IRF\|[^:]*:\s*([0-9.eE+\-]+)', 'tokens', 'once');
+if isempty(bk_tok)
+    fprintf('FAIL: nohybrid bk_check.txt nema Max |IRF|\n');
+    nfail = nfail + 1;
+else
+    no_irf_max = max(abs(rn.value));
+    if ~isfinite(no_irf_max) || abs(str2double(bk_tok{1}) - no_irf_max) > 1e-8
+        fprintf('FAIL: nohybrid bk_check.txt max |IRF| (%.10g) nesedi s irfs.csv (%.10g)\n', ...
+            str2double(bk_tok{1}), no_irf_max);
+        nfail = nfail + 1;
+    end
+end
 max_err_irf = 0;
 for k = 1:numel(rn.value)
     fname = [rn.variable{k} '_' rn.shock{k}];

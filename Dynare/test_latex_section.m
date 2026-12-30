@@ -78,6 +78,21 @@ for k = 1:numel(ps.names)
         nfail = nfail + 1;
     end
 end
+post_txt = fileread(fullfile(root, 'results', 'CZ', 'latex', 'posterior_cr.tex'));
+for tok = {'\mathrm{stderr}(\texttt{demand\_})', ...
+           '\mathrm{stderr}(\texttt{inflation\_})', ...
+           '\mathrm{stderr}(\texttt{interest\_})'}
+    if isempty(strfind(post_txt, tok{1}))
+        fprintf('FAIL: posterior_cr.tex nema escapovany nazev %s\n', tok{1});
+        nfail = nfail + 1;
+    end
+end
+if ~isempty(strfind(post_txt, '\mathrm{stderr}(demand_)')) || ...
+        ~isempty(strfind(post_txt, '\mathrm{stderr}(inflation_)')) || ...
+        ~isempty(strfind(post_txt, '\mathrm{stderr}(interest_)'))
+    fprintf('FAIL: posterior_cr.tex obsahuje neescapovane podtrzitko v math mode\n');
+    nfail = nfail + 1;
+end
 if nfail == 0
     fprintf('OK: posterior_cr.tex odpovida posterior_summary.csv\n');
 end

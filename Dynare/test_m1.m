@@ -338,6 +338,17 @@ else
         fprintf('FAIL: kalibrovane IRF nejsou normalizovane na jednotkove soky (D18)\n');
         failures = failures + 1;
     end
+    % bk_check.txt musi uvadet maximum stejne jako exportovane jednotkove IRF.
+    bk_txt = fileread(fullfile(root, 'results', 'calibrated', 'bk_check.txt'));
+    bk_tok = regexp(bk_txt, 'Max \|IRF\|[^:]*:\s*([0-9.eE+\-]+)', 'tokens', 'once');
+    if isempty(bk_tok)
+        fprintf('FAIL: bk_check.txt neobsahuje Max |IRF|\n');
+        failures = failures + 1;
+    elseif abs(str2double(bk_tok{1}) - max_abs_irf) > 1e-8
+        fprintf('FAIL: bk_check.txt max |IRF| (%.10g) nesedi s irfs.csv (%.10g)\n', ...
+            str2double(bk_tok{1}), max_abs_irf);
+        failures = failures + 1;
+    end
 end
 
 % 8) Souhrn

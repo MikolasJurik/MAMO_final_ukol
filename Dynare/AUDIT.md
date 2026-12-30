@@ -327,8 +327,8 @@ leadů/lagů \(\ge 2\) (v `eigenvalues.csv` jsou vidět nulové, velmi velké
 a `Inf` hodnoty). Tyto hodnoty nejsou ekonomicky interpretovatelné
 kořeny stavové tranzice; 16 stabilních kořenů (včetně nulových z
 pomocných proměnných) a 10 nestabilních kořenů dává správný BK počet.
-Maximum absolutní hodnoty všech uložených IRF za 40 období je 2.0453
-(žádná explozivní trajektorie).
+Maximum absolutní hodnoty všech exportovaných IRF (jednotkové šoky) za
+40 období je 5.1134 (žádná explozivní trajektorie).
 
 ### 6.2 Nepodmíněné směrodatné odchylky (kalibrace)
 

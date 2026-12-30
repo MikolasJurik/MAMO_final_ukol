@@ -12,4 +12,4 @@ BK podminka (sdim == nspred a edim == nsfwrd): 1
 Poznamka: raw oo_.dr.eigval obsahuje i velke/Inf generalizovane
 eigenvalues pomocnych promennych vzniklych substituci leadu/lagu >= 2;
 pro jednoznacne stabilni reseni je smerodajny pocet korenu a BK podminka.
-Max |IRF| pres vsechny ulozene IRF (40 obdobi): 2.045341845
+Max |IRF| v exportovanych IRF (jednotkove soky, 40 obdobi): 5.113354612

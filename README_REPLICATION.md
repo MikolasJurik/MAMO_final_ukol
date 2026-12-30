@@ -138,7 +138,10 @@ Pozn.: Lokální překlad přímo v `results/CZ/latex/` vytváří vedle PDF i
 soubory `.aux`, `.log` a `.out`. Před commitem a zabalením ZIPu je
 odstraňte (ponechte zdrojové `.tex`, `figures/` a případné vědomě povolené
 testovací PDF); testovací překlad v testech běží v dočasném adresáři a
-repozitář neznečišťuje.
+repozitář neznečišťuje. Uložené testovací PDF
+`results/CZ/latex/odhad_cr_diagnostika_standalone.pdf` je po změně
+zdrojového fragmentu nebo generovaných tabulek nutné přegenerovat
+uvedeným překladem, ideálně v dočasném adresáři s kopií zpět pouze PDF.
 
 Testy z kořene repozitáře:
 

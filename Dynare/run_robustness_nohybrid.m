@@ -54,6 +54,29 @@ try
     n_stable = sum(abs(oo_.dr.eigval) < 1);
     n_unstable = numel(oo_.dr.eigval) - n_stable;
     bk_ok = (oo_.dr.sdim == M_.nspred) && (oo_.dr.edim == M_.nsfwrd);
+
+    % Normalizace IRF na jednotkove soky (D18); stejne hodnoty jdou do irfs.csv.
+    shocks = {'interest_','demand_','inflation_'};
+    var_names = {'x','i','pi','interest','inflation','inflationq','outputgap'};
+    exo_names = cellfun(@strtrim, cellstr(M_.exo_names), 'UniformOutput', false);
+    shock_sd = struct();
+    for k = 1:numel(exo_names)
+        shock_sd.(exo_names{k}) = sqrt(M_.Sigma_e(k, k));
+    end
+    irf_max = 0;
+    for s = 1:numel(shocks)
+        if ~isfield(shock_sd, shocks{s}) || shock_sd.(shocks{s}) <= 0
+            error('Chybi kladny stderr pro sok %s', shocks{s});
+        end
+        for j = 1:numel(var_names)
+            fname = [var_names{j} '_' shocks{s}];
+            if isfield(oo_.irfs, fname)
+                y = oo_.irfs.(fname) / shock_sd.(shocks{s});
+                irf_max = max(irf_max, max(abs(y)));
+            end
+        end
+    end
+
     fid = fopen(fullfile(out_dir, 'bk_check.txt'), 'w');
     fprintf(fid, 'CGG99_calibrated_nohybrid.mod - kontrola reseni (Dynare %s)\n', oo_.dynare_version);
     fprintf(fid, 'M_.nstatic = %d\n', M_.nstatic);
@@ -66,8 +89,7 @@ try
     fprintf(fid, 'oo_.dr.edim (pocet nestabilnich korenu) = %d\n', oo_.dr.edim);
     fprintf(fid, 'Pocet |eig| < 1 = %d, |eig| >= 1 = %d\n', n_stable, n_unstable);
     fprintf(fid, 'BK podminka (sdim == nspred a edim == nsfwrd): %d\n', bk_ok);
-    irf_max = max(abs(cell2mat(struct2cell(oo_.irfs))(:)));
-    fprintf(fid, 'Max |IRF| pres vsechny ulozene IRF (40 obdobi): %.10g\n', irf_max);
+    fprintf(fid, 'Max |IRF| v exportovanych IRF (jednotkove soky, 40 obdobi): %.10g\n', irf_max);
     fclose(fid);
 
     % --- Eigenvalues ---
@@ -82,7 +104,6 @@ try
     fclose(fid);
 
     % --- Momenty (stejna struktura jako results/calibrated/moments.csv) ---
-    var_names = {'x','i','pi','interest','inflation','inflationq','outputgap'};
     endo = cellfun(@strtrim, cellstr(M_.endo_names), 'UniformOutput', false);
     fid = fopen(fullfile(out_dir, 'moments.csv'), 'w');
     fprintf(fid, 'variable,variance,sd,mean\n');
@@ -102,12 +123,6 @@ try
     % --- IRF (stejny dlouhy format jako results/calibrated/irfs.csv) ---
     % Vystup je normalizovan na jednotkove soky (D18): Dynare vraci IRF na
     % 1-SD sok, proto kazdou serii delime stderr daneho soku z M_.Sigma_e.
-    shocks = {'interest_','demand_','inflation_'};
-    exo_names = cellfun(@strtrim, cellstr(M_.exo_names), 'UniformOutput', false);
-    shock_sd = struct();
-    for k = 1:numel(exo_names)
-        shock_sd.(exo_names{k}) = sqrt(M_.Sigma_e(k, k));
-    end
     fid = fopen(fullfile(out_dir, 'irfs.csv'), 'w');
     fprintf(fid, 'shock,variable,period,response\n');
     for s = 1:numel(shocks)

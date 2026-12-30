@@ -96,7 +96,7 @@ end
 fprintf(fid, '\\hline\n');
 fprintf(fid, '\\end{tabular}\n');
 fprintf(fid, '\\par\\smallskip\n');
-fprintf(fid, '\\parbox{0.92\\textwidth}{\\footnotesize Pozn.: Průměr, medián a SD jsou posteriorní statistiky ze dvou MCMC bloků po 20\\,000 iteracích s dropem 0,2 (16\\,000 zachovaných draws na řetězec). 90\\,\\%% HPD interval je uveden jako dolní; horní mez. Parametry šoků jsou mapovány jako $\\mathrm{sd}_{demand}=\\mathrm{stderr}(demand_)$, $\\mathrm{sd}_{supply}=\\mathrm{stderr}(inflation_)$ a $\\mathrm{sd}_{monetary}=\\mathrm{stderr}(interest_)$; monetární šok je anualizovaný.}\n');
+fprintf(fid, '\\parbox{0.92\\textwidth}{\\footnotesize Pozn.: Průměr, medián a SD jsou posteriorní statistiky ze dvou MCMC bloků po 20\\,000 iteracích s dropem 0,2 (16\\,000 zachovaných draws na řetězec). 90\\,\\%% HPD interval je uveden jako dolní; horní mez. Parametry šoků jsou mapovány jako $\\mathrm{sd}_{demand}=\\mathrm{stderr}(\\texttt{demand\\_})$, $\\mathrm{sd}_{supply}=\\mathrm{stderr}(\\texttt{inflation\\_})$ a $\\mathrm{sd}_{monetary}=\\mathrm{stderr}(\\texttt{interest\\_})$; monetární šok je anualizovaný.}\n');
 fprintf(fid, '\\end{table}\n');
 fclose(fid);
 

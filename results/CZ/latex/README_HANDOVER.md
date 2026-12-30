@@ -116,7 +116,11 @@ pdflatex replication_appendix_standalone.tex
 
 Oba wrappery byly takto testovně přeloženy přes `pdflatex` (TeX Live
 2023): překlad proběhl bez chyb. Při finálním překladu paperu je potřeba
-dvakrát spustit `pdflatex` kvůli křížovým odkazům.
+dvakrát spustit `pdflatex` kvůli křížovým odkazům. Uložené testovací PDF
+`odhad_cr_diagnostika_standalone.pdf` je po změně zdrojového fragmentu
+nebo tabulek nutné přegenerovat; při překladu v dočasném adresáři stačí
+zpět zkopírovat pouze PDF, aby v tomto adresáři nezůstaly `.aux`, `.log`
+ani `.out`.
 
 ## Testy
 

@@ -9,4 +9,4 @@ oo_.dr.sdim (pocet stabilnich korenu)   = 16
 oo_.dr.edim (pocet nestabilnich korenu) = 10
 Pocet |eig| < 1 = 16, |eig| >= 1 = 10
 BK podminka (sdim == nspred a edim == nsfwrd): 1
-Max |IRF| pres vsechny ulozene IRF (40 obdobi): 1.304173272
+Max |IRF| v exportovanych IRF (jednotkove soky, 40 obdobi): 3.260433181
