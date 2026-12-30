@@ -1,6 +1,8 @@
 % test_estimation_model.m
 %
 % Staticke testy estimation-ready modelu (Krok 5 / M4) a vystupu M4.
+% Staticka kontrola se pousti na finalni sablone CGG99_estimation.mod (M5)
+% i na archivovane M4 variante CGG99_estimation_m4_priorvar.mod.
 %
 % Spusteni z korene repozitare:
 %   octave --no-gui --eval "run('Dynare/test_estimation_model.m')"
@@ -15,12 +17,14 @@ end
 root = fileparts(dynare_dir);
 failures = 0;
 
-fprintf('=== Testy estimation-ready modelu (M4) ===\n');
+fprintf('=== Testy estimation-ready modelu (M4 archiv + M5 final) ===\n');
 
 % 1) Existence souboru
 required = {
     'Dynare/CGG99_estimation.mod', ...
+    'Dynare/CGG99_estimation_m4_priorvar.mod', ...
     'Dynare/run_estimation.m', ...
+    'results/CZ/CGG99_estimation.mod', ...
     'results/CZ/m4_test/CGG99_estimation_results.mat', ...
     'results/CZ/m4_test/CGG99_estimation_mode.mat', ...
     'results/CZ/m4_test/posterior_summary.csv', ...
@@ -34,8 +38,15 @@ for k = 1:numel(required)
     end
 end
 
-% 2) Nacist .mod a pripravit text bez komentaru a bilych znaku
-mod_txt = fileread(fullfile(root, 'Dynare', 'CGG99_estimation_m4_priorvar.mod'));
+% 2) Nacist .mod (finalni M5 i archivovany M4) a pripravit text bez komentaru
+mod_targets = {
+    'Dynare/CGG99_estimation.mod', 'M5 final'; ...
+    'Dynare/CGG99_estimation_m4_priorvar.mod', 'M4 archive'
+};
+for mt = 1:size(mod_targets, 1)
+    mod_rel = mod_targets{mt, 1};
+    mod_label = mod_targets{mt, 2};
+    mod_txt = fileread(fullfile(root, mod_rel));
 lines = regexp(mod_txt, '\r?\n', 'split');
 clean_lines = {};
 for k = 1:numel(lines)
@@ -54,16 +65,16 @@ mod_lower = lower(code_norm);
 if ~isempty(strfind(mod_lower, 'cofint')) || ...
    ~isempty(strfind(mod_lower, 'std_r_')) || ...
    ~isempty(strfind(mod_lower, 'coffispol'))
-    fprintf('FAIL: estimation mod obsahuje stare nepouzivane parametry (cofint*/std_r_*/coffispol)\n');
+    fprintf('FAIL: [%s] estimation mod obsahuje stare nepouzivane parametry (cofint*/std_r_*/coffispol)\n', mod_label);
     failures = failures + 1;
 end
 if ~isempty(strfind(mod_lower, 'load'))
-    fprintf('FAIL: estimation mod obsahuje load (policy_param.mat)\n');
+    fprintf('FAIL: [%s] estimation mod obsahuje load (policy_param.mat)\n', mod_label);
     failures = failures + 1;
 end
 if ~isempty(strfind(mod_lower, 'policy_param'))
     % jen pokud by se objevil mimo komentar (komentare uz jsou odstranene)
-    fprintf('FAIL: estimation mod obsahuje policy_param v kodu\n');
+    fprintf('FAIL: [%s] estimation mod obsahuje policy_param v kodu\n', mod_label);
     failures = failures + 1;
 end
 
@@ -128,23 +139,50 @@ for k = 1:numel(prior_tokens)
     end
 end
 
-% 6) Estimation options v sablone (plny M5 se mh_replic=20000)
-opt_tokens = {
-    "datafile='cz_obs.csv'", ...
-    'mode_compute=4', ...
-    'mh_replic=20000', ...
-    'mh_nblocks=2', ...
-    'mh_drop=0.2', ...
-    "MCMC_jumping_covariance='prior_variance'", ...
-    'mh_init_scale_factor=0.1', ...
-    'mh_jscale=0.05', ...
-    'nograph'
-};
-for k = 1:numel(opt_tokens)
-    if isempty(strfind(code_norm, opt_tokens{k}))
-        fprintf('FAIL: chybi estimation option: %s\n', opt_tokens{k});
+% 6) Estimation options v sablone
+if mt == 1
+    % Finalni M5 (D14)
+    opt_tokens = {
+        "datafile='cz_obs.csv'", ...
+        'mode_compute=6', ...
+        'mh_replic=20000', ...
+        'mh_nblocks=2', ...
+        'mh_drop=0.2', ...
+        "MCMC_jumping_covariance='hessian'", ...
+        'mh_init_scale_factor=0.1', ...
+        'mh_jscale=0.05', ...
+        'nograph'
+    };
+    if ~isempty(strfind(code_norm, 'mode_compute=4')) || ...
+            ~isempty(strfind(code_norm, "MCMC_jumping_covariance='prior_variance'"))
+        fprintf('FAIL: [%s] finalni mod obsahuje M4 nastaveni\n', mod_label);
         failures = failures + 1;
     end
+    if ~strcmp(mod_txt, fileread(fullfile(root, 'results', 'CZ', ...
+                                          'CGG99_estimation.mod')))
+        fprintf('FAIL: [%s] kopie v results/CZ nesedi s finalni sablonou\n', mod_label);
+        failures = failures + 1;
+    end
+else
+    % Archivovany M4 (D12)
+    opt_tokens = {
+        "datafile='cz_obs.csv'", ...
+        'mode_compute=4', ...
+        'mh_replic=20000', ...
+        'mh_nblocks=2', ...
+        'mh_drop=0.2', ...
+        "MCMC_jumping_covariance='prior_variance'", ...
+        'mh_init_scale_factor=0.1', ...
+        'mh_jscale=0.05', ...
+        'nograph'
+    };
+end
+for k = 1:numel(opt_tokens)
+    if isempty(strfind(code_norm, opt_tokens{k}))
+        fprintf('FAIL: [%s] chybi estimation option: %s\n', mod_label, opt_tokens{k});
+        failures = failures + 1;
+    end
+end
 end
 
 % 7) Data CSV: header a 48 pozorovani bez chybejicich hodnot

@@ -83,9 +83,9 @@ Výslovně označená místa k doplnění:
   citlivostního odhadu M7 s fixním `sigma_e=6.25`
   (`results/robustness/fix_sigma_e/`).
 - Seed nebyl explicitně nastaven; Dynare 6 použilo výchozí
-  `DynareRandomStreams.seed=0` (Octave generátor `state`, bloky startovaly
-  ze seedů 1 a 2). Podrobnosti jsou v `README_REPLICATION.md`, D17 a v
-  `Dynare/AUDIT.md`.
+  `DynareRandomStreams.seed=0` (Octave generátor `state`). Inicializační
+  cyklus seed mutuje, takže bloky startovaly ze seedů 1 a 3. Podrobnosti
+  jsou v `README_REPLICATION.md`, D17 a v `Dynare/AUDIT.md`.
 - Měkké horní meze `inv_gamma_pdf` podle D13 a citlivostní varianta
   s fixním `sigma_e=6.25` podle D16 jsou v sekci výslovně zmíněny.
 - Finální M5 nevyžadoval fallback; fixní `sigma_e=6.25` je pouze

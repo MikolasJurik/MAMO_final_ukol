@@ -193,10 +193,15 @@ Tyto hodnoty jsou uložené v `options_` v obou výsledkových `.mat`
 souborech (`results/CZ/CGG99_estimation_results.mat` a
 `results/robustness/fix_sigma_e/CGG99_estimation_results.mat`).
 
-MCMC inicializace v Dynare 6 nastavuje pro jednotlivé bloky seed
-`DynareRandomStreams.seed + j`. Při dvou blocích (`mh_nblocks=2`) tedy
-řetězce startovaly ze stavů odpovídajících seedům 1 a 2. Počáteční stavy
-jsou zaznamenané v `record.InitialSeeds` v souborech:
+MCMC inicializace v Dynare 6 volá pro jednotlivé bloky
+`set_dynare_seed_local_options(options_, options_.DynareRandomStreams.seed+j)`.
+Tato funkce však současně přepisuje `options_.DynareRandomStreams.seed`
+na právě zvolený seed (`posterior_sampler_initialization.m:299`). Při
+výchozím seedu 0 a dvou blocích (`mh_nblocks=2`) tedy první blok startuje
+ze seedu `0+1=1` (čímž se hodnota změní na 1) a druhý blok ze seedu
+`1+2=3`, nikoli 2. Řetězce tedy startovaly ze stavů odpovídajících
+seedům 1 a 3. Počáteční stavy jsou zaznamenané v
+`record.InitialSeeds` (blok 1 odpovídá seedu 1, blok 2 seedu 3) v souborech:
 
 - `results/CZ/metropolis/CGG99_estimation_mh_history_0.mat`,
 - `results/robustness/fix_sigma_e/metropolis/CGG99_estimation_mh_history_0.mat`.
@@ -238,8 +243,12 @@ Níže je průběžný manifest podle `PLAN.md` části 12.4. Položky označen�
 | `Clarida.pdf` | existuje v kořeni | hotovo |
 | `README_REPLICATION.md` | tento soubor; placeholdery výše | Osoba 3 + Osoba 2/4 |
 | `Dynare/NK_CGG99.mod` (originál) | originál je v `NK_CGG99/NK_CGG99.mod`; do finálního ZIPu zkopírovat/zařadit podle dohody | Osoba 4 |
+| `NK_CGG99/NK_CGG99_results.mat` | existuje; nutný pro reprodukci extrakce parametrů (`Dynare/extracted_params.csv`) a původního `.mod`; do finálního ZIPu zařadit | hotovo |
 | `Dynare/CGG99_calibrated.mod` | existuje | hotovo |
+| `Dynare/CGG99_calibrated_nohybrid.mod` | existuje; šablona M7 bez hybridních členů (`theta=0`, `phi=0`) | hotovo |
 | `Dynare/CGG99_estimation.mod` | existuje; kopie v `results/CZ/` | hotovo |
+| `Dynare/CGG99_estimation_m4_priorvar.mod` | existuje; archivovaná M4 šablona (D12) | hotovo |
+| `Dynare/CGG99_estimation_fix_lambda.mod` | existuje; fallback/attempt šablona pro `run_estimation.m` | hotovo |
 | `Dynare/CGG99_estimation_fix_sigma_e.mod` | existuje v `Dynare/` i v `results/robustness/fix_sigma_e/` | hotovo |
 | `Dynare/policy_params_extracted.m`, `Dynare/AUDIT.md`, `Dynare/extracted_params.csv` | existují | hotovo |
 | `Dynare/run_*.m`, pomocné a testovací skripty | existují v `Dynare/`; seznam viz výše | hotovo |

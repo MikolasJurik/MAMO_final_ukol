@@ -33,7 +33,7 @@ failures = failures + test_nohybrid_results(root, rob_dir, no_dir, cal_dir);
 failures = failures + test_fix_sigma_e(root, rob_dir, fix_dir, cz_dir);
 failures = failures + test_comparisons(rob_dir, fix_dir, cz_dir);
 failures = failures + test_graphs_docs(root, rob_dir);
-failures = failures + test_cleanliness(rob_dir, no_dir, fix_dir);
+failures = failures + test_cleanliness(root, rob_dir, no_dir, fix_dir);
 
 if failures == 0
     fprintf('ALL TESTS PASSED (M7 robustness)\n');
@@ -887,7 +887,7 @@ end
 end
 
 % -------------------------------------------------------------------------
-function nfail = test_cleanliness(rob_dir, no_dir, fix_dir)
+function nfail = test_cleanliness(root, rob_dir, no_dir, fix_dir)
 nfail = 0;
 bad_dirs = {fullfile(no_dir, 'dynare_work'), ...
             fullfile(fix_dir, 'dynare_work'), ...
@@ -898,6 +898,10 @@ for k = 1:numel(bad_dirs)
         fprintf('FAIL: zustal docasny adresar %s\n', bad_dirs{k});
         nfail = nfail + 1;
     end
+end
+if exist(fullfile(root, 'Dynare', 'results'), 'dir')
+    fprintf('FAIL: zustal adresar Dynare/results\n');
+    nfail = nfail + 1;
 end
 if nfail == 0
     fprintf('OK: zadne zbytkove pracovni adresare\n');

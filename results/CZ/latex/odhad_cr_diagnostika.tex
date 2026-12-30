@@ -58,9 +58,10 @@ Finální odhad M5 ČR byl spuštěn s nastavením podle rozhodnutí D14:
 V \texttt{.mod} souboru ani v runneru nebyl explicitně zadán seed
 náhodného generátoru. Dynare 6 použilo výchozí nastavení
 \texttt{DynareRandomStreams.seed=0}; v GNU Octave 8.4 to odpovídá
-generátoru \texttt{state}, přičemž oba MCMC bloky startovaly ze stavů
-odpovídajících seedům 1 a 2 (D17). Přesná reprodukce stejných draws je
-proto vázaná na prostředí GNU Octave 8.4 a Dynare 6; podrobnosti jsou v
+generátoru \texttt{state}, přičemž inicializační cyklus Dynare seed mutuje,
+takže oba MCMC bloky startovaly ze stavů odpovídajících seedům 1 a 3
+(D17). Přesná reprodukce stejných draws je proto vázaná na prostředí
+GNU Octave 8.4 a Dynare 6; podrobnosti jsou v
 \texttt{README\_REPLICATION.md}.
 
 Finální odhad M5 nevyžadoval použití žádného fallbacku. Varianta s fixním

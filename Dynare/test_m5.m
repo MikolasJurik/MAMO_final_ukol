@@ -72,40 +72,86 @@ end
 % pocet radku summary = pocet odhadovanych parametru (vcetne 3soku)
 bnames = cellfun(@strtrim, cellstr(res.bayestopt_.name), 'UniformOutput', false);
 fid = fopen(fullfile(out_dir, 'posterior_summary.csv'), 'r');
-header = fgetl(fid);
+header = strtrim(fgetl(fid));
 if isempty(strfind(header, 'posterior_median'))
     fprintf('FAIL: posterior_summary.csv nema posterior_median\n');
     failures = failures + 1;
 end
-nrows = 0; bad = 0; vals = [];
+hdr = strsplit(header, ',');
+snames = {}; sdata = [];
+bad = 0;
 while ~feof(fid)
     line = fgetl(fid);
     if isempty(strtrim(line)), continue; end
-    parts = strsplit(line, ',');
-    nrows = nrows + 1;
-    vals = [vals; str2double(parts(3:end))]; %#ok<AGROW>
+    parts = strsplit(strtrim(line), ',');
+    snames{end+1,1} = parts{1}; %#ok<AGROW>
+    vals_row = str2double(parts(2:end));
+    if any(~isfinite(vals_row)), bad = bad + 1; end
+    sdata(end+1,:) = vals_row; %#ok<AGROW>
 end
 fclose(fid);
-if nrows ~= numel(bnames)
-    fprintf('FAIL: posterior_summary.csv ma %d radku, cekano %d\n', nrows, numel(bnames));
+if numel(snames) ~= numel(bnames)
+    fprintf('FAIL: posterior_summary.csv ma %d radku, cekano %d\n', ...
+        numel(snames), numel(bnames));
     failures = failures + 1;
 end
-if any(~isfinite(vals(:)))
+if bad > 0
     fprintf('FAIL: posterior_summary.csv obsahuje nefinite hodnoty\n');
     failures = failures + 1;
 end
 
-% posterior_mean.csv pokryva vsechny odhadovane parametry
-pm = res.oo_.posterior_mean;
+% CSV posterior_summary.csv ciselne proti .mat
+sum_cols = {'posterior_mean', 'posterior_median', 'posterior_std', ...
+            'hpd90_low', 'hpd90_high'};
+mat_cols = {'posterior_mean', 'posterior_median', 'posterior_std', ...
+            'posterior_hpdinf', 'posterior_hpdsup'};
+max_err_sum = 0;
+for k = 1:numel(snames)
+    nm = snames{k};
+    exo_nm = '';
+    switch nm
+        case 'sd_demand', exo_nm = 'demand_';
+        case 'sd_supply', exo_nm = 'inflation_';
+        case 'sd_monetary', exo_nm = 'interest_';
+    end
+    for c = 1:numel(sum_cols)
+        col = find(strcmp(hdr, sum_cols{c}), 1);
+        if isempty(col), continue; end
+        mat_fn = mat_cols{c};
+        if ~isempty(exo_nm)
+            if ~isfield(res.oo_.(mat_fn).shocks_std, exo_nm)
+                fprintf('FAIL: v .mat chybi %s.shocks_std.%s\n', mat_fn, exo_nm);
+                failures = failures + 1;
+                continue;
+            end
+            expv = res.oo_.(mat_fn).shocks_std.(exo_nm);
+        else
+            if ~isfield(res.oo_.(mat_fn).parameters, nm)
+                fprintf('FAIL: v .mat chybi %s.parameters.%s\n', mat_fn, nm);
+                failures = failures + 1;
+                continue;
+            end
+            expv = res.oo_.(mat_fn).parameters.(nm);
+        end
+        got = sdata(k, col - 1);
+        max_err_sum = max(max_err_sum, abs(got - expv));
+    end
+end
+if max_err_sum > 1e-10
+    fprintf('FAIL: posterior_summary.csv neodpovida .mat (maxdiff=%.3g)\n', ...
+        max_err_sum);
+    failures = failures + 1;
+end
+
+% posterior_mean.csv pokryva vsechny odhadovane parametry a cisla od .mat
 fid = fopen(fullfile(out_dir, 'posterior_mean.csv'), 'r'); fgetl(fid);
-mrows = 0; mvals = {};
+mnames = {}; mvals = [];
 while ~feof(fid)
     line = fgetl(fid);
     if isempty(strtrim(line)), continue; end
-    parts = strsplit(line, ',');
-    mrows = mrows + 1;
-    mvals{end+1,1} = parts{1}; %#ok<AGROW>
-    mvals{end,2} = str2double(parts{2});
+    parts = strsplit(strtrim(line), ',');
+    mnames{end+1,1} = parts{1}; %#ok<AGROW>
+    mvals(end+1,1) = str2double(parts{2}); %#ok<AGROW>
 end
 fclose(fid);
 for k = 1:numel(bnames)
@@ -116,11 +162,51 @@ for k = 1:numel(bnames)
         case 'inflation_', dnm = 'sd_supply';
         case 'interest_', dnm = 'sd_monetary';
     end
-    idx = find(strcmp(mvals(:,1), dnm), 1);
+    idx = find(strcmp(mnames, dnm), 1);
     if isempty(idx)
         fprintf('FAIL: posterior_mean.csv neobsahuje %s\n', dnm);
         failures = failures + 1;
     end
+end
+max_err_mean = 0;
+for k = 1:numel(mnames)
+    nm = mnames{k};
+    exo_nm = '';
+    switch nm
+        case 'sd_demand', exo_nm = 'demand_';
+        case 'sd_supply', exo_nm = 'inflation_';
+        case 'sd_monetary', exo_nm = 'interest_';
+    end
+    if ~isempty(exo_nm)
+        if ~isfield(res.oo_.posterior_mean.shocks_std, exo_nm)
+            fprintf('FAIL: v .mat chybi posterior_mean.shocks_std.%s\n', exo_nm);
+            failures = failures + 1;
+            continue;
+        end
+        expv = res.oo_.posterior_mean.shocks_std.(exo_nm);
+    else
+        if ~isfield(res.oo_.posterior_mean.parameters, nm)
+            fprintf('FAIL: v .mat chybi posterior_mean.parameters.%s\n', nm);
+            failures = failures + 1;
+            continue;
+        end
+        expv = res.oo_.posterior_mean.parameters.(nm);
+    end
+    max_err_mean = max(max_err_mean, abs(mvals(k) - expv));
+end
+if max_err_mean > 1e-10
+    fprintf('FAIL: posterior_mean.csv neodpovida .mat (maxdiff=%.3g)\n', ...
+        max_err_mean);
+    failures = failures + 1;
+end
+
+% MCMC acceptance a konvergence proti history .mat / konvergencnimu CSV
+hist = load(fullfile(out_dir, 'metropolis', ...
+                      'CGG99_estimation_mh_history_0.mat'));
+acc_rec = hist.record.AcceptanceRatio;
+if numel(acc_rec) ~= 2
+    fprintf('FAIL: history .mat nema 2 acceptance ratios\n');
+    failures = failures + 1;
 end
 
 % konvergencni kontrola musi byt PASS
@@ -130,11 +216,181 @@ if isempty(strfind(chk, 'OVERALL: PASS'))
     failures = failures + 1;
 end
 
-% acceptance ratio
+% acceptance ratio v m5_summary.txt
 msum = fileread(fullfile(out_dir, 'm5_summary.txt'));
 if isempty(strfind(msum, 'Acceptance ratio')) || ~isempty(strfind(msum, 'NaN'))
     fprintf('FAIL: chybi/NaN acceptance ratio\n');
     failures = failures + 1;
+end
+tok_sum = regexp(msum, ...
+    'Acceptance ratio \(chain 1\.\.n\):\s*([0-9.eE+-]+)\s+([0-9.eE+-]+)', ...
+    'tokens', 'once');
+if isempty(tok_sum)
+    fprintf('FAIL: m5_summary.txt nema parsovatelne acceptance ratio\n');
+    failures = failures + 1;
+elseif numel(acc_rec) == 2
+    acc_sum = [str2double(tok_sum{1}), str2double(tok_sum{2})];
+    if max(abs(acc_sum - acc_rec)) > 1e-4
+        fprintf('FAIL: m5_summary.txt acceptance neodpovida history .mat\n');
+        failures = failures + 1;
+    end
+end
+
+% acceptance ratio v m5_convergence_check.txt
+tok_chk = regexp(chk, ...
+    'Acceptance ratios:\s*([0-9.eE+-]+)\s+([0-9.eE+-]+)', ...
+    'tokens', 'once');
+if isempty(tok_chk)
+    fprintf('FAIL: m5_convergence_check.txt nema parsovatelne acceptance ratio\n');
+    failures = failures + 1;
+elseif numel(acc_rec) == 2
+    acc_chk = [str2double(tok_chk{1}), str2double(tok_chk{2})];
+    if max(abs(acc_chk - acc_rec)) > 1e-4
+        fprintf('FAIL: m5_convergence_check.txt acceptance neodpovida history .mat\n');
+        failures = failures + 1;
+    end
+end
+
+% Split R-hat max a ESS min z mcmc_convergence.csv vs m5_convergence_check.txt
+fid = fopen(fullfile(out_dir, 'mcmc_convergence.csv'), 'r');
+mhdr = strsplit(strtrim(fgetl(fid)), ',');
+r_idx = find(strcmp(mhdr, 'split_rhat'), 1);
+e_idx = find(strcmp(mhdr, 'ess_total'), 1);
+if isempty(r_idx) || isempty(e_idx)
+    fclose(fid);
+    fprintf('FAIL: mcmc_convergence.csv nema split_rhat/ess_total\n');
+    failures = failures + 1;
+else
+    rhat_vals = []; ess_vals = [];
+    while ~feof(fid)
+        line = fgetl(fid);
+        if isempty(strtrim(line)), continue; end
+        parts = strsplit(strtrim(line), ',');
+        rhat_vals(end+1,1) = str2double(parts{r_idx}); %#ok<AGROW>
+        ess_vals(end+1,1) = str2double(parts{e_idx}); %#ok<AGROW>
+    end
+    fclose(fid);
+    rhat_max = max(rhat_vals);
+    ess_min = min(ess_vals);
+    tok_r = regexp(chk, 'Split R-hat max:\s*([0-9.eE+-]+)', ...
+                   'tokens', 'once');
+    tok_e = regexp(chk, 'ESS min \(total\):\s*([0-9.eE+-]+)', ...
+                   'tokens', 'once');
+    if isempty(tok_r) || isempty(tok_e)
+        fprintf('FAIL: m5_convergence_check.txt nema R-hat/ESS\n');
+        failures = failures + 1;
+    elseif abs(str2double(tok_r{1}) - rhat_max) > 1e-4 || ...
+            abs(str2double(tok_e{1}) - ess_min) > 0.1
+        fprintf('FAIL: m5_convergence_check.txt R-hat/ESS neodpovida CSV\n');
+        failures = failures + 1;
+    end
+end
+
+% Geweke diagnostics CSV proti oo_.convergence.geweke
+if ~isfield(res.oo_, 'convergence') || ~isfield(res.oo_.convergence, 'geweke')
+    fprintf('FAIL: .mat neobsahuje oo_.convergence.geweke\n');
+    failures = failures + 1;
+else
+    g = res.oo_.convergence.geweke;
+    nblck_g = numel(g);
+    flds_g = fieldnames(g(1));
+    fid = fopen(fullfile(out_dir, 'geweke_diagnostics.csv'), 'r');
+    ghdr = strsplit(strtrim(fgetl(fid)), ',');
+    need_g = {'parameter', 'chain', 'p_no_taper', 'p_taper4', ...
+              'p_taper8', 'p_taper15', 'problematic'};
+    cols_ok = true;
+    for k = 1:numel(need_g)
+        if isempty(find(strcmp(ghdr, need_g{k}), 1))
+            cols_ok = false;
+        end
+    end
+    if ~cols_ok
+        fclose(fid);
+        fprintf('FAIL: geweke_diagnostics.csv nema ocekavane sloupce\n');
+        failures = failures + 1;
+    else
+        seen_g = false(numel(flds_g), nblck_g);
+        nrows_g = 0;
+        max_err_gp = 0;
+        bad_prob_g = 0;
+        while ~feof(fid)
+            line = fgetl(fid);
+            if isempty(strtrim(line)), continue; end
+            parts = strsplit(strtrim(line), ',');
+            nrows_g = nrows_g + 1;
+            pname = parts{1};
+            chain = str2double(parts{2});
+            if ~isfinite(chain) || chain ~= round(chain) || ...
+                    chain < 1 || chain > nblck_g
+                fprintf('FAIL: geweke_diagnostics.csv neplatny chain (%s)\n', ...
+                    parts{2});
+                failures = failures + 1;
+                continue;
+            end
+            ip = find(strcmp(flds_g, pname), 1);
+            if isempty(ip) || ~isfield(g(chain), pname)
+                fprintf('FAIL: geweke_diagnostics.csv neznamy parametr %s\n', ...
+                    pname);
+                failures = failures + 1;
+                continue;
+            end
+            if seen_g(ip, chain)
+                fprintf('FAIL: geweke_diagnostics.csv duplicitni %s/chain %d\n', ...
+                    pname, chain);
+                failures = failures + 1;
+            end
+            seen_g(ip, chain) = true;
+            pv = g(chain).(pname).prob_chi2_test(:)';
+            if numel(pv) < 4
+                pv(end+1:4) = NaN;
+            end
+            csv_p = [str2double(parts{3}), str2double(parts{4}), ...
+                     str2double(parts{5}), str2double(parts{6})];
+            if any(~isfinite(csv_p)) || any(csv_p < 0) || any(csv_p > 1)
+                fprintf('FAIL: geweke_diagnostics.csv nevalidni p-hodnota\n');
+                failures = failures + 1;
+            end
+            max_err_gp = max(max_err_gp, max(abs(csv_p - pv(1:4))));
+            exp_prob = double(sum(pv(1:4) < 0.05) >= 2);
+            if abs(str2double(parts{7}) - exp_prob) > 1e-12
+                bad_prob_g = bad_prob_g + 1;
+            end
+        end
+        fclose(fid);
+        if nrows_g ~= numel(flds_g) * nblck_g
+            fprintf('FAIL: geweke_diagnostics.csv ma %d radku, cekano %d\n', ...
+                nrows_g, numel(flds_g) * nblck_g);
+            failures = failures + 1;
+        end
+        if ~all(seen_g(:))
+            fprintf('FAIL: geweke_diagnostics.csv nepokryva vsechny parametry/chainy\n');
+            failures = failures + 1;
+        end
+        if max_err_gp > 1e-9
+            fprintf('FAIL: geweke_diagnostics.csv p-hodnoty neodpovidaji .mat (maxdiff=%.3g)\n', ...
+                max_err_gp);
+            failures = failures + 1;
+        end
+        if bad_prob_g > 0
+            fprintf('FAIL: geweke_diagnostics.csv problematic neodpovida .mat\n');
+            failures = failures + 1;
+        end
+    end
+end
+
+% acceptance procenta v estimation.log vs history .mat
+elog = fileread(fullfile(out_dir, 'estimation.log'));
+tok_l1 = regexp(elog, 'Chain\s+1:\s*([0-9.]+)%', 'tokens', 'once');
+tok_l2 = regexp(elog, 'Chain\s+2:\s*([0-9.]+)%', 'tokens', 'once');
+if isempty(tok_l1) || isempty(tok_l2)
+    fprintf('FAIL: estimation.log nema acceptance ratio chain 1/2\n');
+    failures = failures + 1;
+elseif numel(acc_rec) == 2
+    acc_log = [str2double(tok_l1{1}), str2double(tok_l2{1})] / 100;
+    if max(abs(acc_log - acc_rec)) > 1e-4
+        fprintf('FAIL: estimation.log acceptance neodpovida history .mat\n');
+        failures = failures + 1;
+    end
 end
 
 % rejected indeterminacy soubor

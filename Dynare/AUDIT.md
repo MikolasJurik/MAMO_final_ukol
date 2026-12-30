@@ -589,12 +589,17 @@ nastaví výchozí generátor (`set_dynare_seed('default')`), což v GNU Octave
 `options_.DynareRandomStreams.seed = 0`; hodnoty jsou uložené v obou
 výsledkových `.mat` souborech.
 
-MCMC inicializace v Dynare 6 nastavuje pro jednotlivé bloky seed
-`DynareRandomStreams.seed + j`. Při dvou blocích (`mh_nblocks=2`) tedy
-řetězce startovaly ze stavů odpovídajících seedům 1 a 2; počáteční stavy
-jsou zaznamenané v `record.InitialSeeds` v
+MCMC inicializace v Dynare 6 volá pro jednotlivé bloky
+`set_dynare_seed_local_options(options_, options_.DynareRandomStreams.seed+j)`.
+Tato funkce však současně přepisuje `options_.DynareRandomStreams.seed`
+na právě zvolený seed (`posterior_sampler_initialization.m:299`). Při
+výchozím seedu 0 a dvou blocích (`mh_nblocks=2`) tedy první blok startuje
+ze seedu `0+1=1` (čímž se hodnota změní na 1) a druhý blok ze seedu
+`1+2=3`, nikoli 2. Bitově to potvrzují `record.InitialSeeds` v
 `results/CZ/metropolis/CGG99_estimation_mh_history_0.mat` a
-`results/robustness/fix_sigma_e/metropolis/CGG99_estimation_mh_history_0.mat`.
+`results/robustness/fix_sigma_e/metropolis/CGG99_estimation_mh_history_0.mat`
+(blok 1 odpovídá seedu 1, blok 2 seedu 3); řetězce tedy startovaly ze
+stavů odpovídajících seedům 1 a 3.
 Přesná reprodukce stejných draws je proto vázaná na stejné prostředí
 GNU Octave 8.4.0 + Dynare 6.0. V MATLABu Dynare při výchozím nastavení
 používá generátor `mt19937ar`, takže výsledky budou statisticky shodné,

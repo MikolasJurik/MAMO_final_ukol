@@ -81,9 +81,11 @@ Finální odhad M5 ani citlivostní odhad s fixním $\sigma_e=6{,}25$ nemají
 v \texttt{.mod} ani v runneru explicitně nastavený seed. Dynare 6 použilo
 výchozí nastavení \texttt{DynareRandomStreams.seed=0}; v GNU Octave 8.4
 tomu odpovídá generátor \texttt{state}. MCMC řetězce ve dvou blocích
-startovaly ze stavů odpovídajících seedům 1 a 2; přesná reprodukce draws
-je vázaná na prostředí GNU Octave 8.4.0 + Dynare 6.0 (D17). Doplňková
-kontrola zamítnutých kandidátů používala seed 42.
+startovaly ze stavů odpovídajících seedům 1 a 3 (Dynare 6 při inicializaci
+přepisuje hodnotu seedu na právě zvolený seed, takže druhý blok startoval
+ze seedu $1+2=3$); přesná reprodukce draws je vázaná na prostředí
+GNU Octave 8.4.0 + Dynare 6.0 (D17). Doplňková kontrola zamítnutých
+kandidátů používala seed 42.
 
 Pro modelové momenty se podle \texttt{PLAN.md} části 11.1 počítají
 nepodmíněné simulace při posteriorních průměrech; počet replikací a použitý
@@ -108,6 +110,8 @@ Současné technické výstupy jsou uloženy takto:
         šablony, \texttt{AUDIT.md}, \texttt{extracted\_params.csv},
         \texttt{policy\_params\_extracted.m}, skripty \texttt{run\_*.m} a
         testovací skripty;
+  \item \texttt{NK\_CGG99/NK\_CGG99\_results.mat}: původní výsledky
+        potřebné pro reprodukci extrakce parametrů (součást ZIPu);
   \item \texttt{data\_raw/} a \texttt{data\_transformed/}: zmrazená data a
         transformační skripty;
   \item \texttt{results/calibrated/} a \texttt{results/CZ/};
