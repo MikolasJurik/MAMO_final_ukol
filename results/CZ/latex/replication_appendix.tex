@@ -64,6 +64,10 @@ Z kořene repozitáře se postupuje v tomto pořadí:
         \texttt{analyze\_m5.m},\\
         \texttt{compute\_posterior\_mean\_irfs.m},\\
         \texttt{compare\_fix\_sigma\_e.m} a příslušné grafy.
+  \item Normalizace IRF (D18): exportované \texttt{irfs.csv} jsou
+        jednotkové šoky (dělení \texttt{stderr} daného šoku; Dynare vrací
+        1-SD IRF); tabulka \texttt{peaks\_sdshock.csv} je jednotkový IRF
+        $\times$ posteriorní průměr SD.
   \item LaTeXové tabulky: \texttt{make\_cz\_latex\_tables.m};\\
         testovací překlad wrapperů v \texttt{results/CZ/latex/}.
 \end{enumerate}

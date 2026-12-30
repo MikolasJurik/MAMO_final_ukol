@@ -4,7 +4,10 @@ function compare_fix_sigma_e()
 % M7 robustnost, varianta 2: srovnani finalniho M5 odhadu s citlivostnim
 % odhadem pri fixnim sigma_e = 6.25 (results/robustness/fix_sigma_e/).
 % Porovnava posteriorni statistiky (zejmena phi_pi, lambda) a vrcholy IRF
-% pri jednotkovych socich (a doplnkove pri posteriornim SD socich).
+% pri jednotkovych socich (a doplnkove pri posteriornich SD socich).
+% Vstupni irfs.csv jsou normalizovane na jednotkove soky (D18), proto
+% tabulka *_peaks_sdshock.csv vznikne jako jednotkovy IRF * posteriorni
+% prumer SD daneho soku.
 %
 % Spusteni z korene repozitare:
 %   octave --no-gui --eval "addpath('Dynare'); compare_fix_sigma_e()"
@@ -111,7 +114,8 @@ fprintf(fid, 'M7 robustnost: finalni M5 vs citlivostni odhad s fixnim sigma_e=6.
 fprintf(fid, 'Spusteno: %s\n', datestr(now));
 fprintf(fid, 'Finalni M5: results/CZ/\n');
 fprintf(fid, 'Fixni sigma_e: results/robustness/fix_sigma_e/\n');
-fprintf(fid, 'IRF pri posteriornich prumerech (40 obdobi, jednotkove soky) v results/robustness/final_m5/irfs.csv a fix_sigma_e/irfs.csv\n');
+fprintf(fid, 'IRF pri posteriornich prumerech (40 obdobi, jednotkove soky; normalizovano podle D18) v results/robustness/final_m5/irfs.csv a fix_sigma_e/irfs.csv\n');
+fprintf(fid, 'Tabulka *_peaks_sdshock.csv = jednotkove IRF * posteriorni prumer SD (1-SD sok)\n');
 fprintf(fid, 'Stav: OK\n');
 fclose(fid);
 fprintf('Hotovo: srovnani final M5 vs fix sigma_e v %s\n', out_dir);

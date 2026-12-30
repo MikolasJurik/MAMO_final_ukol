@@ -106,6 +106,7 @@ fprintf(fid, 'Spusteno: %s\n', datestr(now));
 fprintf(fid, 'Hybrid: results/calibrated/\n');
 fprintf(fid, 'Nohybrid (theta=0, phi=0): results/robustness/nohybrid/\n');
 fprintf(fid, 'Vystupy: hybrid_vs_nohybrid_moments.csv, hybrid_vs_nohybrid_irfs.csv, hybrid_vs_nohybrid_peaks.csv\n');
+fprintf(fid, 'IRF jsou normalizovane na jednotkove soky (D18).\n');
 fprintf(fid, 'Momenty: %d promennych, IRF radku: %d\n', numel(mh.variable), numel(ih.value));
 fprintf(fid, 'Stav: OK\n');
 fclose(fid);

@@ -344,23 +344,26 @@ o odhad ani datové momenty):
 | `interest` | 1.9727 | 3.8915 |
 | `inflation` | 2.3233 | 5.3977 |
 
-### 6.3 IRF na jednotkové (1 SD) šoky
+### 6.3 IRF na jednotkové šoky
 
-Dynare ukládá IRF na jeden standardní šok podle `stderr` v `shocks` bloku:
-`demand_` = 0.63, `inflation_` = 0.4, `interest_` = 1. Prvních šest období
-(odpověď v procentních bodech / procentech dle jednotky proměnné):
+Dynare vrací IRF na 1-SD šok podle `stderr` v `shocks` bloku:
+`demand_` = 0.63, `inflation_` = 0.4, `interest_` = 1. Export do
+`results/calibrated/irfs.csv` je normalizován na jednotkové šoky podle D18
+(`demand_` děleno 0.63, `inflation_` 0.4, `interest_` ponecháno, protože
+`stderr = 1`). Prvních šest období reakce na jednotkový šok (odpověď v
+procentních bodech / procentech dle jednotky proměnné):
 
 | Šok | Proměnná | t=1 | t=2 | t=3 | t=4 | t=5 | t=6 |
 |---|---|---:|---:|---:|---:|---:|---:|
 | `interest_` | `x` | -1.2692 | -1.2315 | -0.8822 | -0.4835 | -0.1411 | 0.1003 |
 | `interest_` | `inflationq` | -0.5393 | -0.8058 | -0.8279 | -0.6887 | -0.4735 | -0.2506 |
 | `interest_` | `interest` | -0.4349 | -0.7133 | -0.6442 | -0.4631 | -0.2605 | -0.0846 |
-| `demand_` | `outputgap` | 0.2882 | 0.0756 | 0.0186 | -0.0060 | -0.0180 | -0.0217 |
-| `demand_` | `inflationq` | 0.0561 | 0.0543 | 0.0388 | 0.0211 | 0.0060 | -0.0046 |
-| `demand_` | `interest` | 0.3001 | 0.0782 | 0.0284 | 0.0087 | -0.0026 | -0.0087 |
-| `inflation_` | `outputgap` | -0.1528 | -0.9629 | -1.4123 | -1.4512 | -1.2092 | -0.8332 |
-| `inflation_` | `inflationq` | 2.0453 | 0.8929 | 0.0098 | -0.5449 | -0.7915 | -0.7991 |
-| `inflation_` | `interest` | 0.6456 | 0.0769 | -0.4323 | -0.6938 | -0.7325 | -0.6212 |
+| `demand_` | `outputgap` | 0.4575 | 0.1200 | 0.0295 | -0.0096 | -0.0285 | -0.0345 |
+| `demand_` | `inflationq` | 0.0891 | 0.0862 | 0.0615 | 0.0335 | 0.0095 | -0.0073 |
+| `demand_` | `interest` | 0.4764 | 0.1241 | 0.0450 | 0.0137 | -0.0041 | -0.0138 |
+| `inflation_` | `outputgap` | -0.3821 | -2.4072 | -3.5307 | -3.6280 | -3.0229 | -2.0830 |
+| `inflation_` | `inflationq` | 5.1134 | 2.2321 | 0.0246 | -1.3623 | -1.9787 | -1.9976 |
+| `inflation_` | `interest` | 1.6140 | 0.1922 | -1.0808 | -1.7344 | -1.8312 | -1.5531 |
 
 Úplné IRF (všech 7 proměnných, 3 šoky, 40 období) jsou v
 `results/calibrated/irfs.csv`. Monetární šok je v kalibrované simulaci
@@ -565,8 +568,13 @@ MHM log hustota −292,4685). Výstupy jsou v
 `results/robustness/graphs/fix_sigma_e_vs_final_irfs.pdf/.png`.
 Posteriorní průměr `sd_demand` = 5,69 překračuje nominální horní mez 3,00
 (měkké meze `inv_gamma_pdf` dle D13), což je u citlivostní varianty nutné
-uvést. Normalizace IRF: jednotkové šoky; doplňkově posteriorní SD šoky.
-Test `Dynare/test_robustness.m` ověřuje obě varianty.
+uvést. Normalizace IRF: exportované `irfs.csv` jsou jednotkové šoky (D18);
+`*_peaks_sdshock.csv` = jednotkový IRF × posteriorní průměr SD (1-SD šok).
+Původní verze výstupů měla IRF uložené jako 1-SD a tabulka
+`*_peaks_sdshock.csv` byla nesprávně škálovaná faktorem `sd^2` (auditní
+zjištění F-01); oprava nevyžadovala nový MCMC odhad. Test
+`Dynare/test_robustness.m` ověřuje obě varianty a regresně hlídá správný
+faktor `sd`.
 
 ---
 

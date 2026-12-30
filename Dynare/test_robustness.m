@@ -181,23 +181,42 @@ for k = 1:numel(rn.value)
         continue;
     end
     y = res.oo_.irfs.(fname);
+    sd_sh = shock_sd_from_mat(res, rn.shock{k});
+    if ~isfinite(sd_sh) || sd_sh <= 0
+        fprintf('FAIL: chybi stderr pro sok %s v .mat\n', rn.shock{k});
+        nfail = nfail + 1;
+        continue;
+    end
     per = rn.period(k);
     if per < 1 || per > numel(y)
         fprintf('FAIL: neplatne obdobi IRF %s\n', fname);
         nfail = nfail + 1;
         continue;
     end
-    max_err_irf = max(max_err_irf, abs(rn.value(k) - y(per)));
+    % Export je normalizovany na jednotkove soky (D18): raw oo_.irfs je 1-SD.
+    max_err_irf = max(max_err_irf, abs(rn.value(k) - y(per)/sd_sh));
 end
 if max_err_irf > 1e-10
-    fprintf('FAIL: nohybrid irfs.csv neodpovida .mat (%.3g)\n', max_err_irf);
+    fprintf('FAIL: nohybrid irfs.csv neodpovida .mat (normalizace na jednotkove soky) (%.3g)\n', max_err_irf);
     nfail = nfail + 1;
 else
-    fprintf('OK: nohybrid irfs.csv odpovida .mat (maxdiff=%.3g)\n', max_err_irf);
+    fprintf('OK: nohybrid irfs.csv odpovida .mat / stderr (maxdiff=%.3g)\n', max_err_irf);
 end
 if any(~isfinite(rn.value)) || any(~isfinite(rc.value))
     fprintf('FAIL: nohybrid/calibrated irfs obsahuje nefinite hodnoty\n');
     nfail = nfail + 1;
+end
+% Regresni kontrola: kalibrovane a nohybrid IRF jsou jednotkove soky (D18).
+% demand_ -> outputgap v t=1: raw 0.28823655354578515/0.63, resp. 0.25677708918633546/0.63.
+cal_u = get_irf_value(rc, 'demand_', 'outputgap', 1);
+noh_u = get_irf_value(rn, 'demand_', 'outputgap', 1);
+if abs(cal_u - 0.45751833896156374) > 1e-8 || ...
+        abs(noh_u - 0.4075826812481515) > 1e-8
+    fprintf('FAIL: hybrid/nohybrid IRF nejsou spravne normalizovane na jednotkove soky (%.6g, %.6g)\n', ...
+        cal_u, noh_u);
+    nfail = nfail + 1;
+else
+    fprintf('OK: hybrid/nohybrid IRF jsou jednotkove soky (D18)\n');
 end
 
 % Srovnani momentu: odvozeni od zdrojovych tabulek
@@ -696,6 +715,25 @@ if max_err > 1e-10
 else
     fprintf('OK: fix_sigma_e_vs_final_peaks.csv odvozeno ze zdroju\n');
 end
+% Regresni kontrola F-01: peaks.csv musi byt jednotkove soky (D18).
+% demand_ -> outputgap: final 1.6248045010498988, fix 0.68759904881156653.
+selp = find(strcmp(strfld(tp, 'shock'), 'demand_') & ...
+    strcmp(strfld(tp, 'variable'), 'outputgap'), 1);
+if isempty(selp)
+    fprintf('FAIL: chybi demand_/outputgap v peaks.csv\n');
+    nfail = nfail + 1;
+else
+    fu = str2double(tp.rows{selp}{col_idx(tp, 'final_peak_abs')});
+    xu = str2double(tp.rows{selp}{col_idx(tp, 'fix_sigma_e_peak_abs')});
+    if abs(fu - 1.6248045010498988) > 1e-6 || ...
+            abs(xu - 0.68759904881156653) > 1e-6
+        fprintf('FAIL: fix_sigma_e_vs_final_peaks.csv neni v jednotkovych socich (%.6g, %.6g)\n', ...
+            fu, xu);
+        nfail = nfail + 1;
+    else
+        fprintf('OK: fix_sigma_e_vs_final_peaks.csv je v jednotkovych socich (D18)\n');
+    end
+end
 
 % Vrcholy IRF pri posteriornich SD socich
 tps = read_table_csv(fullfile(rob_dir, 'fix_sigma_e_vs_final_peaks_sdshock.csv'));
@@ -740,6 +778,27 @@ if max_err > 1e-10
     nfail = nfail + 1;
 else
     fprintf('OK: fix_sigma_e_vs_final_peaks_sdshock.csv odvozeno ze zdroju\n');
+end
+% Regresni kontrola F-01: sdshock nesmi byt skalovany podruhe (sd^2).
+% demand_ -> outputgap: fix 1-SD peak = 3.9152562509480839, ratio = 3.8787766304886757
+% (chybne by bylo 22.293852 / 35.551292).
+sels = find(strcmp(strfld(tps, 'shock'), 'demand_') & ...
+    strcmp(strfld(tps, 'variable'), 'outputgap'), 1);
+if isempty(sels)
+    fprintf('FAIL: chybi demand_/outputgap v peaks_sdshock.csv\n');
+    nfail = nfail + 1;
+else
+    xs = str2double(tps.rows{sels}{col_idx(tps, 'fix_sigma_e_peak_abs')});
+    rs = str2double(tps.rows{sels}{col_idx(tps, 'ratio_fix_over_final_peak_abs')});
+    if abs(xs - 3.9152562509480839) > 1e-6 || ...
+            abs(rs - 3.8787766304886757) > 1e-6 || ...
+            abs(xs - 22.293852117862588) < 1e-3
+        fprintf('FAIL: fix_sigma_e_vs_final_peaks_sdshock.csv ma spatne skalu (%.6g, %.6g)\n', ...
+            xs, rs);
+        nfail = nfail + 1;
+    else
+        fprintf('OK: peaks_sdshock.csv neni skalovany podruhe (D18)\n');
+    end
 end
 end
 
@@ -968,6 +1027,16 @@ while ~feof(fid)
     m.(strtrim(parts{1})) = str2double(parts{2});
 end
 fclose(fid);
+end
+
+function sd = shock_sd_from_mat(res, sh)
+exo = cellfun(@strtrim, cellstr(res.M_.exo_names), 'UniformOutput', false);
+idx = find(strcmp(exo, sh), 1);
+if isempty(idx)
+    sd = NaN;
+else
+    sd = sqrt(res.M_.Sigma_e(idx, idx));
+end
 end
 
 function sd = shock_sd(pm, sh)

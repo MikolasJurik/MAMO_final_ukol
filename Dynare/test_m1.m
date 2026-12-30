@@ -254,7 +254,7 @@ if fid < 0
     fprintf('FAIL: nelze otevrit irfs.csv\n');
     failures = failures + 1;
 else
-    nlines = 0; max_abs_irf = 0; bad_irf = 0;
+    nlines = 0; max_abs_irf = 0; bad_irf = 0; cal_unit_anchor = NaN;
     header = fgetl(fid);
     if ~strcmp(strtrim(header), 'shock,variable,period,response')
         fprintf('FAIL: neocekavana hlavicka irfs.csv\n');
@@ -268,6 +268,12 @@ else
         val = str2double(parts{4});
         if ~isfinite(val), bad_irf = bad_irf + 1; end
         max_abs_irf = max(max_abs_irf, abs(val));
+        % Regresni kontrola normalizace na jednotkove soky (D18):
+        % demand_ -> outputgap v t=1 = 0.28823655354578515 / 0.63.
+        if strcmp(parts{1}, 'demand_') && strcmp(parts{2}, 'outputgap') && ...
+                strcmp(parts{3}, '1')
+            cal_unit_anchor = val;
+        end
     end
     fclose(fid);
     if nlines ~= 3*7*40
@@ -280,6 +286,11 @@ else
     end
     if max_abs_irf > 10
         fprintf('FAIL: IRF neni stabilni, max |IRF| = %g\n', max_abs_irf);
+        failures = failures + 1;
+    end
+    if ~isfinite(cal_unit_anchor) || ...
+            abs(cal_unit_anchor - 0.45751833896156374) > 1e-8
+        fprintf('FAIL: kalibrovane IRF nejsou normalizovane na jednotkove soky (D18)\n');
         failures = failures + 1;
     end
 end

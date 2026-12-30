@@ -4,6 +4,9 @@ function compute_posterior_mean_irfs(template_mod, posterior_mean_csv, out_csv)
 % Spocte IRF (40 obdobi, jednotkove soky) pri posteriornich prumerech
 % pro model dany sablonou .mod (bez MCMC; estimated_params/estimation se
 % odstrani a parametry se nastavi na posteriorni prumery).
+% Pozn.: Dynare stoch_simul vraci IRF na 1-SD sok (skalovany pres stderr);
+% exportovane CSV proto deli kazdou serii posteriornim prumerem SD daneho
+% soku, aby vystup odpovidal jednotkovym sokum (D18).
 %
 % Pouziti (z korene repozitare):
 %   addpath('Dynare');
@@ -98,14 +101,22 @@ try
     res = load(res_path);
     oo_ = res.oo_;
     shocks = {'interest_','demand_','inflation_'};
+    % Posteriorni prumer SD pro kazdy sok (slouzi k normalizaci z 1-SD
+    % vystupu Dynare na jednotkovy sok).
+    shock_sd_fields = {'sd_monetary','sd_demand','sd_supply'};
     var_names = {'x','i','pi','interest','inflation','inflationq','outputgap'};
     fid = fopen(out_csv, 'w');
     fprintf(fid, 'shock,variable,period,response\n');
     for s = 1:numel(shocks)
+        sd_field = shock_sd_fields{s};
+        if ~isfield(pm, sd_field) || ~isfinite(pm.(sd_field)) || pm.(sd_field) <= 0
+            error('Chybi kladna posteriorni SD "%s" pro normalizaci IRF', sd_field);
+        end
+        shock_sd = pm.(sd_field);
         for j = 1:numel(var_names)
             fname = [var_names{j} '_' shocks{s}];
             if isfield(oo_.irfs, fname)
-                y = oo_.irfs.(fname);
+                y = oo_.irfs.(fname) / shock_sd;
                 for t = 1:numel(y)
                     fprintf(fid, '%s,%s,%d,%.17g\n', ...
                             shocks{s}, var_names{j}, t, y(t));

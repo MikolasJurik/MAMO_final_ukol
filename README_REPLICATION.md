@@ -106,6 +106,14 @@ octave --no-gui --eval "addpath('Dynare'); plot_irf_comparison('results/calibrat
 octave --no-gui --eval "addpath('Dynare'); plot_irf_comparison('results/robustness/final_m5/irfs.csv','results/robustness/fix_sigma_e/irfs.csv','results/robustness/graphs/fix_sigma_e_vs_final_irfs','Final M5 (sigma_e posterior mean)','Fixed sigma_e = 6.25','IRF: final M5 vs. sensitivity with sigma_e = 6.25 (unit shocks)')"
 ```
 
+Normalizace IRF (D18): Dynare `stoch_simul` vrací IRF na 1-SD šok; všechny
+exportované `irfs.csv` (`results/calibrated/`, `results/robustness/nohybrid/`,
+`results/robustness/final_m5/`, `results/robustness/fix_sigma_e/`) jsou při
+zápisu děleny příslušným `stderr`, takže představují **jednotkové šoky**.
+Tabulka `fix_sigma_e_vs_final_peaks_sdshock.csv` je jednotkový IRF ×
+posteriorní průměr SD. Oprava F-01 nevyžaduje nový MCMC odhad, pouze
+přepočet uvedených IRF příkazů, `compare_fix_sigma_e()` a grafů.
+
 ### 5. LaTeX výstupy a testy
 
 ```bash

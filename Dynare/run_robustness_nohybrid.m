@@ -100,14 +100,24 @@ try
     fclose(fid);
 
     % --- IRF (stejny dlouhy format jako results/calibrated/irfs.csv) ---
+    % Vystup je normalizovan na jednotkove soky (D18): Dynare vraci IRF na
+    % 1-SD sok, proto kazdou serii delime stderr daneho soku z M_.Sigma_e.
     shocks = {'interest_','demand_','inflation_'};
+    exo_names = cellfun(@strtrim, cellstr(M_.exo_names), 'UniformOutput', false);
+    shock_sd = struct();
+    for k = 1:numel(exo_names)
+        shock_sd.(exo_names{k}) = sqrt(M_.Sigma_e(k, k));
+    end
     fid = fopen(fullfile(out_dir, 'irfs.csv'), 'w');
     fprintf(fid, 'shock,variable,period,response\n');
     for s = 1:numel(shocks)
+        if ~isfield(shock_sd, shocks{s}) || shock_sd.(shocks{s}) <= 0
+            error('Chybi kladny stderr pro sok %s', shocks{s});
+        end
         for j = 1:numel(var_names)
             fname = [var_names{j} '_' shocks{s}];
             if isfield(oo_.irfs, fname)
-                y = oo_.irfs.(fname);
+                y = oo_.irfs.(fname) / shock_sd.(shocks{s});
                 for t = 1:numel(y)
                     fprintf(fid, '%s,%s,%d,%.17g\n', ...
                             shocks{s}, var_names{j}, t, y(t));

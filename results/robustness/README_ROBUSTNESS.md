@@ -95,6 +95,10 @@ octave --no-gui --eval "addpath('Dynare'); plot_irf_comparison('results/robustne
 octave --no-gui --eval "addpath('Dynare'); test_robustness()"
 ```
 
-Normalizace IRF: jednotkové šoky (`demand_`, `inflation_`, `interest_`);
-doplňková tabulka vrcholů při posteriorních SD šocích je označena
-`*_peaks_sdshock.csv`.
+Normalizace IRF (D18): všechny exportované `irfs.csv` (kalibrované,
+nohybrid, finální M5 i citlivostní `fix_sigma_e`) představují reakce na
+**jednotkové šoky** (`demand_`, `inflation_`, `interest_`); Dynare vrací
+1-SD šoky, proto export dělí `stderr` daného šoku. Doplňková tabulka
+`fix_sigma_e_vs_final_peaks_sdshock.csv` je definována jako jednotkový IRF
+× posteriorní průměr SD (1-SD šok). Oprava F-01 vyžadovala pouze přepočet
+IRF a postprocessingu, nikoli nový MCMC odhad.
