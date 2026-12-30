@@ -384,8 +384,9 @@ Kroku 7 se IRF stejně přeškáluje na počáteční reakci sazby +25 bp.
 ## 7. Estimation-ready model a krátký M4 běh (Krok 5 / M4)
 
 Soubor `Dynare/CGG99_estimation.mod` vychází z kalibrované kopie a je
-šablonou pro odhad ČR i EA (Osoba 4 pro EA mění jen `datafile` a výstupní
-složku).
+finální šablonou pro odhad ČR i EA (Osoba 4 pro EA mění jen `datafile` a
+výstupní složku). Původní M4 varianta (=`mode_compute=4`, proposal
+`prior_variance`) je archivována jako `Dynare/CGG99_estimation_m4_priorvar.mod`.
 
 ### 7.1 Změny oproti kalibrované kopii
 
@@ -410,7 +411,8 @@ složku).
 
 ### 7.2 Priors a mapování šoků
 
-Priors a meze jsou přesně podle PLAN.md, části 9 (stejné pro ČR i EA):
+Priors a nominální meze odpovídají PLAN.md, části 9 (stejné pro ČR i EA);
+horní meze u `inv_gamma_pdf` jsou kvůli Dynare 6 měkké (D13):
 `lambda` gamma (0.0244, 0.012, [0.001, 0.12]), `sigma_e` gamma (6.25, 3.00,
 [0.1, 20]), `rho_r` beta (0.81, 0.05, [0.30, 0.98]), `phi_pi` gamma (2.00,
 0.60, [0.05, 5.00]), `phi_y` gamma (0.50, 0.35, [0, 3.00]), a `inv_gamma_pdf`
@@ -425,14 +427,17 @@ Dynare 6.0 / Octave 8.4 načetl `data_transformed/cz_obs.csv` se sloupcem
 `date` ve formátu `2001Q1` (48 pozorování, sloupce `outputgap, inflationq,
 interest` v pořadí odpovídajícím `varobs`). Varianta bez `date` není potřeba.
 
-### 7.4 Technické nastavení MCMC a M4 test
+### 7.4 Technické nastavení MCMC (M4) a M4 test
 
-Posteriorní mód leží velmi blízko hranice determinacy; numerický Hessian
+Tato část popisuje **původní M4 šablonu**
+(`Dynare/CGG99_estimation_m4_priorvar.mod`). Posteriorní mód při
+`mode_compute=4` leží velmi blízko hranice determinacy; numerický Hessian
 v módu není pozitivně definitní (obsahuje NaN/Inf), proto výchozí
-`MCMC_jumping_covariance='hessian'` selže při inicializaci. Šablona proto
-používá `MCMC_jumping_covariance='prior_variance'`, `mh_init_scale_factor=0.1`
-a `mh_jscale=0.05` (viz `DECISIONS.md`, D12); ostatní nastavení zůstává
-podle PLAN.md (`mode_compute=4`, `mh_nblocks=2`, `mh_drop=0.2`).
+`MCMC_jumping_covariance='hessian'` selže při inicializaci. Původní M4
+šablona proto používá `MCMC_jumping_covariance='prior_variance'`,
+`mh_init_scale_factor=0.1` a `mh_jscale=0.05` (viz `DECISIONS.md`, D12);
+ostatní nastavení podle PLAN.md (`mode_compute=4`, `mh_nblocks=2`,
+`mh_drop=0.2`). Finální M5 používá odlišnou variantu podle D14 a sekce 8.
 
 Krátký M4 běh ČR (`mh_replic=1000`) proběhl bez chyby přes
 `Dynare/run_estimation.m`; výstupy jsou v `results/CZ/m4_test/`:
@@ -445,5 +450,46 @@ Krátký M4 běh ČR (`mh_replic=1000`) proběhl bez chyby přes
 
 Poznámka pro M5: při `mh_replic=1000` Dynare konvergencní diagnostiku
 nepočítá (`mh_replic <= 2000`) a posteriorní mód je blízko hranice
-determinacy, takže acceptance ratio a identifikace budou před finálním
-20 000během vyžadovat kontrolu (a případně fallback podle PLAN.md).
+determinacy, takže acceptance ratio a identifikace byly před finálním
+20 000během zkontrolovány v rámci pilotů a finálního běhu podle sekce 8.
+
+### 7.5 Měkké horní meze `inv_gamma_pdf`
+
+V Dynare 6.0 nejsou horní meze u `inv_gamma_pdf` vynucené jako tvrdá
+podpora (`prior_bounds` vrací horní mez `Inf`/kvantil místo zadané meze).
+Ponecháváme inverse gamma podle PLAN.md a v paperu/`DECISIONS.md` (D13)
+uvedeme, že nominální horní meze jsou měkké/informační, nikoli tvrdé
+ohraničení. Týká se to zejména `sd_demand`, `sd_supply`, `sd_monetary`,
+kde fallback běhy mohou mít posterior mimo nominální horní mez.
+
+---
+
+## 8. Finální M5 odhad ČR
+
+Finální odhad byl spuštěn podle `DECISIONS.md` D14 s nastavením
+`mode_compute=6` (`gmhmaxlik`), `mh_replic=20000`, `mh_nblocks=2`,
+`mh_drop=0.2` a `MCMC_jumping_covariance='hessian'` (šablona
+`Dynare/CGG99_estimation.mod`; kopie v `results/CZ/CGG99_estimation.mod`).
+Běh trval 38 min 6 s.
+
+Konvergenční kontrola (`results/CZ/m5_convergence_check.txt`) dopadla PASS:
+
+- acceptance ratio 33,63 % a 31,08 %,
+- Geweke problémových párů 1/16 (6,25 %, limit 25 %), žádný parametr
+  problémový v obou řetězcích,
+- split R-hat max 1,0222 (limit 1,10),
+- ESS min celkem 233,2 (limit 50),
+- log data density (Modified Harmonic Mean) −220,6542.
+
+Posteriorní průměry ČR: `lambda` 0,0159, `sigma_e` 0,1610, `rho_r` 0,9014,
+`phi_pi` 1,0278, `phi_y` 0,7214, `sd_demand` 0,6212, `sd_supply` 0,3645,
+`sd_monetary` 0,3261. Kompletní tabulka včetně mediánů, SD a 90% HPD je v
+`results/CZ/posterior_summary.csv`, posteriorní průměry pro handover v
+`results/CZ/posterior_mean.csv`.
+
+Doplňková diagnostika zamítnutých kandidátů (`results/CZ/rejected_indeterminacy.txt`):
+z 1000 kandidátů bylo 13,3 % mimo meze priors, ze 867 v mezích bylo 712
+validních (info(1)=0), 0 s info(1)=4 (indeterminacy) a 155 (17,9 %) selhalo
+na interní chybě Dynare (`dyn_first_order_solver:213`), kterou lze chápat
+jako odmítnutí kvůli neplatnému řešení modelu, nikoli jako klasickou
+indeterminacy info(1)=4.

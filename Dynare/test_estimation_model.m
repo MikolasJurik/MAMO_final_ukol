@@ -35,7 +35,7 @@ for k = 1:numel(required)
 end
 
 % 2) Nacist .mod a pripravit text bez komentaru a bilych znaku
-mod_txt = fileread(fullfile(root, 'Dynare', 'CGG99_estimation.mod'));
+mod_txt = fileread(fullfile(root, 'Dynare', 'CGG99_estimation_m4_priorvar.mod'));
 lines = regexp(mod_txt, '\r?\n', 'split');
 clean_lines = {};
 for k = 1:numel(lines)

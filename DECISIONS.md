@@ -15,7 +15,9 @@ Rozhodnutí, která doplňují nebo zpřesňují PLAN.md: co, proč a s jakým d
 | D9 | Známá omezení dat (do paperu) | zapracuje Osoba 2 do sekce Data |
 | D10 | Data ČR i EA a text k nim dělá Osoba 2, kontroluje Osoba 4 | odsouhlaseno týmem |
 | D11 | HDP eurozóny v pevném složení EA12, HICP v proměnlivém složení | odsouhlaseno týmem |
-| D12 | Technické nastavení MCMC pro estimation-ready šablonu | platí pro M4/M5 (dokumentováno níže) |
+| D12 | Technické nastavení MCMC pro M4 / původní estimation-ready šablonu | platí pro M4 (archivováno jako `CGG99_estimation_m4_priorvar.mod`); finální M5 viz D14 |
+| D13 | `inv_gamma_pdf` horní meze nejsou v Dynare 6 tvrdou podporou | ponecháváme inverse gamma dle PLAN.md; dokumentujeme jako měkké meze |
+| D14 | Finální M5 varianta: `mode_compute=6`, `MCMC_jumping_covariance='hessian'`, `mh_replic=20000`, `mh_nblocks=2`, `mh_drop=0.2` | odsouhlaseno; výsledky v `results/CZ/` |
 
 Starší verze (CPI z OECD, repo sazba, MRO, HDP eurozóny v proměnlivém složení) je v historii gitu do commitu `d5859fb`.
 
@@ -59,15 +61,30 @@ Kontrola pro EA: oficiální sezónně očištěný HICP ECB (`ICP.M.U2.Y.000000
 
 `XX_obs.csv` má sloupce `date, outputgap, inflationq, interest`, datum ve formátu `2001Q1`. Načtení bylo ověřeno v Dynare 6.0 / Octave 8.4 v rámci M4 na `data_transformed/cz_obs.csv`: sloupec `date` funguje (48 pozorování, 3 pozorované proměnné v pořadí `outputgap, inflationq, interest`). Varianta bez sloupce `date` proto není potřeba. Stejný soubor a pravidlo platí pro EA.
 
-## D12 Technické nastavení MCMC (Krok 5 / M4)
+## D12 Technické nastavení MCMC pro M4 / původní šablonu
 
-Posteriorní mód odhadu ČR leží velmi blízko hranice determinacy (jedno eigenvalue v blízkosti qz kritéria), takže numerický Hessian v módu není pozitivně definitní (obsahuje NaN/Inf) a výchozí Dynare proposal covariance `'hessian'` selže při inicializaci MCMC. Pro estimation-ready šablonu `Dynare/CGG99_estimation.mod` je proto nastaveno:
+Posteriorní mód odhadu ČR leží velmi blízko hranice determinacy (jedno eigenvalue v blízkosti qz kritéria), takže numerický Hessian v módu není pozitivně definitní (obsahuje NaN/Inf) a výchozí Dynare proposal covariance `'hessian'` selže při inicializaci MCMC. Pro **původní M4 estimation-ready šablonu** (nyní archivovanou jako `Dynare/CGG99_estimation_m4_priorvar.mod`) je proto nastaveno:
 
 - `MCMC_jumping_covariance='prior_variance'`,
 - `mh_init_scale_factor=0.1`,
 - `mh_jscale=0.05`.
 
-Ostatní nastavení podle PLAN.md zůstává (`mode_compute=4`, `mh_replic=20000`, `mh_nblocks=2`, `mh_drop=0.2`); krátký M4 test používá jen `mh_replic=1000`. Toto nastavení nemění model, rovnice ani priors; je technické pro inicializaci MCMC. Při M4 vyšla míra přijetí 18,4 % a 13,2 % a posteriorní průměry jsou uloženy v `results/CZ/m4_test/posterior_summary.csv`.
+Ostatní nastavení podle PLAN.md zůstává (`mode_compute=4`, `mh_replic=20000`, `mh_nblocks=2`, `mh_drop=0.2`); krátký M4 test používá jen `mh_replic=1000`. Toto nastavení nemění model, rovnice ani priors; je technické pro inicializaci MCMC. Při M4 vyšla míra přijetí 18,4 % a 13,2 % a posteriorní průměry jsou uloženy v `results/CZ/m4_test/posterior_summary.csv`. **Finální M5 používá jiné technické nastavení podle D14.**
+
+## D13 Horní meze `inv_gamma_pdf`
+
+V Dynare 6.0 nejsou horní meze zadané v `estimated_params` pro `inv_gamma_pdf` (a obdobně pro gamma/`prior_bounds`) vynucené jako tvrdá podpora: `prior_bounds` vrací horní mez `Inf`, případně kvantil podle `prior_trunc`, nikoli zadané `p4`. Proto mohou posteriorní výsledky překročit nominální horní meze z tabulky v PLAN.md (např. `sd_demand > 3` ve fallback pokusech). Podle dohody ponecháváme inverse gamma podle PLAN.md a tuto skutečnost výslovně dokumentujeme jako omezení implementace; nominální meze je nutné v paperu prezentovat jako měkké/informační, nikoli jako tvrdé ohraničení. Platí stejně pro ČR i EA.
+
+## D14 Finální M5 odhad ČR
+
+Po pilotních bězích (`mode_compute=6`, `mh_replic=2000`) byla pro finální M5 schválena varianta:
+
+- `mode_compute=6` (`gmhmaxlik`),
+- `mh_replic=20000`, `mh_nblocks=2`, `mh_drop=0.2`,
+- `MCMC_jumping_covariance='hessian'`,
+- stejné priors a rovnice podle PLAN.md (s měkkými horními mezemi dle D13).
+
+Použitá šablona je `Dynare/CGG99_estimation.mod` (finální verze; kopie v `results/CZ/CGG99_estimation.mod`). Původní M4 varianta je archivována jako `Dynare/CGG99_estimation_m4_priorvar.mod`. Finální běh konvergoval podle dohodnutých hranic (acceptance 0,336/0,311, split R-hat max 1,022, ESS min 233, Geweke 1/16 párů) a výsledky jsou v `results/CZ/`.
 
 ## D7 Odhad autokorelace: klasická ACF
 

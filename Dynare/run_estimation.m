@@ -3,16 +3,15 @@
 % Spusti odhad CZ podle PLAN.md, krok 5 (M4 kratky test nebo M5 finalni beh).
 %
 % Spusteni z korene repozitare:
-%   Octave/MATLAB (M4 kratky test, mh_replic=1000):
+%   M4 kratky test (mh_replic=1000):
 %     octave --no-gui --eval "run('Dynare/run_estimation.m')"
-%     matlab -batch "run('Dynare/run_estimation.m')"
 %
 %   M5 finalni beh (mh_replic=20000):
 %     octave --no-gui --eval "estimation_mode='final'; run('Dynare/run_estimation.m')"
 %
 % Vystupy:
-%   M4: results/CZ/m4_test/  (log, results .mat, mode .mat, posterior_summary.csv)
-%   M5: results/CZ/          (stejne soubory, pro plny odhad)
+%   M4: results/CZ/m4_test/
+%   M5: results/CZ/ (finalni vysledky; M4 zustava v results/CZ/m4_test/)
 
 this_file = mfilename('fullpath');
 if isempty(this_file)
@@ -25,19 +24,60 @@ root = fileparts(dynare_dir);
 if ~exist('estimation_mode', 'var')
     estimation_mode = 'm4';
 end
+estimation_mode = lower(estimation_mode);
+is_m4 = strcmp(estimation_mode, 'm4');
+is_final = ~is_m4;
 
-if strcmpi(estimation_mode, 'final')
-    out_dir = fullfile(root, 'results', 'CZ');
-    mh_replic_target = 20000;
-else
-    out_dir = fullfile(root, 'results', 'CZ', 'm4_test');
-    mh_replic_target = 1000;
+switch estimation_mode
+    case 'm4'
+        out_dir = fullfile(root, 'results', 'CZ', 'm4_test');
+        mh_replic_target = 1000;
+        mod_file_name = 'CGG99_estimation_m4_priorvar.mod';
+        summary_txt_name = 'm4_summary.txt';
+    case 'final'
+        out_dir = fullfile(root, 'results', 'CZ');
+        mh_replic_target = 20000;
+        mod_file_name = 'CGG99_estimation.mod';
+        summary_txt_name = 'm5_summary.txt';
+    case 'fix_sigma_e'
+        out_dir = fullfile(root, 'results', 'CZ', 'attempts', 'attempt_fix_sigma_e');
+        mh_replic_target = 20000;
+        mod_file_name = 'CGG99_estimation_fix_sigma_e.mod';
+        summary_txt_name = 'm5_summary.txt';
+    case 'fix_lambda'
+        out_dir = fullfile(root, 'results', 'CZ', 'attempts', 'attempt_fix_lambda');
+        mh_replic_target = 20000;
+        mod_file_name = 'CGG99_estimation_fix_lambda.mod';
+        summary_txt_name = 'm5_summary.txt';
+    case 'pilot_mode6_priorvar'
+        out_dir = fullfile(root, 'results', 'CZ', 'attempts', 'attempt_pilot_mode6_priorvar');
+        mh_replic_target = 2000;
+        mod_file_name = 'CGG99_estimation_pilot_mode6_priorvar.mod';
+        summary_txt_name = 'm5_summary.txt';
+    case 'pilot_mode6_hessian'
+        out_dir = fullfile(root, 'results', 'CZ', 'attempts', 'attempt_pilot_mode6_hessian');
+        mh_replic_target = 2000;
+        mod_file_name = 'CGG99_estimation_pilot_mode6_hessian.mod';
+        summary_txt_name = 'm5_summary.txt';
+    case 'final_mode6_hessian'
+        out_dir = fullfile(root, 'results', 'CZ');
+        mh_replic_target = 20000;
+        mod_file_name = 'CGG99_estimation.mod';
+        summary_txt_name = 'm5_summary.txt';
+    otherwise
+        error('Neznamy estimation_mode: %s', estimation_mode);
 end
 work_dir = fullfile(out_dir, 'dynare_work');
 
 % Dynare path (Octave package / dynare-matlab)
 if exist('OCTAVE_VERSION', 'builtin')
     % Na tomto stroji je Dynare 6.0 dostupne v Octave pres site path.
+    % Headless-safe nastaveni grafiky pro pripadne diagnosticke obrazky Dynare.
+    try
+        graphics_toolkit('gnuplot');
+    catch
+    end
+    set(0, 'defaultfigurevisible', 'off');
 else
     % MATLAB: cesta k Dynare (upravit podle instalace, napr. /usr/lib/dynare/matlab)
     if exist('/usr/lib/dynare/matlab', 'dir')
@@ -52,14 +92,15 @@ mkdir(work_dir);
 log_file = fullfile(out_dir, 'run_estimation.log');
 if exist(log_file, 'file'), delete(log_file); end
 log_fid = fopen(log_file, 'w');
-fprintf(log_fid, 'Spusteno: %s\nModel: Dynare/CGG99_estimation.mod\nRezim: %s (mh_replic=%d)\n', ...
-        datestr(now), estimation_mode, mh_replic_target);
+fprintf(log_fid, 'Spusteno: %s\nModel: Dynare/%s\nRezim: %s (mh_replic=%d)\n', ...
+        datestr(now), mod_file_name, estimation_mode, mh_replic_target);
 fprintf(log_fid, 'Data: data_transformed/cz_obs.csv\n');
 
+t_start = tic;
 old_dir = pwd;
 try
     % Nacist .mod a pro M4 zmenit jen mh_replic; ostatni nastaveni zustava.
-    mod_txt = fileread(fullfile(dynare_dir, 'CGG99_estimation.mod'));
+    mod_txt = fileread(fullfile(dynare_dir, mod_file_name));
     if mh_replic_target ~= 20000
         mod_txt = strrep(mod_txt, 'mh_replic=20000', ...
                          sprintf('mh_replic=%d', mh_replic_target));
@@ -71,18 +112,41 @@ try
              fullfile(work_dir, 'cz_obs.csv'));
 
     cd(work_dir);
-    dynare('CGG99_estimation.mod', 'nointeractive');
+    % Plny vystup Dynare ulozit do estimation.log (evalc funguje v Octave i MATLABu).
+    if is_final
+        est_log_txt = evalc("dynare('CGG99_estimation.mod', 'nointeractive')");
+        fid = fopen(fullfile(out_dir, 'estimation.log'), 'w');
+        fwrite(fid, est_log_txt);
+        fclose(fid);
+    else
+        dynare('CGG99_estimation.mod', 'nointeractive');
+    end
 
-    res_path = fullfile(work_dir, 'CGG99_estimation', 'Output', ...
-                        'CGG99_estimation_results.mat');
-    mode_path = fullfile(work_dir, 'CGG99_estimation', 'Output', ...
-                         'CGG99_estimation_mode.mat');
+    out_work = fullfile(work_dir, 'CGG99_estimation');
+    res_path = fullfile(out_work, 'Output', 'CGG99_estimation_results.mat');
+    mode_path = fullfile(out_work, 'Output', 'CGG99_estimation_mode.mat');
     if ~exist(res_path, 'file')
         error('Chybi vystup Dynare: %s', res_path);
     end
     copyfile(res_path, fullfile(out_dir, 'CGG99_estimation_results.mat'));
     if exist(mode_path, 'file')
         copyfile(mode_path, fullfile(out_dir, 'CGG99_estimation_mode.mat'));
+    end
+
+    % Pro M5 zkopirovat MCMC soubory, pripadne grafy a LaTeX vystupy.
+    if is_final
+        copy_dirs = {'metropolis', 'graphs', 'latex'};
+        for k = 1:numel(copy_dirs)
+            src = fullfile(out_work, copy_dirs{k});
+            dst = fullfile(out_dir, copy_dirs{k});
+            if exist(src, 'dir')
+                if exist(dst, 'dir'), rmdir(dst, 's'); end
+                copyfile(src, dst);
+            end
+        end
+        % Kopie pouzite estimation sablony pro handover.
+        copyfile(fullfile(dynare_dir, mod_file_name), ...
+                 fullfile(out_dir, mod_file_name));
     end
 
     res = load(res_path);
@@ -96,29 +160,78 @@ try
     ps = res.oo_.posterior_std;
     lo = res.oo_.posterior_hpdinf;
     hi = res.oo_.posterior_hpdsup;
+    pmed = [];
+    if is_final && isfield(res.oo_, 'posterior_median')
+        pmed = res.oo_.posterior_median;
+    end
     prior_mean = res.bayestopt_.p1;
     prior_names = cellfun(@strtrim, cellstr(res.bayestopt_.name), 'UniformOutput', false);
     fid = fopen(fullfile(out_dir, 'posterior_summary.csv'), 'w');
-    fprintf(fid, 'parameter,prior_mean,posterior_mean,posterior_std,hpd90_low,hpd90_high\n');
+    if is_final && ~isempty(pmed)
+        fprintf(fid, 'parameter,prior_mean,posterior_mean,posterior_median,posterior_std,hpd90_low,hpd90_high\n');
+    else
+        fprintf(fid, 'parameter,prior_mean,posterior_mean,posterior_std,hpd90_low,hpd90_high\n');
+    end
     for k = 1:numel(pnames)
         pn = pnames{k};
+        if ~isfield(pm.parameters, pn)
+            continue; % fixovany parametr (fallback) neni odhadovany
+        end
         kW = find(strcmp(prior_names, pn), 1);
-        fprintf(fid, '%s,%.17g,%.17g,%.17g,%.17g,%.17g\n', pn, ...
-                prior_mean(kW), pm.parameters.(pn), ps.parameters.(pn), ...
-                lo.parameters.(pn), hi.parameters.(pn));
+        if is_final && ~isempty(pmed)
+            fprintf(fid, '%s,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g\n', pn, ...
+                    prior_mean(kW), pm.parameters.(pn), pmed.parameters.(pn), ...
+                    ps.parameters.(pn), lo.parameters.(pn), hi.parameters.(pn));
+        else
+            fprintf(fid, '%s,%.17g,%.17g,%.17g,%.17g,%.17g\n', pn, ...
+                    prior_mean(kW), pm.parameters.(pn), ps.parameters.(pn), ...
+                    lo.parameters.(pn), hi.parameters.(pn));
+        end
     end
     for k = 1:numel(snames)
         sn = snames{k};
+        if ~isfield(pm.shocks_std, sn)
+            continue;
+        end
         kW = find(strcmp(prior_names, sn), 1);
-        fprintf(fid, '%s,%.17g,%.17g,%.17g,%.17g,%.17g\n', sdisplay{k}, ...
-                prior_mean(kW), pm.shocks_std.(sn), ps.shocks_std.(sn), ...
-                lo.shocks_std.(sn), hi.shocks_std.(sn));
+        if is_final && ~isempty(pmed)
+            fprintf(fid, '%s,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g\n', sdisplay{k}, ...
+                    prior_mean(kW), pm.shocks_std.(sn), pmed.shocks_std.(sn), ...
+                    ps.shocks_std.(sn), lo.shocks_std.(sn), hi.shocks_std.(sn));
+        else
+            fprintf(fid, '%s,%.17g,%.17g,%.17g,%.17g,%.17g\n', sdisplay{k}, ...
+                    prior_mean(kW), pm.shocks_std.(sn), ps.shocks_std.(sn), ...
+                    lo.shocks_std.(sn), hi.shocks_std.(sn));
+        end
     end
     fclose(fid);
 
-    % --- MCMC info (acceptance, seed, settings) ---
-    hist_path = fullfile(work_dir, 'CGG99_estimation', 'metropolis', ...
-                         'CGG99_estimation_mh_history_0.mat');
+    % Handover posterior mean pro Osobu 2 a Osobu 4 (bezici M4 i M5)
+    % Vcetne fixovaných parametru (fallback): jejich hodnota z M_.params.
+    fidm = fopen(fullfile(out_dir, 'posterior_mean.csv'), 'w');
+    fprintf(fidm, 'parameter,posterior_mean\n');
+    mnames = cellfun(@strtrim, cellstr(res.M_.param_names), 'UniformOutput', false);
+    for k = 1:numel(pnames)
+        pn = pnames{k};
+        if isfield(pm.parameters, pn)
+            fprintf(fidm, '%s,%.17g\n', pn, pm.parameters.(pn));
+        else
+            jm = find(strcmp(mnames, pn), 1);
+            if ~isempty(jm)
+                fprintf(fidm, '%s,%.17g\n', pn, res.M_.params(jm));
+            end
+        end
+    end
+    for k = 1:numel(snames)
+        sn = snames{k};
+        if isfield(pm.shocks_std, sn)
+            fprintf(fidm, '%s,%.17g\n', sdisplay{k}, pm.shocks_std.(sn));
+        end
+    end
+    fclose(fidm);
+
+    % --- MCMC info (acceptance, settings) ---
+    hist_path = fullfile(out_work, 'metropolis', 'CGG99_estimation_mh_history_0.mat');
     acc = NaN;
     if exist(hist_path, 'file')
         h = load(hist_path);
@@ -126,7 +239,7 @@ try
             acc = h.record.AcceptanceRatio;
         end
     end
-    fid = fopen(fullfile(out_dir, 'm4_summary.txt'), 'w');
+    fid = fopen(fullfile(out_dir, summary_txt_name), 'w');
     fprintf(fid, 'Rezim: %s, mh_replic=%d, mh_nblocks=2, mh_drop=0.2\n', ...
             estimation_mode, mh_replic_target);
     fprintf(fid, 'Dynare/Octave: %s / %s\n', res.oo_.dynare_version, version);
@@ -137,12 +250,20 @@ try
     else
         fprintf(fid, 'Acceptance ratio: NaN\n');
     end
-    fprintf(fid, 'Posterior summary: posterior_summary.csv\n');
-    fprintf(fid, 'Poznamka: M4 je kratky test (mh_replic=1000); MCMC konvergencni\n');
-    fprintf(fid, 'diagnostika vyzaduje >2000 iteraci a patri do M5.\n');
+    if is_final
+        fprintf(fid, 'Prubeh: %.1f s\n', toc(t_start));
+        fprintf(fid, 'Posterior summary: posterior_summary.csv\n');
+        fprintf(fid, 'Posterior mean handover: posterior_mean.csv\n');
+        fprintf(fid, 'Metropolis files: metropolis/\n');
+        fprintf(fid, 'Geweke/Brooks-Gelman viz oo_.convergence a estimation.log\n');
+    else
+        fprintf(fid, 'Poznamka: M4 je kratky test (mh_replic=1000); MCMC konvergencni\n');
+        fprintf(fid, 'diagnostika vyzaduje >2000 iteraci a patri do M5.\n');
+    end
     fclose(fid);
 
-    fprintf(log_fid, 'Stav: OK\nVystupy: CGG99_estimation_results.mat, CGG99_estimation_mode.mat, posterior_summary.csv, m4_summary.txt\n');
+    fprintf(log_fid, 'Stav: OK\nCas: %.1f s\n', toc(t_start));
+    fprintf(log_fid, 'Vystupy: CGG99_estimation_results.mat, CGG99_estimation_mode.mat, posterior_summary.csv, posterior_mean.csv, %s\n', summary_txt_name);
     fclose(log_fid);
     fprintf('\nHotovo: %s\n', out_dir);
 catch err
@@ -153,4 +274,4 @@ catch err
     rethrow(err);
 end
 cd(old_dir);
-rmdir(work_dir, 's');
+if exist(work_dir, 'dir'), rmdir(work_dir, 's'); end

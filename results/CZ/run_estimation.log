@@ -1,0 +1,7 @@
+Spusteno: 28-Dec-2026 21:21:57
+Model: Dynare/CGG99_estimation.mod
+Rezim: final_mode6_hessian (mh_replic=20000)
+Data: data_transformed/cz_obs.csv
+Stav: OK
+Cas: 2286.3 s
+Vystupy: CGG99_estimation_results.mat, CGG99_estimation_mode.mat, posterior_summary.csv, posterior_mean.csv, m5_summary.txt

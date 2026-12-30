@@ -342,6 +342,14 @@ Poznámky:
    - `mh_nblocks = 2`;
    - `mh_drop = 0,2`;
    - zaznamenat míru přijetí.
+
+**Finální nastavení M5 odhadu ČR (`DECISIONS.md`, D14):**
+- `mode_compute = 6` (`gmhmaxlik`);
+- `MCMC_jumping_covariance = 'hessian'`;
+- `mh_replic = 20000`, `mh_nblocks = 2`, `mh_drop = 0,2`;
+- šablona `Dynare/CGG99_estimation.mod` (kopie v `results/CZ/`);
+- priors a rovnice podle této části; horní meze `inv_gamma_pdf` jsou měkké (D13).
+
 3. Pro každou ekonomiku uložit:
    - log optimization;
    - posteriorní průměr, medián, SD a 90% interval;
