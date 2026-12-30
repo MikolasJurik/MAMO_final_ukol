@@ -4,13 +4,13 @@ Metoda: 1000 nahodnych kandidatu z MCMC proposal rozdeleni
 Kontrola pres dynare_resolve (info(1) ~= 0; info(1)=4 = indeterminacy).
 Celkem kandidatu: 1000
 Mimo meze priors: 133 (13.3 %)
-Uvnitr mez i priors: 867
+Uvnitr mezi priors: 867
 Validni (info(1)=0): 712
 Zamitnuto kvuli BK / indeterminacy (info(1)=4): 0
 Jine nenulove info / chyba: 155
-Podil BK zamitnutych mezi priors-valnymi kandidaty: 0.00 %
+Podil BK zamitnutych mezi kandidaty v mezich priors: 0.00 %
 Podil BK zamitnutych mezi vsemi kandidaty: 0.00 %
-Nalezene info kody: zadne (neuplne)
+Nalezene info kody: zadne (neuplne - chyby zachyceny jako vyjimky)
 Ukazka chyb catch (max 3):
   =: nonconformant arguments (op1 is 1x1, op2 is 0x0) @ dyn_first_order_solver:213
   =: nonconformant arguments (op1 is 1x1, op2 is 0x0) @ dyn_first_order_solver:213

@@ -1,4 +1,4 @@
-M5 konvergencni kontrola
+M7 fix_sigma_e konvergencni kontrola
 Geweke problematic pairs: 1/14 (7.14%), limit 25% -> PASS
 Geweke param problematic both chains: none
 Split R-hat max: 1.0045 (limit 1.10) -> PASS

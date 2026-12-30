@@ -19,7 +19,7 @@ technické grafy a popis metody.
   průměrech). **Odhad M5 ani MCMC se znovu nespouštěl.**
 - Vzorek: 2001Q1–2012Q4 (48 čtvrtletí).
 - Dekompozice byla počítána přímo pro `outputgap` a `inflationq`;
-  fallback přes `x`/`pi` (`inflationq = 4*pi`) nebyl potřeba. Případový
+  fallback přes `x`/`pi` (`inflationq = 4*pi`) nebyl potřeba. Případný
   fallback je v runneru implementován.
 - Všechny tři šoky jsou v modelu sériově nekorelované; příspěvky jsou
   aditivní a jejich součet včetně počátečních podmínek přesně odpovídá

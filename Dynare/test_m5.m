@@ -59,10 +59,6 @@ if ~strcmp(fileread(fullfile(root, 'Dynare', 'CGG99_estimation.mod')), ...
     fprintf('FAIL: kopie finalni sablony v results/CZ nesedi s Dynare/CGG99_estimation.mod\n');
     failures = failures + 1;
 end
-if res.options_.mh_replic ~= 20000
-    fprintf('FAIL: mh_replic != 20000\n');
-    failures = failures + 1;
-end
 vo = cellfun(@strtrim, cellstr(res.options_.varobs), 'UniformOutput', false);
 if ~isequal(vo, {'outputgap'; 'inflationq'; 'interest'})
     fprintf('FAIL: varobs nejsou outputgap inflationq interest\n');

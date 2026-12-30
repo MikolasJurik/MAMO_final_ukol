@@ -180,11 +180,22 @@ ess_fail = any(ess_total < 50);
 acc = rec.AcceptanceRatio;
 acc_fail = any(~isfinite(acc)) || any(acc < 0.05) || any(acc > 0.60);
 finite_fail = false;
-if ~all(isfinite([res.oo_.posterior_mean.shocks_std.demand_, ...
-        res.oo_.posterior_mean.shocks_std.inflation_, ...
-        res.oo_.posterior_mean.shocks_std.interest_, ...
-        cell2mat(struct2cell(res.oo_.posterior_mean.parameters))']))
-    finite_fail = true;
+post_stats = {'posterior_mean', 'posterior_median', 'posterior_std', ...
+              'posterior_hpdinf', 'posterior_hpdsup'};
+for sf = 1:numel(post_stats)
+    s_post = res.oo_.(post_stats{sf});
+    p_flds = fieldnames(s_post.parameters);
+    for q = 1:numel(p_flds)
+        if ~isfinite(s_post.parameters.(p_flds{q}))
+            finite_fail = true;
+        end
+    end
+    s_flds = fieldnames(s_post.shocks_std);
+    for q = 1:numel(s_flds)
+        if ~isfinite(s_post.shocks_std.(s_flds{q}))
+            finite_fail = true;
+        end
+    end
 end
 
 % --- Ulozit konvergencni CSV a souhrn ---
@@ -204,7 +215,12 @@ if acc_fail, acc_str = 'FAIL'; else, acc_str = 'PASS'; end
 if finite_fail, finite_str = 'FAIL'; else, finite_str = 'PASS'; end
 if fail_total, overall_str = 'FAIL -> fallback required'; else, overall_str = 'PASS'; end
 fid = fopen(fullfile(out_dir, 'm5_convergence_check.txt'), 'w');
-fprintf(fid, 'M5 konvergencni kontrola\n');
+if ~isempty(strfind(out_dir, [filesep 'fix_sigma_e']))
+    conv_title = 'M7 fix_sigma_e konvergencni kontrola';
+else
+    conv_title = 'M5 konvergencni kontrola';
+end
+fprintf(fid, '%s\n', conv_title);
 fprintf(fid, 'Geweke problematic pairs: %d/%d (%.2f%%), limit 25%% -> %s\n', ...
         sum(prob_matrix(:)), numel(prob_matrix), 100*geweke_pair_frac, geweke_str);
 if any(geweke_param_fail)

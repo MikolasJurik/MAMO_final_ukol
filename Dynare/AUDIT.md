@@ -265,7 +265,7 @@ Klíčové hodnoty:
    blok (řádky 130–135) obsahuje pouze `demand_` (stderr 0.63) a
    `inflation_` (stderr 0.4). V `NK_CGG99_results.mat` je proto
    `M_.Sigma_e = diag(0.16, 0.3969, 0)` v pořadí `inflation_`, `demand_`,
-   `interest_`; varianta pro `interest_` je nulová. Původní výsledkový
+   `interest_`; rozptyl pro `interest_` je nulový. Původní výsledkový
    soubor tedy neobsahuje žádné monetární šoky.
 
    Pro projekt (kalibrovaný běh i odhad) musí být monetární šok aktivní.

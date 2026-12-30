@@ -34,7 +34,7 @@ po skončení uklidí.
 ### 1. Data
 
 Surová data jsou zmrazena (D8); `data_raw/download_data.py` se znovu
-nespouští, aby nedošlo k přepsání dátové vintage. Použijí se uložené CSV v
+nespouští, aby nedošlo k přepsání datové vintage. Použijí se uložené CSV v
 `data_raw/`.
 
 Pro regeneraci transformovaných dat (jen pokud je potřeba a je dostupný
@@ -75,7 +75,10 @@ Případné Dynare LaTeX a grafické výstupy se ukládají do
 podklady v `results/CZ/latex/` a `results/CZ/graphs/` zůstanou zachované.
 Naopak `results/CZ/metropolis/` se při novém M5 běhu záměrně nahrazuje
 novými MCMC soubory; pokud je potřeba staré řetězce uchovat, zazálohujte
-tuto složku před spuštěním odhadu.
+tuto složku před spuštěním odhadu. Obdobně při novém běhu M7 s fixním
+`sigma_e=6.25` se záměrně nahrazuje
+`results/robustness/fix_sigma_e/metropolis/`; staré MCMC řetězce si před
+spuštěním tohoto odhadu zazálohujte.
 
 ### 3. Historická šoková dekompozice ČR (M6)
 
@@ -130,6 +133,12 @@ octave --no-gui --eval "addpath('Dynare'); make_cz_latex_tables()"
 
 Příkaz v závorce se spustí v podshellu, takže po překladu zůstane
 aktuální adresář kořenem repozitáře.
+
+Pozn.: Lokální překlad přímo v `results/CZ/latex/` vytváří vedle PDF i
+soubory `.aux`, `.log` a `.out`. Před commitem a zabalením ZIPu je
+odstraňte (ponechte zdrojové `.tex`, `figures/` a případné vědomě povolené
+testovací PDF); testovací překlad v testech běží v dočasném adresáři a
+repozitář neznečišťuje.
 
 Testy z kořene repozitáře:
 

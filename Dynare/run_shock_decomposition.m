@@ -1,6 +1,6 @@
 % run_shock_decomposition.m
 %
-% M6: historicka sokkova dekompozice CR pri posteriornich prumerech M5.
+% M6: historicka sokova dekompozice CR pri posteriornich prumerech M5.
 % Spousti se z korene repozitare:
 %   octave --no-gui --eval "run('Dynare/run_shock_decomposition.m')"
 %
@@ -56,7 +56,7 @@ log_fid = fopen(log_path, 'w');
 if log_fid < 0
     error('Nelze otevrit log: %s', log_path);
 end
-fprintf(log_fid, 'M6 historicka sokkova dekompozice CR\n');
+fprintf(log_fid, 'M6 historicka sokova dekompozice CR\n');
 fprintf(log_fid, 'Spusteno: %s\n', datestr(now));
 fprintf(log_fid, 'Dynare/Octave: 6.0 / %s\n', version);
 

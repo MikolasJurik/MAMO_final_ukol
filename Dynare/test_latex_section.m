@@ -143,7 +143,7 @@ gw = regexp(conv_txt, 'Geweke problematic pairs:\s*([0-9]+)/([0-9]+)\s*\(([0-9.]
 rh = regexp(conv_txt, 'Split R-hat max:\s*([0-9.]+)', 'tokens', 'once');
 es = regexp(conv_txt, 'ESS min \(total\):\s*([0-9.]+)', 'tokens', 'once');
 rej_out = regexp(rej_txt, 'Mimo meze priors:\s*([0-9]+)\s*\(([0-9.]+)\s*%\)', 'tokens', 'once');
-rej_in = regexp(rej_txt, 'Uvnitr mez i priors:\s*([0-9]+)', 'tokens', 'once');
+rej_in = regexp(rej_txt, 'Uvnitr mezi priors:\s*([0-9]+)', 'tokens', 'once');
 rej_val = regexp(rej_txt, 'Validni \(info\(1\)=0\):\s*([0-9]+)', 'tokens', 'once');
 rej_bk = regexp(rej_txt, 'Zamitnuto kvuli BK / indeterminacy \(info\(1\)=4\):\s*([0-9]+)', 'tokens', 'once');
 rej_oth = regexp(rej_txt, 'Jine nenulove info / chyba:\s*([0-9]+)', 'tokens', 'once');

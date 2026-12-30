@@ -1,7 +1,7 @@
 function plot_hist_decomposition_cz()
 % plot_hist_decomposition_cz.m
 %
-% Vykresli historickou sokkouvou dekompozici CR (M6) z CSV vystupu
+% Vykresli historickou sokovou dekompozici CR (M6) z CSV vystupu
 % results/CZ/historical_decomposition/. Vystupy:
 %   results/CZ/historical_decomposition/graphs/
 %     hist_decomposition_outputgap.pdf/.png

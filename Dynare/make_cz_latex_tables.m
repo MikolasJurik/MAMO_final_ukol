@@ -67,7 +67,7 @@ end
 fprintf(fid, '\\hline\n');
 fprintf(fid, '\\end{tabular}\n');
 fprintf(fid, '\\par\\smallskip\n');
-fprintf(fid, '\\parbox{0.92\\textwidth}{\\footnotesize Pozn.: Stejná prior rozdělení se používají i pro eurozónu. U parametru $\\phi_\\pi$ se záměrně neomezuje zdola hodnotou 1, aby bylo možné testovat Taylorův princip, nikoli jej předem vynucovat. Horní meze u inverzních gama rozdělení nejsou v Dynare 6 tvrdou podporou (D13); jsou proto uvedeny jako nominální/informační.}\n');
+fprintf(fid, '\\parbox{0.92\\textwidth}{\\footnotesize Pozn.: Stejná prior rozdělení se používají i pro eurozónu. Parametr $\\phi_\\pi$ se záměrně neomezuje zdola hodnotou 1, aby bylo možné testovat Taylorův princip, nikoli jej předem vynucovat. Horní meze u inverzních gama rozdělení nejsou v Dynare 6 tvrdou podporou (D13); jsou proto uvedeny jako nominální/informační.}\n');
 fprintf(fid, '\\end{table}\n');
 fclose(fid);
 
@@ -110,7 +110,7 @@ geweke_tok = regexp(conv_txt, 'Geweke problematic pairs:\s*([0-9]+)/([0-9]+)\s*\
 rhat = regexp(conv_txt, 'Split R-hat max:\s*([0-9.]+)', 'tokens', 'once');
 ess = regexp(conv_txt, 'ESS min \(total\):\s*([0-9.]+)', 'tokens', 'once');
 rej_out = regexp(rej_txt, 'Mimo meze priors:\s*([0-9]+)\s*\(([0-9.]+)\s*%\)', 'tokens', 'once');
-rej_in = regexp(rej_txt, 'Uvnitr mez i priors:\s*([0-9]+)', 'tokens', 'once');
+rej_in = regexp(rej_txt, 'Uvnitr mezi priors:\s*([0-9]+)', 'tokens', 'once');
 rej_valid = regexp(rej_txt, 'Validni \(info\(1\)=0\):\s*([0-9]+)', 'tokens', 'once');
 rej_bk = regexp(rej_txt, 'Zamitnuto kvuli BK / indeterminacy \(info\(1\)=4\):\s*([0-9]+)', 'tokens', 'once');
 rej_other = regexp(rej_txt, 'Jine nenulove info / chyba:\s*([0-9]+)', 'tokens', 'once');
@@ -145,7 +145,7 @@ fprintf(fid, 'Jiné nenulové $\\texttt{info}$ / chyba solveru & %s \\\\\n', rej
 fprintf(fid, '\\hline\n');
 fprintf(fid, '\\end{tabular}\n');
 fprintf(fid, '\\par\\smallskip\n');
-fprintf(fid, '\\parbox{0.92\\textwidth}{\\footnotesize Pozn.: Diagnostika odpovídá odhadu M5 s 20\\,000 iteracemi na blok a dropem 0,2. Zamítnutí pro BK/indeterminacy ($\\texttt{info}(1)=4$) jsou oddělena od ostatních nenulových $\\texttt{info}$ kódů; 155 případů jsou interní chyby solveru, nikoli klasická indeterminacy. Podrobnosti jsou v \\texttt{results/CZ/rejected\\_indeterminacy.txt}.}\n');
+fprintf(fid, '\\parbox{0.92\\textwidth}{\\footnotesize Pozn.: Diagnostika odpovídá odhadu M5 s 20\\,000 iteracemi na blok a dropem 0,2. Zamítnutí pro BK/indeterminacy ($\\texttt{info}(1)=4$) jsou oddělena od ostatních nenulových $\\texttt{info}$ kódů; %s případů jsou interní chyby solveru, nikoli klasická indeterminacy. Podrobnosti jsou v \\texttt{results/CZ/rejected\\_indeterminacy.txt}.}\n', rej_other{1});
 fprintf(fid, '\\end{table}\n');
 fclose(fid);
 

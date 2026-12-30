@@ -139,12 +139,12 @@ fprintf(fid, '(L = ProposalCovariance * diag(jscale) okolo posteriornich draws),
 fprintf(fid, 'Kontrola pres dynare_resolve (info(1) ~= 0; info(1)=4 = indeterminacy).\n');
 fprintf(fid, 'Celkem kandidatu: %d\n', n_cand);
 fprintf(fid, 'Mimo meze priors: %d (%.1f %%)\n', n_outside, 100*n_outside/n_cand);
-fprintf(fid, 'Uvnitr mez i priors: %d\n', n_inside);
+fprintf(fid, 'Uvnitr mezi priors: %d\n', n_inside);
 fprintf(fid, 'Validni (info(1)=0): %d\n', n_valid);
 fprintf(fid, 'Zamitnuto kvuli BK / indeterminacy (info(1)=4): %d\n', n_bk);
 fprintf(fid, 'Jine nenulove info / chyba: %d\n', n_other);
 if n_inside > 0
-    fprintf(fid, 'Podil BK zamitnutych mezi priors-valnymi kandidaty: %.2f %%\n', 100*n_bk/n_inside);
+    fprintf(fid, 'Podil BK zamitnutych mezi kandidaty v mezich priors: %.2f %%\n', 100*n_bk/n_inside);
 end
 fprintf(fid, 'Podil BK zamitnutych mezi vsemi kandidaty: %.2f %%\n', 100*n_bk/n_cand);
 if ~isempty(info_codes)
@@ -152,7 +152,7 @@ if ~isempty(info_codes)
     fprintf(fid, ' %d', unique(info_codes));
     fprintf(fid, '\n');
 else
-    fprintf(fid, 'Nalezene info kody: zadne (neuplne)\n');
+    fprintf(fid, 'Nalezene info kody: zadne (neuplne - chyby zachyceny jako vyjimky)\n');
 end
 if ~isempty(error_msgs)
     fprintf(fid, 'Ukazka chyb catch (max 3):\n');

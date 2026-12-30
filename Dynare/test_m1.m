@@ -126,9 +126,6 @@ for k = 1:numel(audit_tokens)
         failures = failures + 1;
     end
 end
-if isempty(strfind(audit_txt, 'inflationq')) || isempty(strfind(audit_txt, 'nepouziva'))
-    % jen volna kontrola; hlavni je, ze pojem inflationq je v auditu
-end
 
 % 6) CGG99_calibrated.mod: rovnice beze zmeny, bez load policy_param.mat,
 %    doplneny shock interest_ se stderr 1, aktivni stoch_simul
@@ -245,6 +242,54 @@ end
 if ~all(isfinite([v_x; v_pi; v_inflationq; v_i; v_interest; v_outputgap])) || any([v_x; v_pi; v_inflationq; v_i; v_interest; v_outputgap] <= 0)
     fprintf('FAIL: neplatne rozptyly v oo_.var\n');
     failures = failures + 1;
+end
+
+% 6b) moments.csv ciselne proti oo_.var / oo_.mean
+mom_path = fullfile(root, 'results', 'calibrated', 'moments.csv');
+fid = fopen(mom_path, 'r');
+if fid < 0
+    fprintf('FAIL: nelze otevrit moments.csv\n');
+    failures = failures + 1;
+else
+    mhdr = strsplit(strtrim(fgetl(fid)), ',');
+    ivar = find(strcmp(mhdr, 'variable'), 1);
+    ivar_v = find(strcmp(mhdr, 'variance'), 1);
+    ivar_s = find(strcmp(mhdr, 'sd'), 1);
+    ivar_m = find(strcmp(mhdr, 'mean'), 1);
+    if isempty(ivar) || isempty(ivar_v) || isempty(ivar_s) || isempty(ivar_m)
+        fclose(fid);
+        fprintf('FAIL: moments.csv nema ocekavane sloupce\n');
+        failures = failures + 1;
+    else
+        nmom = 0; max_err_mom = 0;
+        while ~feof(fid)
+            line = fgetl(fid);
+            if isempty(strtrim(line)), continue; end
+            parts = strsplit(strtrim(line), ',');
+            nmom = nmom + 1;
+            vn = parts{ivar};
+            kk = ix(vn);
+            if isempty(kk)
+                fprintf('FAIL: moments.csv obsahuje neznamou promennou %s\n', vn);
+                failures = failures + 1;
+                continue;
+            end
+            max_err_mom = max([max_err_mom, ...
+                abs(str2double(parts{ivar_v}) - res.oo_.var(kk, kk)), ...
+                abs(str2double(parts{ivar_s}) - sqrt(res.oo_.var(kk, kk))), ...
+                abs(str2double(parts{ivar_m}) - res.oo_.mean(kk))]);
+        end
+        fclose(fid);
+        if nmom ~= 7
+            fprintf('FAIL: moments.csv ma %d radku, cekano 7\n', nmom);
+            failures = failures + 1;
+        end
+        if max_err_mom > 1e-10
+            fprintf('FAIL: moments.csv neodpovida oo_.var/oo_.mean (maxdiff=%.3g)\n', ...
+                max_err_mom);
+            failures = failures + 1;
+        end
+    end
 end
 
 % IRF csv: 3 */ 7 promennych * 40 obdobi + hlavicka = 841 radku
