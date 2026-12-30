@@ -1,0 +1,24 @@
+% Automaticky generovano: Dynare/make_cz_latex_tables.m
+\begin{table}[htbp]
+\centering
+\caption{Konvergenční diagnostika a zamítnutí kandidáti MCMC odhadu ČR.}
+\label{tab:diagnostika-cr}
+\small
+\begin{tabular}{l r}
+\hline
+\textbf{Ukazatel} & \textbf{Hodnota} \\
+\hline
+Acceptance ratio (blok 1; blok 2) & 0,3363; 0,3108 \\
+Gewekeho problematické páry & 1/16 (6,25\,\%) \\
+Maximum split $\hat R$ & 1,0222 \\
+Minimum ESS (celkem) & 233,2 \\
+Kandidáti mimo meze priorů & 133/1000 (13,3\,\%) \\
+Kandidáti v mezích priorů & 867 \\
+Validní řešení ($\texttt{info}(1)=0$) & 712 \\
+Zamítnuto pro BK / indeterminacy ($\texttt{info}(1)=4$) & 0 \\
+Jiné nenulové $\texttt{info}$ / chyba solveru & 155 \\
+\hline
+\end{tabular}
+\par\smallskip
+\parbox{0.92\textwidth}{\footnotesize Pozn.: Diagnostika odpovídá odhadu M5 s 20\,000 iteracemi na blok a dropem 0,2. Zamítnutí pro BK/indeterminacy ($\texttt{info}(1)=4$) jsou oddělena od ostatních nenulových $\texttt{info}$ kódů; 155 případů jsou interní chyby solveru, nikoli klasická indeterminacy. Podrobnosti jsou v \texttt{results/CZ/rejected\_indeterminacy.txt}.}
+\end{table}

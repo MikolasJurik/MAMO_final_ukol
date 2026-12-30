@@ -1,0 +1,158 @@
+% odhad_cr_diagnostika.tex
+%
+% Samostatna sekce paperu "Odhad CR a diagnostika" (Osoba 3, revident Osoba 1).
+% Sablona: sablona/sablona.tex. Vsechna cisla pochazeji z results/CZ/ a
+% results/robustness/; obdoba M5/M7. Tabulky jsou generovane skriptem
+% Dynare/make_cz_latex_tables.m. Graf PDF jsou kopie z results/CZ/figures
+% a results/CZ/graphs v podadresari figures/.
+
+\section{Odhad ČR a diagnostika}
+\label{sec:odhad-cr}
+
+\subsection{Specifikace odhadu a použitá prior rozdělení}
+
+Odhad české ekonomiky je proveden na čtvrtletních datech za období
+2001Q1--2012Q4, tedy na 48 pozorováních. Pozorovanými proměnnými jsou
+mezera výstupu (\texttt{outputgap}), anualizovaná inflace
+(\texttt{inflationq}) a anualizovaná tříměsíční úroková sazba
+(\texttt{interest}). Parametry $\beta=0{,}9913258984$, $\theta=0{,}44$ a
+$\phi=0{,}48$ jsou fixně kalibrovány podle původního modelu; odhadují se
+parametry IS a Phillipsovy křivky ($\sigma_e$, $\lambda$), parametry
+měnového pravidla ($\rho_r$, $\phi_\pi$, $\phi_y$) a směrodatné odchylky
+tří strukturálních šoků.
+
+Měnové pravidlo je pro odhad přeparametrizováno do tvaru
+\begin{equation}
+\label{eq:taylor-cr}
+interest_t = \rho_r interest_{t-1}
++ (1-\rho_r)\left(\phi_\pi inflationq_t + \phi_y outputgap_t\right)
++ \varepsilon^m_t,
+\end{equation}
+kde $interest_t=4i_t$ a $inflationq_t=4\pi_t$ jsou anualizované veličiny.
+V IS křivce je původní parametr $\sigma=-6{,}25$ nahrazen kladným
+parametrem $\sigma_e>0$ ve tvaru $-\sigma_e(i_t-\pi_{t+1})$, takže
+$\sigma_e=6{,}25$ přesně odpovídá původní kalibraci. Ostatní rovnice
+hybridního modelu zůstávají beze změny.
+
+Použitá prior rozdělení jsou uvedena v Tabulce~\ref{tab:priors-cr}. Stejná
+prior rozdělení se používají i pro eurozónu, což zajišťuje srovnatelnost
+odhadů.
+
+\input{priors_cr}
+
+\subsection{Nastavení MCMC}
+
+Finální odhad M5 ČR byl spuštěn s nastavením podle rozhodnutí D14:
+\begin{itemize}
+  \item maximalizace posterioru metodou \texttt{mode\_compute=6}
+        (\texttt{gmhmaxlik});
+  \item proposal covariance pro MCMC je založena na Hessianu;\\
+        odpovídající volba je
+        \texttt{MCMC\_jumping\_covariance} = \texttt{'hessian'};
+  \item celkem 20\,000 iterací na blok ve dvou nezávislých blocích
+        (\texttt{mh\_nblocks=2});
+  \item drop prvních 20\,\% iterací (\texttt{mh\_drop=0{,}2}), tedy
+        16\,000 zachovaných draws na řetězec.
+\end{itemize}
+
+V \texttt{.mod} souboru ani v runneru nebyl explicitně zadán seed
+náhodného generátoru. Dynare 6 použilo výchozí nastavení
+\texttt{DynareRandomStreams.seed=0}; v GNU Octave 8.4 to odpovídá
+generátoru \texttt{state}, přičemž oba MCMC bloky startovaly ze stavů
+odpovídajících seedům 1 a 2 (D17). Přesná reprodukce stejných draws je
+proto vázaná na prostředí GNU Octave 8.4 a Dynare 6; podrobnosti jsou v
+\texttt{README\_REPLICATION.md}.
+
+Finální odhad M5 nevyžadoval použití žádného fallbacku. Varianta s fixním
+$\sigma_e=6{,}25$ byla později spočítána pouze jako citlivostní kontrola v
+rámci robustnosti (D16), nikoli jako náhrada finálního odhadu.
+
+\subsection{Konvergenční diagnostika}
+
+Konvergenční kontrola finálního M5 běhu dopadla jako PASS. Míra přijetí
+byla 33,63\,\% v prvním a 31,08\,\% ve druhém řetězci, tedy v rámci
+zvolených mezí 5--60\,\%. Gewekeho diagnostika označila jako problematický
+1 z 16 párů (6,25\,\%, limit 25\,\%); žádný parametr nebyl problematický v
+obou řetězcích současně. Maximum split $\hat R$ je 1,0222 (limit 1,10) a
+minimum celkového ESS je 233,2 (limit 50). Všechny posteriorní statistiky
+jsou konečné. Přehled je v Tabulce~\ref{tab:diagnostika-cr}.
+
+\input{diagnostika_cr}
+
+Doplňková kontrola zamítnutých kandidátů vychází z 1\,000 náhodných návrhů
+z proposal rozdělení. Z nich 133 (13,3\,\%) leželo mimo meze priorů; ze 867
+kandidátů v mezích bylo 712 validních ($\texttt{info}(1)=0$). Žádný
+kandidát nebyl zamítnut pro klasickou indeterminaci
+($\texttt{info}(1)=4$); u 155 kandidátů (17,9\,\%) selhal interní solver
+Dynare. Tyto chyby solveru nelze interpretovat jako klasickou
+indeterminaci, ale je třeba je uvést jako samostatnou kategorii
+neplatných řešení.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/prior_posterior.pdf}
+\caption{Prior a posteriorní rozdělení odhadovaných parametrů ČR.}
+\label{fig:prior-posterior-cr}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/trace_plots.pdf}
+\caption{Trace grafy MCMC řetězců pro odhad ČR.}
+\label{fig:trace-cr}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/control_plots.pdf}
+\caption{Kontrolní grafy průběhu MCMC pro odhad ČR.}
+\label{fig:control-cr}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/brooks_gelman_multivariate.pdf}
+\caption{Brooks--Gelmanova diagnostika (multivariátní kritérium).}
+\label{fig:bg-multivariate-cr}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/brooks_gelman_univariate_1.pdf}
+\caption{Brooks--Gelmanova diagnostika (univariátní kritéria, část 1).}
+\label{fig:bg-univariate-1-cr}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/brooks_gelman_univariate_2.pdf}
+\caption{Brooks--Gelmanova diagnostika (univariátní kritéria, část 2).}
+\label{fig:bg-univariate-2-cr}
+\end{figure}
+
+\subsection{Posteriorní výsledky ČR}
+
+Posteriorní statistiky odhadovaných parametrů jsou shrnuty v
+Tabulce~\ref{tab:posterior-cr}. Odhadnutý sklon Phillipsovy křivky
+$\lambda$ je 0,0159, tedy níže než prior průměr 0,0244. Parametr
+$\sigma_e$ je s posteriorním průměrem 0,1610 výrazně pod původní
+kalibrací 6,25. Vyhlazování úrokové sazby je vysoké ($\rho_r=0{,}9014$).
+
+Dlouhodobá reakce měnového pravidla na inflaci je odhadnuta na
+$\phi_\pi=1{,}0278$, avšak 90\,\% HPD interval je 0,6790--1,2891 a
+zahrnuje hodnotu 1. Z dat tedy nelze jednoznačně potvrdit splnění
+Taylorova principu. Dlouhodobá reakce na mezeru výstupu je
+$\phi_y=0{,}7214$. Směrodatné odchylky strukturálních šoků jsou 0,6212
+(poptávkový), 0,3645 (nabídkový) a 0,3261 (anualizovaný monetární).
+
+\input{posterior_cr}
+
+Horní meze u inverzních gama rozdělení nejsou v Dynare 6 tvrdou podporou
+rozdělení (D13). V finálním M5 jsou posteriorní průměry v nominálních
+mezích, avšak při interpretaci je nutné tyto meze chápat jako měkké a
+informativní. V citlivostním odhadu s fixním $\sigma_e=6{,}25$ (D16) se
+posteriorní průměry změnily zejména u $\lambda$ (0,0159 vs.\ 0,0199),
+$\phi_\pi$ (1,0278 vs.\ 1,0694) a $\phi_y$ (0,7214 vs.\ 1,6798); průměr
+$\mathrm{sd}_{demand}$ vzrostl na 5,6941, tedy nad nominální horní mez
+3,00, což je důsledek měkkých mezí podle D13. Tento výsledek je proto
+prezentován pouze jako citlivostní varianta, nikoli jako finální odhad.

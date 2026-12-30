@@ -1,0 +1,38 @@
+% odhad_cr_diagnostika_standalone.tex
+%
+% Samostatny testovaci/prekladovy wrapper pro fragment
+% odhad_cr_diagnostika.tex. Neni urceno k vkladani do paper.tex;
+% do paperu se vklada primo odhad_cr_diagnostika.tex.
+%
+% Preklad z adresare results/CZ/latex:
+%   pdflatex odhad_cr_diagnostika_standalone.tex
+%   pdflatex odhad_cr_diagnostika_standalone.tex
+%
+% Garfield.sty je zkopirovany v tomto adresari, aby fungoval preklad
+% i bez TEXINPUTS.
+
+\documentclass[12pt,a4paper,oneside,final]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[IL2]{fontenc}
+\usepackage[czech]{babel}
+\usepackage{mathptmx}
+\usepackage{amssymb,amsthm,amsmath}
+\usepackage{bm}
+\usepackage{tabularx}
+\usepackage{garfield}
+
+\renewcommand\vec[1]{\ensuremath\boldsymbol{#1}}
+\newtheorem{veta}{Věta}[section]
+\swapnumbers
+\theoremstyle{definition}
+\newtheorem{definice}{Definice}
+\theoremstyle{remark}
+\newtheorem*{pozn}{Poznámka}
+\numberwithin{equation}{section}
+
+\begin{document}
+
+\input{odhad_cr_diagnostika.tex}
+
+\end{document}

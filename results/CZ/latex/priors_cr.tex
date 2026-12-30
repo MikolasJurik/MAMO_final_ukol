@@ -1,0 +1,23 @@
+% Automaticky generovano: Dynare/make_cz_latex_tables.m
+\begin{table}[htbp]
+\centering
+\caption{Použitá prior rozdělení odhadovaných parametrů ČR.}
+\label{tab:priors-cr}
+\small
+\begin{tabular}{l p{4.3cm} l c c c}
+\hline
+\textbf{Parametr} & \textbf{Význam} & \textbf{Rozdělení} & \textbf{Průměr} & \textbf{SD} & \textbf{Nominální meze} \\
+\hline
+$\lambda$ & sklon Phillipsovy křivky & gama & 0,0244 & 0,0120 & 0,001; 0,12 \\
+$\sigma_e$ & citlivost IS na reálnou sazbu & gama & 6,2500 & 3,0000 & 0,100; 20,00 \\
+$\rho_r$ & vyhlazování úrokové sazby & beta & 0,8100 & 0,0500 & 0,300; 0,98 \\
+$\phi_\pi$ & dlouhodobá reakce na inflaci & gama & 2,0000 & 0,6000 & 0,050; 5,00 \\
+$\phi_y$ & dlouhodobá reakce na mezeru výstupu & gama & 0,5000 & 0,3500 & 0,000; 3,00 \\
+$\mathrm{sd}_{demand}$ & SD poptávkového šoku & inverzní gama & 0,6300 & 0,3000 & 0,010; 3,00 \\
+$\mathrm{sd}_{supply}$ & SD nabídkového šoku & inverzní gama & 0,4000 & 0,2000 & 0,010; 2,00 \\
+$\mathrm{sd}_{monetary}$ & SD monetárního šoku (anualizovaný) & inverzní gama & 0,4000 & 0,2000 & 0,010; 2,00 \\
+\hline
+\end{tabular}
+\par\smallskip
+\parbox{0.92\textwidth}{\footnotesize Pozn.: Stejná prior rozdělení se používají i pro eurozónu. U parametru $\phi_\pi$ se záměrně neomezuje zdola hodnotou 1, aby bylo možné testovat Taylorův princip, nikoli jej předem vynucovat. Horní meze u inverzních gama rozdělení nejsou v Dynare 6 tvrdou podporou (D13); jsou proto uvedeny jako nominální/informační.}
+\end{table}
