@@ -1,0 +1,7 @@
+Spusteno: 30-Dec-2026 12:33:53
+Model: Dynare/CGG99_estimation_fix_sigma_e.mod
+Rezim: fix_sigma_e (mh_replic=20000)
+Data: data_transformed/cz_obs.csv
+Stav: OK
+Cas: 2609.6 s
+Vystupy: CGG99_estimation_results.mat, CGG99_estimation_mode.mat, posterior_summary.csv, posterior_mean.csv, m7_summary.txt

@@ -1,0 +1,150 @@
+Starting Dynare (version 6.0).
+Calling Dynare with arguments: nointeractive
+Preprocessing time: 0h00m00s.
+
+You did not declare endogenous variables after the estimation/calib_smoother command.
+Initial value of the log posterior (or likelihood): -1424.9022
+
+==========================================================
+   Change in the posterior covariance matrix = 0.33199.
+   Change in the posterior mean = 5.1951.
+   Current mode = 279.025
+   Mode improvement = 1145.8772
+   New value of jscale = 0.17276
+==========================================================
+
+==========================================================
+   Change in the posterior covariance matrix = 0.10338.
+   Change in the posterior mean = 0.13285.
+   Current mode = 278.8474
+   Mode improvement = 0.17756
+   New value of jscale = 0.69108
+==========================================================
+
+==========================================================
+   Change in the posterior covariance matrix = 0.025516.
+   Change in the posterior mean = 0.011054.
+   Current mode = 278.6547
+   Mode improvement = 0.19278
+   New value of jscale = 0.59817
+==========================================================
+
+Optimal value of the scale parameter = 0.59817
+
+
+Final value of minus the log posterior (or likelihood):278.654660 
+
+RESULTS FROM POSTERIOR ESTIMATION
+parameters
+           prior mean     mode    s.d.  prior pstdev
+
+lambda         0.0244   0.0156  0.0078   gamm 0.0120 
+rho_r          0.8100   0.8995  0.0207   beta 0.0500 
+phi_pi         2.0000   0.8931  0.1662   gamm 0.6000 
+phi_y          0.5000   1.4808  0.3732   gamm 0.3500 
+
+standard deviation of shocks
+           prior mean     mode    s.d.  prior pstdev
+
+demand_        0.6300   5.6826  0.6680   invg 0.3000 
+inflation_     0.4000   0.3455  0.0369   invg 0.2000 
+interest_      0.4000   0.3620  0.0746   invg 0.2000 
+
+
+Log data density [Laplace approximation] is -291.231819.
+
+Estimation::mcmc: Multiple chains mode.
+Estimation::mcmc: Searching for initial values...
+Estimation::mcmc: Initial values found!
+
+Estimation::mcmc: Write details about the MCMC... Ok!
+Estimation::mcmc: Details about the MCMC are available in CGG99_estimation/metropolis/CGG99_estimation_mh_history_0.mat
+
+
+Estimation::mcmc: Number of mh files: 1 per block.
+Estimation::mcmc: Total number of generated files: 2.
+Estimation::mcmc: Total number of iterations: 20000.
+Estimation::mcmc: Current acceptance ratio per chain:
+                                                       Chain  1: 35.665%
+                                                       Chain  2: 34.985%
+Estimation::mcmc: Total number of MH draws per chain: 20000.
+Estimation::mcmc: Total number of generated MH files: 1.
+Estimation::mcmc: I'll use mh-files 1 to 1.
+Estimation::mcmc: In MH-file number 1 I'll start at line 4001.
+Estimation::mcmc: Finally I keep 16000 draws per chain.
+
+
+
+MCMC Inefficiency factors per block
+Parameter           Block 1     Block 2
+SE_demand_           44.407      34.449
+SE_inflation_        35.139      59.621
+SE_interest_         32.927      34.987
+lambda               36.518      51.032
+rho_r                38.307      35.143
+phi_pi               38.917      58.780
+phi_y                48.551      27.972
+
+
+
+Convergence diagnostics results for chain 1.
+
+Geweke (1992) Convergence Tests, based on means of draws 4000 to 7200 vs 12000 to 20000 for chain 1.
+p-values are for Chi2-test for equality of means.
+Parameter             Post. Mean        Post. Std   p-val No Taper   p-val 4% Taper   p-val 8% Taper  p-val 15% Taper
+SE_demand_                 5.718            0.696            0.000            0.039            0.047            0.063
+SE_inflation_              0.360            0.037            0.000            0.294            0.279            0.273
+SE_interest_               0.414            0.073            0.000            0.450            0.476            0.513
+lambda                     0.020            0.008            0.000            0.095            0.079            0.055
+rho_r                      0.901            0.018            0.000            0.435            0.473            0.497
+phi_pi                     1.067            0.155            0.000            0.523            0.559            0.557
+phi_y                      1.690            0.373            0.000            0.081            0.118            0.118
+
+
+
+
+Convergence diagnostics results for chain 2.
+
+Geweke (1992) Convergence Tests, based on means of draws 4000 to 7200 vs 12000 to 20000 for chain 2.
+p-values are for Chi2-test for equality of means.
+Parameter             Post. Mean        Post. Std   p-val No Taper   p-val 4% Taper   p-val 8% Taper  p-val 15% Taper
+SE_demand_                 5.692            0.671            0.000            0.193            0.198            0.148
+SE_inflation_              0.363            0.040            0.111            0.828            0.852            0.863
+SE_interest_               0.417            0.073            0.000            0.282            0.261            0.179
+lambda                     0.020            0.008            0.000            0.316            0.345            0.339
+rho_r                      0.901            0.019            0.000            0.121            0.106            0.067
+phi_pi                     1.078            0.157            0.000            0.551            0.565            0.560
+phi_y                      1.679            0.363            0.006            0.611            0.607            0.545
+
+
+Univariate convergence diagnostic, Brooks and Gelman (1998):
+    Parameter 1...  Done! 
+    Parameter 2...  Done! 
+    Parameter 3...  Done! 
+    Parameter 4...  Done! 
+    Parameter 5...  Done! 
+    Parameter 6...  Done! 
+    Parameter 7...  Done! 
+
+marginal density: I'm computing the posterior mean and covariance...  Done!
+marginal density: I'm computing the posterior log marginal density (modified harmonic mean)... Done!
+
+
+ESTIMATION RESULTS
+
+Log data density (Modified Harmonic Mean) is -292.468530.
+parameters
+             prior mean   post. mean        90% HPD interval    prior       pstdev
+
+lambda            0.024       0.0199      0.0077      0.0316     gamm       0.0120
+rho_r             0.810       0.9009      0.8730      0.9312     beta       0.0500
+phi_pi            2.000       1.0694      0.8494      1.3052     gamm       0.6000
+phi_y             0.500       1.6798      1.1155      2.2508     gamm       0.3500
+
+standard deviation of shocks
+             prior mean   post. mean        90% HPD interval    prior       pstdev
+
+demand_           0.630       5.6941      4.5893      6.7345     invg       0.3000
+inflation_        0.400       0.3617      0.2972      0.4192     invg       0.2000
+interest_         0.400       0.4139      0.3043      0.5230     invg       0.2000
+Total computing time : 0h43m29s

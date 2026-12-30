@@ -1,6 +1,9 @@
 //**************************************************************************
 //
-// FALLBACK dle PLAN.md: fixovane parametry: sigma_e (odstraneny z estimated_params; hodnoty zustavaji v parameters).
+// M7 ROBUSTNOST: citlivostni odhad s fixnim sigma_e = 6.25
+// (PLAN.md, cast 11.3; DECISIONS.md D16).
+// Fixovany parametr: sigma_e (odstranen z estimated_params; hodnota
+// zustava v parameters).
 // CGG99_estimation_fix_sigma_e.mod
 //
 // Estimation-ready kopie modelu NK_CGG99 pro odhad na datech CR a EA
@@ -108,23 +111,17 @@ stderr inflation_, inv_gamma_pdf,  0.40,   0.20,  0.01,  2.00;
 stderr interest_,  inv_gamma_pdf,  0.40,   0.20,  0.01,  2.00;
 end;
 
-// Full estimation settings according to PLAN.md (M5).
-// For the short M4 smoke test run_estimation.m replaces mh_replic=20000
-// by mh_replic=1000 in a temporary copy.
-//
-// Technicke nastaveni MCMC: posteriorni mod lezi velmi blizko hranice
-// determinacy, takze numericky Hessian v modu neni pouzitelny
-// (singular/ne PD). Proto je proposal covariance nastavena na prior_variance
-// a mh_jscale je snizeno tak, aby kratky M4 test mel rozumnou miru prijeti
-// (M4: cca 13-18 %). Pro plny M5 beh (mh_replic=20000) se pouzije stejne
-// nastaveni; pripadna dalsi volba fallbacku je popsana v PLAN.md.
+// M7 robustnost: stejne technicke nastaveni MCMC jako finalni M5 (D14):
+// mode_compute=6 (gmhmaxlik), MCMC_jumping_covariance='hessian',
+// mh_replic=20000, mh_nblocks=2, mh_drop=0.2.
+// mh_jscale je pripadne prepsan rutinou gmhmaxlik.
 estimation(
     datafile='cz_obs.csv',
-    mode_compute=4,
+    mode_compute=6,
     mh_replic=20000,
     mh_nblocks=2,
     mh_drop=0.2,
-    MCMC_jumping_covariance='prior_variance',
+    MCMC_jumping_covariance='hessian',
     mh_init_scale_factor=0.1,
     mh_jscale=0.05,
     nograph

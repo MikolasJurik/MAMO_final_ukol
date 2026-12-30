@@ -19,6 +19,7 @@ Rozhodnutí, která doplňují nebo zpřesňují PLAN.md: co, proč a s jakým d
 | D13 | `inv_gamma_pdf` horní meze nejsou v Dynare 6 tvrdou podporou | ponecháváme inverse gamma dle PLAN.md; dokumentujeme jako měkké meze |
 | D14 | Finální M5 varianta: `mode_compute=6`, `MCMC_jumping_covariance='hessian'`, `mh_replic=20000`, `mh_nblocks=2`, `mh_drop=0.2` | odsouhlaseno; výsledky v `results/CZ/` |
 | D15 | Historická šoková dekompozice ČR (M6): posteriorní průměry M5, vzorek 2001Q1–2012Q4, přímá dekompozice `outputgap`/`inflationq`; fallback `x`/`pi` s `inflationq=4*pi`, případně variance decomposition | platí; výstupy v `results/CZ/historical_decomposition/` |
+| D16 | Robustnost M7: bezhybridní kalibrace `theta=0`, `phi=0`; nový plný citlivostní odhad s fixním `sigma_e=6.25` a nastavením D14 (výstupy v `results/robustness/`); nepovinný vzorek 2019 vypuštěn | platí |
 
 Starší verze (CPI z OECD, repo sazba, MRO, HDP eurozóny v proměnlivém složení) je v historii gitu do commitu `d5859fb`.
 
@@ -118,3 +119,10 @@ HICP zůstává v proměnlivém složení (`geo=EA`): index je řetězený, vstu
 Historická šoková dekompozice ČR se podle `PLAN.md` (část 11.2) spouští při **posteriorních průměrech finálního M5** z `results/CZ/posterior_mean.csv` na vzorku 2001Q1–2012Q4 (48 čtvrtletí). Dynare 6.0 / Octave 8.4 při volání `shock_decomposition` nad uloženými výsledky M5 přepočítá Kalmanův smoother při posteriorních průměrech; **M5 odhad ani MCMC se znovu nespouští**.
 
 Proměnné `outputgap` a `inflationq` jsou v modelu endogenní pomocné proměnné a Dynare 6.0 je umí dekomponovat přímo (ověřeno; fallback přes `x`/`pi` s přepočtem `inflationq = 4*pi` je v runneru připraven). Výstupy jsou uloženy v `results/CZ/historical_decomposition/` (dlouhý a široké CSV, `.mat`, technické grafy v `graphs/` a handover `README_HANDOVER.md` pro Osobu 2). Grafy a interpretaci výsledků pro paper zpracovává Osoba 2.
+
+## D16 Robustnost M7
+
+Podle `PLAN.md` části 11.3 se počítají dvě varianty. Nepovinný rozšířený vzorek do roku 2019 byl z `PLAN.md` na pokyn zadavatele vypuštěn.
+
+1. **Baseline bez hybridních členů:** kalibrovaná kopie `Dynare/CGG99_calibrated_nohybrid.mod` s `theta=0`, `phi=0`, ostatní rovnice a kalibrace beze změny. Srovnání IRF a momentů s hybridní kalibrací (`results/calibrated/`) je v `results/robustness/hybrid_vs_nohybrid_*.csv`; BK podmínka je splněna.
+2. **Fixní `sigma_e=6.25`:** nový plný citlivostní odhad (`Dynare/CGG99_estimation_fix_sigma_e.mod`; 7 odhadovaných parametrů) s nastavením shodným s D14 (`mode_compute=6`, `MCMC_jumping_covariance='hessian'`, `mh_replic=20000`, `mh_nblocks=2`, `mh_drop=0.2`), výsledky v `results/robustness/fix_sigma_e/`. Konvergenční kontrola PASS (acceptance 0,357/0,350, split R-hat max 1,0045, ESS min 683,1, Geweke 1/14 párů). Srovnání s finálním M5 (posteriorní statistiky, IRF vrcholy při jednotkových a SD šocích) je v `results/robustness/fix_sigma_e_vs_final_*.csv`; posteriorní `sd_demand` = 5,69 překračuje nominální horní mez 3,00 (měkké meze dle D13), což je třeba v interpretaci uvést. Normalizace IRF: jednotkové šoky; doplňkově posteriorní SD šoky. Grafy a handover v `results/robustness/`.

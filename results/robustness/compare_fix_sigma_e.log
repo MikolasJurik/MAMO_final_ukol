@@ -1,0 +1,6 @@
+M7 robustnost: finalni M5 vs citlivostni odhad s fixnim sigma_e=6.25
+Spusteno: 30-Dec-2026 13:19:18
+Finalni M5: results/CZ/
+Fixni sigma_e: results/robustness/fix_sigma_e/
+IRF pri posteriornich prumerech (40 obdobi, jednotkove soky) v results/robustness/final_m5/irfs.csv a fix_sigma_e/irfs.csv
+Stav: OK

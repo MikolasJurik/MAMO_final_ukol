@@ -1,0 +1,8 @@
+M5 konvergencni kontrola
+Geweke problematic pairs: 1/14 (7.14%), limit 25% -> PASS
+Geweke param problematic both chains: none
+Split R-hat max: 1.0045 (limit 1.10) -> PASS
+ESS min (total): 683.1 (limit 50) -> PASS
+Acceptance ratios: 0.3567 0.3498 ; limits [0.05,0.60] -> PASS
+Non-finite posterior stat: 0 -> PASS
+OVERALL: PASS

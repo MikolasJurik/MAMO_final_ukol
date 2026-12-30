@@ -529,3 +529,41 @@ Mapování šoků: `inflation_` = nabídkový (`sd_supply`), `demand_` =
 poptávkový (`sd_demand`), `interest_` = monetární (`sd_monetary`).
 Jednotky: `outputgap` v procentních bodech, `inflationq` v procentních
 bodech ročně. Grafy a interpretace výsledků pro paper zpracovává Osoba 2.
+
+---
+
+## 10. Robustnost ČR (M7)
+
+Výpočty podle `PLAN.md` části 11.3 a `DECISIONS.md` D16; text a
+interpretaci připravuje Osoba 1. Nepovinný vzorek do roku 2019 byl z
+`PLAN.md` vypuštěn.
+
+### 10.1 Baseline bez hybridních členů
+
+`Dynare/CGG99_calibrated_nohybrid.mod` je kopie `CGG99_calibrated.mod` s
+`theta=0`, `phi=0` a beze změny rovnic. Runner
+`Dynare/run_robustness_nohybrid.m` uložil výstupy do
+`results/robustness/nohybrid/`; BK podmínka je splněna
+(`sdim=16=nspred`, `edim=10=nsfwrd`). Srovnání s hybridní kalibrací je v
+`results/robustness/hybrid_vs_nohybrid_moments.csv`,
+`hybrid_vs_nohybrid_irfs.csv`, `hybrid_vs_nohybrid_peaks.csv` a
+`graphs/hybrid_vs_nohybrid_irfs.pdf/.png`. Bez hybridních členů výrazně
+klesají nepodmíněné volatility (SD `outputgap` 3,49 → 2,07, SD
+`inflationq` 3,13 → 1,56, SD `interest` 1,97 → 0,50) a mění se profil IRF.
+
+### 10.2 Citlivostní odhad s fixním sigma_e = 6.25
+
+Byl spuštěn nový plný odhad (`Dynare/CGG99_estimation_fix_sigma_e.mod`,
+7 odhadovaných parametrů, `sigma_e=6.25` fixní) s nastavením D14. Běh
+trval 43 min 29 s, acceptance 0,3567 / 0,3498; konvergenční kontrola PASS
+(Geweke 1/14 párů = 7,14 %, split R-hat max 1,0045, ESS min celkem 683,1,
+MHM log hustota −292,4685). Výstupy jsou v
+`results/robustness/fix_sigma_e/`. Srovnání s finálním M5 je v
+`results/robustness/fix_sigma_e_vs_final_parameters.csv`,
+`fix_sigma_e_vs_final_irfs.csv`, `fix_sigma_e_vs_final_peaks.csv` a
+`fix_sigma_e_vs_final_peaks_sdshock.csv`; IRF grafy v
+`results/robustness/graphs/fix_sigma_e_vs_final_irfs.pdf/.png`.
+Posteriorní průměr `sd_demand` = 5,69 překračuje nominální horní mez 3,00
+(měkké meze `inv_gamma_pdf` dle D13), což je u citlivostní varianty nutné
+uvést. Normalizace IRF: jednotkové šoky; doplňkově posteriorní SD šoky.
+Test `Dynare/test_robustness.m` ověřuje obě varianty.

@@ -40,10 +40,10 @@ switch estimation_mode
         mod_file_name = 'CGG99_estimation.mod';
         summary_txt_name = 'm5_summary.txt';
     case 'fix_sigma_e'
-        out_dir = fullfile(root, 'results', 'CZ', 'attempts', 'attempt_fix_sigma_e');
+        out_dir = fullfile(root, 'results', 'robustness', 'fix_sigma_e');
         mh_replic_target = 20000;
         mod_file_name = 'CGG99_estimation_fix_sigma_e.mod';
-        summary_txt_name = 'm5_summary.txt';
+        summary_txt_name = 'm7_summary.txt';
     case 'fix_lambda'
         out_dir = fullfile(root, 'results', 'CZ', 'attempts', 'attempt_fix_lambda');
         mh_replic_target = 20000;

@@ -1,0 +1,7 @@
+M7 robustnost: hybrid vs bezhybridni kalibrovana simulace
+Spusteno: 30-Dec-2026 13:30:18
+Hybrid: results/calibrated/
+Nohybrid (theta=0, phi=0): results/robustness/nohybrid/
+Vystupy: hybrid_vs_nohybrid_moments.csv, hybrid_vs_nohybrid_irfs.csv, hybrid_vs_nohybrid_peaks.csv
+Momenty: 7 promennych, IRF radku: 840
+Stav: OK

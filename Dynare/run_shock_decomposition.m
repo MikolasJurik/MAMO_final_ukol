@@ -105,12 +105,11 @@ try
         mod_txt = regexprep(mod_txt, pat, ...
             ['$1' sprintf('%.17g', pm.(sd_names{k})) ';']);
     end
-    idx_est = strfind(mod_txt, 'estimated_params;');
+    idx_est = strfind(mod_txt, sprintf('\nestimated_params;'));
     if isempty(idx_est)
         error('V sablone %s nenalezen blok estimated_params;', mod_path);
     end
-    idx_est = idx_est(1);
-    mod_txt = [mod_txt(1:idx_est-1), ...
+    mod_txt = [mod_txt(1:idx_est(1)), ...
                sprintf('steady;\nstoch_simul(order=1, irf=0, nograph);\n')];
     fid = fopen(fullfile(work_dir, 'CGG99_estimation.mod'), 'w');
     fwrite(fid, mod_txt);

@@ -1,0 +1,8 @@
+Rezim: fix_sigma_e, mh_replic=20000, mh_nblocks=2, mh_drop=0.2
+Dynare/Octave: 6.0 / 8.4.0
+Acceptance ratio (chain 1..n): 0.3567 0.3498
+Prubeh: 2609.6 s
+Posterior summary: posterior_summary.csv
+Posterior mean handover: posterior_mean.csv
+Metropolis files: metropolis/
+Geweke/Brooks-Gelman viz oo_.convergence a estimation.log

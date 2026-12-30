@@ -457,10 +457,6 @@ Povinné jsou pouze dvě levné varianty:
 1. **Baseline bez hybridních členů** — kalibrovaná simulace s $\theta=\varphi=0$. Porovnej IRF a momenty s hybridní verzí.
 2. **Fixní $\sigma_e=6{,}25$** — pokud je potřeba jako fallback z části 9, nebo jako citlivostní odhad. Porovnej zejména `phi_pi`, `lambda` a vrchol IRF.
 
-Nepovinné, pouze pokud zbývá čas:
-
-3. rozšíření vzorku do roku 2019 pouze jako kontrolu momentů; v textu výslovně uveď režim nulové dolní meze sazby ČNB a kurzový závazek 2013–2017.
-
 ---
 
 ## Krok 9 — Paper, prezentace a odevzdání (všichni; koordinace a ZIP: Osoba 4)
@@ -591,7 +587,7 @@ Před zabalením:
 | Indeterminacy při některých draws | meze priors v části 9; zaznamenat podíl zamítnutých draws |
 | Riziková prémie v 3M sazbách (2008-2009) | uvést v omezeních; momenty se sazbami centrálních bank jsou v `results/data/robustness_moments.csv` |
 | Slabá identifikace | stejné priors pro obě ekonomiky; interpretovat intervaly, ne pouze body |
-| Nedostatek času | povinné jádro jsou části 4–8 a 11.1; historická dekompozice a rozšířený vzorek jsou až po nich |
+| Nedostatek času | povinné jádro jsou části 4–8 a 11.1; historická dekompozice je až po nich |
 | Přetížení Osoby 4 nebo výpadek klíčové osoby | zástupci kritických rolí podle části 2; české momenty/dekompozici přebírá Osoba 2, robustnost píše Osoba 1, integraci a ZIP zástupně zajišťuje Osoba 1 podle pokynů Osoby 4 |
 
 ---
