@@ -567,3 +567,30 @@ Posteriorní průměr `sd_demand` = 5,69 překračuje nominální horní mez 3,0
 (měkké meze `inv_gamma_pdf` dle D13), což je u citlivostní varianty nutné
 uvést. Normalizace IRF: jednotkové šoky; doplňkově posteriorní SD šoky.
 Test `Dynare/test_robustness.m` ověřuje obě varianty.
+
+---
+
+## 11. Náhodný generátor a seed při odhadech
+
+Finální odhad M5 ČR (`Dynare/CGG99_estimation.mod`) ani citlivostní odhad
+s fixním `sigma_e=6.25` (`Dynare/CGG99_estimation_fix_sigma_e.mod`) nemají
+v `.mod` ani v runneru `Dynare/run_estimation.m` explicitně nastavený seed
+(`rng` ani `set_dynare_seed` se nevolá). Dynare 6.0 při inicializaci samo
+nastaví výchozí generátor (`set_dynare_seed('default')`), což v GNU Octave
+8.4.0 odpovídá `options_.DynareRandomStreams.algo = 'state'` a
+`options_.DynareRandomStreams.seed = 0`; hodnoty jsou uložené v obou
+výsledkových `.mat` souborech.
+
+MCMC inicializace v Dynare 6 nastavuje pro jednotlivé bloky seed
+`DynareRandomStreams.seed + j`. Při dvou blocích (`mh_nblocks=2`) tedy
+řetězce startovaly ze stavů odpovídajících seedům 1 a 2; počáteční stavy
+jsou zaznamenané v `record.InitialSeeds` v
+`results/CZ/metropolis/CGG99_estimation_mh_history_0.mat` a
+`results/robustness/fix_sigma_e/metropolis/CGG99_estimation_mh_history_0.mat`.
+Přesná reprodukce stejných draws je proto vázaná na stejné prostředí
+GNU Octave 8.4.0 + Dynare 6.0. V MATLABu Dynare při výchozím nastavení
+používá generátor `mt19937ar`, takže výsledky budou statisticky shodné,
+nikoli však bitově identické. Z tohoto důvodu nebyl kvůli dokumentaci
+seedu spouštěn nový MCMC běh a stávající výsledky zůstávají platné.
+
+---
