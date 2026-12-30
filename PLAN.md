@@ -1,5 +1,4 @@
 
-
 ## 0. Zmrazené rozhodnutí projektu
 
 | Položka | Závazné rozhodnutí |

@@ -493,3 +493,39 @@ validních (info(1)=0), 0 s info(1)=4 (indeterminacy) a 155 (17,9 %) selhalo
 na interní chybě Dynare (`dyn_first_order_solver:213`), kterou lze chápat
 jako odmítnutí kvůli neplatnému řešení modelu, nikoli jako klasickou
 indeterminacy info(1)=4.
+
+---
+
+## 9. Historická šoková dekompozice ČR (M6)
+
+Historická šoková dekompozice ČR byla provedena podle `PLAN.md` (část
+11.2), `DECISIONS.md` D15 a při posteriorních průměrech finálního M5
+(`results/CZ/posterior_mean.csv`) na vzorku 2001Q1–2012Q4 (48 čtvrtletí).
+Použit je Dynare 6.0 / GNU Octave 8.4.0, funkce `shock_decomposition` nad
+uloženými výsledky `results/CZ/CGG99_estimation_results.mat`; Kalmanův
+smoother se přepočítá při posteriorních průměrech, **odhad M5 ani MCMC se
+znovu nespouštěl**.
+
+Přímá dekompozice pomocných endogenních proměnných `outputgap` a
+`inflationq` v Dynare 6.0 funguje; fallback přes `x`/`pi` s přepočtem
+`inflationq = 4*pi` nebyl potřeba (je však připraven v runneru
+`Dynare/run_shock_decomposition.m`). Kontrola aditivity: součet příspěvků
+tří šoků (`inflation_`, `demand_`, `interest_`) a `initial_conditions`
+odpovídá `smoothed_total` s max absolutní chybou ~1e-16; `smoothed_total`
+odpovídá pozorovaným (centrovaným) datům z `cz_obs.csv`.
+
+Výstupy jsou v `results/CZ/historical_decomposition/`:
+
+- `shock_decomposition_long.csv` a široké tabulky
+  `shock_decomposition_outputgap.csv`, `shock_decomposition_inflationq.csv`,
+- `shock_decomposition.mat` (MAT v7) s maticí příspěvků a metadaty,
+- technické grafy v `graphs/hist_decomposition_outputgap.pdf/.png`,
+  `hist_decomposition_inflationq.pdf/.png` a
+  `hist_decomposition_combined.pdf/.png`,
+- `run_shock_decomposition.log`, `prepare_model.log` a handover
+  `README_HANDOVER.md` pro Osobu 2.
+
+Mapování šoků: `inflation_` = nabídkový (`sd_supply`), `demand_` =
+poptávkový (`sd_demand`), `interest_` = monetární (`sd_monetary`).
+Jednotky: `outputgap` v procentních bodech, `inflationq` v procentních
+bodech ročně. Grafy a interpretace výsledků pro paper zpracovává Osoba 2.

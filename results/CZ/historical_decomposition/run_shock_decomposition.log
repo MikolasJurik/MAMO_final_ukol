@@ -1,0 +1,13 @@
+M6 historicka sokkova dekompozice CR
+Spusteno: 30-Dec-2026 12:22:56
+Dynare/Octave: 6.0 / 8.4.0
+Posteriorni prumery: M5 final (results/CZ/posterior_mean.csv)
+lambda=0.01591383783 sigma_e=0.1610267839 rho_r=0.9013772314
+phi_pi=1.027789251 phi_y=0.7213890927
+sd_demand=0.6212470047 sd_supply=0.3644765218 sd_monetary=0.3260931937
+Prima dekompozice outputgap/inflationq: ano
+Pocet obdobi: 48 (2001Q1 az 2012Q4)
+Promenne: outputgap, inflationq
+Sloupce: inflation_, demand_, interest_, initial_conditions, smoothed_total
+Max abs chyba identity (soucet vs smoothed_total): 1.11e-16
+Stav: OK

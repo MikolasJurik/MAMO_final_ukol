@@ -1,0 +1,87 @@
+Starting Dynare (version 6.0).
+Calling Dynare with arguments: nointeractive
+Preprocessing time: 0h00m00s.
+
+STEADY-STATE RESULTS:
+
+x                		 0
+i                		 0
+pi               		 0
+interest         		 0
+inflation        		 0
+inflationq       		 0
+outputgap        		 0
+
+MODEL SUMMARY
+
+  Number of variables:         9
+  Number of stochastic shocks: 3
+  Number of state variables:   5
+  Number of jumpers:           2
+  Number of static variables:  4
+
+
+MATRIX OF COVARIANCE OF EXOGENOUS SHOCKS
+Variables     inflation_     demand_   interest_
+inflation_      0.132843    0.000000    0.000000
+demand_         0.000000    0.385948    0.000000
+interest_       0.000000    0.000000    0.106337
+
+POLICY AND TRANSITION FUNCTIONS
+                                   x               i              pi        interest       inflation      inflationq       outputgap
+interest(-1)               -0.448141        0.208218       -0.090320        0.832873       -0.090320       -0.361280       -0.448141
+pi(-2)                             0               0               0               0        1.000000               0               0
+pi(-3)                             0               0               0               0        1.000000               0               0
+x(-1)                       0.714914        0.016360        0.035950        0.065439        0.035950        0.143801        0.714914
+pi(-1)                      0.003857        0.078674        0.775482        0.314696        1.775482        3.101928        0.003857
+inflation_                  0.008035        0.163904        1.615587        0.655618        1.615587        6.462350        0.008035
+demand_                     1.624805        0.037181        0.081705        0.148725        0.081705        0.326820        1.624805
+interest_                  -0.497174        0.231000       -0.100202        0.924001       -0.100202       -0.400809       -0.497174
+
+
+THEORETICAL MOMENTS
+VARIABLE           MEAN  STD. DEV.   VARIANCE
+x                0.0000     1.9608     3.8446
+i                0.0000     0.3058     0.0935
+pi               0.0000     0.8773     0.7696
+interest         0.0000     1.2234     1.4967
+inflation        0.0000     2.8709     8.2419
+inflationq       0.0000     3.5090    12.3132
+outputgap        0.0000     1.9608     3.8446
+
+
+
+VARIANCE DECOMPOSITION (in percent)
+              inflation_     demand_   interest_
+x                  42.78       47.37        9.86
+i                  69.96       16.16       13.88
+pi                 91.96        3.05        4.99
+interest           69.96       16.16       13.88
+inflation          89.57        3.65        6.78
+inflationq         91.96        3.05        4.99
+outputgap          42.78       47.37        9.86
+
+
+
+MATRIX OF CORRELATIONS
+Variables              x           i          pi    interest   inflation  inflationq   outputgap
+x                 1.0000     -0.3478      0.1223     -0.3478     -0.1589      0.1223      1.0000
+i                -0.3478      1.0000      0.5184      1.0000      0.7887      0.5184     -0.3478
+pi                0.1223      0.5184      1.0000      0.5184      0.7472      1.0000      0.1223
+interest         -0.3478      1.0000      0.5184      1.0000      0.7887      0.5184     -0.3478
+inflation        -0.1589      0.7887      0.7472      0.7887      1.0000      0.7472     -0.1589
+inflationq        0.1223      0.5184      1.0000      0.5184      0.7472      1.0000      0.1223
+outputgap         1.0000     -0.3478      0.1223     -0.3478     -0.1589      0.1223      1.0000
+
+
+
+COEFFICIENTS OF AUTOCORRELATION
+Order               1        2        3        4        5
+x              0.8124   0.6251   0.4463   0.2842   0.1455
+i              0.9134   0.7614   0.5758   0.3828   0.2028
+pi             0.7200   0.4695   0.2559   0.0841  -0.0443
+interest       0.9134   0.7614   0.5758   0.3828   0.2028
+inflation      0.9145   0.7142   0.4580   0.2043   0.0099
+inflationq     0.7200   0.4695   0.2559   0.0841  -0.0443
+outputgap      0.8124   0.6251   0.4463   0.2842   0.1455
+Total computing time : 0h00m00s

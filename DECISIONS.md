@@ -18,6 +18,7 @@ Rozhodnutí, která doplňují nebo zpřesňují PLAN.md: co, proč a s jakým d
 | D12 | Technické nastavení MCMC pro M4 / původní estimation-ready šablonu | platí pro M4 (archivováno jako `CGG99_estimation_m4_priorvar.mod`); finální M5 viz D14 |
 | D13 | `inv_gamma_pdf` horní meze nejsou v Dynare 6 tvrdou podporou | ponecháváme inverse gamma dle PLAN.md; dokumentujeme jako měkké meze |
 | D14 | Finální M5 varianta: `mode_compute=6`, `MCMC_jumping_covariance='hessian'`, `mh_replic=20000`, `mh_nblocks=2`, `mh_drop=0.2` | odsouhlaseno; výsledky v `results/CZ/` |
+| D15 | Historická šoková dekompozice ČR (M6): posteriorní průměry M5, vzorek 2001Q1–2012Q4, přímá dekompozice `outputgap`/`inflationq`; fallback `x`/`pi` s `inflationq=4*pi`, případně variance decomposition | platí; výstupy v `results/CZ/historical_decomposition/` |
 
 Starší verze (CPI z OECD, repo sazba, MRO, HDP eurozóny v proměnlivém složení) je v historii gitu do commitu `d5859fb`.
 
@@ -111,3 +112,9 @@ PLAN.md původně svěřil data EA Osobě 4. Připravila je Osoba 2 stejným skr
 Řada HDP za eurozónu v proměnlivém složení (`geo=EA`) obsahuje v úrovních skoky při vstupu nových zemí: v 2001Q1 (Řecko) rostla o 3,02 % místo 1,07 %, menší skoky jsou v letech 2007, 2008, 2009 a 2011. HP filtr by je vyložil jako cyklus (mezera výstupu v 2001Q1 1,89 % místo 1,04 %). Proto se používá pevné složení EA12, tedy země, které měly euro po celý vzorek 2001-2012. S EA19 je mezera výstupu prakticky totožná (korelace 0,9999).
 
 HICP zůstává v proměnlivém složení (`geo=EA`): index je řetězený, vstup země v něm skok nevytváří (měsíční změny se od pevného složení EA19 liší nejvýš o 0,05 p.b.) a na tomto agregátu má ECB definovaný inflační cíl.
+
+## D15 Historická šoková dekompozice ČR (M6)
+
+Historická šoková dekompozice ČR se podle `PLAN.md` (část 11.2) spouští při **posteriorních průměrech finálního M5** z `results/CZ/posterior_mean.csv` na vzorku 2001Q1–2012Q4 (48 čtvrtletí). Dynare 6.0 / Octave 8.4 při volání `shock_decomposition` nad uloženými výsledky M5 přepočítá Kalmanův smoother při posteriorních průměrech; **M5 odhad ani MCMC se znovu nespouští**.
+
+Proměnné `outputgap` a `inflationq` jsou v modelu endogenní pomocné proměnné a Dynare 6.0 je umí dekomponovat přímo (ověřeno; fallback přes `x`/`pi` s přepočtem `inflationq = 4*pi` je v runneru připraven). Výstupy jsou uloženy v `results/CZ/historical_decomposition/` (dlouhý a široké CSV, `.mat`, technické grafy v `graphs/` a handover `README_HANDOVER.md` pro Osobu 2). Grafy a interpretaci výsledků pro paper zpracovává Osoba 2.
