@@ -54,7 +54,10 @@ Z kořene repozitáře se postupuje v tomto pořadí:
   \item Kalibrovaná simulace M1: \texttt{run\_calibrated.m}.
   \item Volitelný krátký test M4: \texttt{run\_estimation.m}.
   \item Finální odhad M5 ČR: \texttt{run\_estimation.m} v režimu\\
-        \texttt{final}, následně \texttt{analyze\_m5.m}.
+        \texttt{final}, následně \texttt{analyze\_m5.m},\\
+        \texttt{plot\_brooks\_gelman.m} (grafy Brooks--Gelman) a
+        \texttt{diagnose\_bk\_rejections.m} (zamítnutí kandidáti podle
+        \texttt{prior\_bounds}).
   \item Historická dekompozice M6:\\
         \texttt{run\_shock\_decomposition.m},\\
         \texttt{plot\_hist\_decomposition\_cz}.
@@ -85,7 +88,9 @@ startovaly ze stavů odpovídajících seedům 1 a 3 (Dynare 6 při inicializaci
 přepisuje hodnotu seedu na právě zvolený seed, takže druhý blok startoval
 ze seedu $1+2=3$); přesná reprodukce draws je vázaná na prostředí
 GNU Octave 8.4.0 + Dynare 6.0 (D17). Doplňková kontrola zamítnutých
-kandidátů používala seed 42.
+kandidátů používala seed 42 a meze určené funkcí Dynare
+\texttt{prior\_bounds} s \texttt{options\_.prior\_trunc} (nominální
+\texttt{p3/p4} nejsou pro gamma a inv-gamma tvrdou mezí).
 
 Pro modelové momenty se podle \texttt{PLAN.md} části 11.1 počítají
 nepodmíněné simulace při posteriorních průměrech; počet replikací a použitý

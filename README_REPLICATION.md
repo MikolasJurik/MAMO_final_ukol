@@ -64,6 +64,12 @@ octave --no-gui --eval "estimation_mode='final'; run('Dynare/run_estimation.m')"
 
 # M5: konvergencni diagnostika a graficke vystupy
 octave --no-gui --eval "run('Dynare/analyze_m5.m')"
+
+# M5: Brooks-Gelmanovy grafy (results/CZ/graphs/)
+octave --no-gui --eval "run('Dynare/plot_brooks_gelman.m')"
+
+# M5: doplnkova kontrola zamitnutych kandidatu (seed 42, prior_bounds)
+octave --no-gui --eval "run('Dynare/diagnose_bk_rejections.m')"
 ```
 
 Pozn.: M4 test není potřeba pro finální výsledky, slouží k ověření
@@ -79,6 +85,14 @@ tuto složku před spuštěním odhadu. Obdobně při novém běhu M7 s fixním
 `sigma_e=6.25` se záměrně nahrazuje
 `results/robustness/fix_sigma_e/metropolis/`; staré MCMC řetězce si před
 spuštěním tohoto odhadu zazálohujte.
+
+`plot_brooks_gelman.m` vytváří tři PDF/PNG dvojice v `results/CZ/graphs/`;
+jejich PDF kopie používané LaTeX sekcí v `results/CZ/latex/figures/` je po
+novém běhu třeba aktualizovat. `diagnose_bk_rejections.m` zapisuje
+`results/CZ/rejected_indeterminacy.txt` a musí běžet před
+`make_cz_latex_tables.m`, protože tabulka z tohoto souboru čte hodnoty.
+Meze kandidátů určuje Dynare `prior_bounds(bayestopt_, options_.prior_trunc)`,
+nikoli nominální boxy `p3/p4` (pro gamma a inv-gamma nejsou tvrdou mezí).
 
 ### 3. Historická šoková dekompozice ČR (M6)
 
@@ -225,9 +239,11 @@ statisticky shodné, nikoli však bitově identické. Kvůli dokumentaci seedu
 nebyl spouštěn nový MCMC běh; stávající výsledky M5 i citlivostního odhadu
 M7 zůstávají platné.
 
-Doplňková kontrola zamítnutých kandidátů (`results/CZ/rejected_indeterminacy.txt`)
-používá 1 000 náhodných návrhů z proposal rozdělení se seedem **42**;
-nejde o seed MCMC řetězců.
+Doplňková kontrola zamítnutých kandidátů (`Dynare/diagnose_bk_rejections.m`,
+`results/CZ/rejected_indeterminacy.txt`) používá 1 000 náhodných návrhů
+z proposal rozdělení se seedem **42**; nejde o seed MCMC řetězců. Meze
+kandidátů určuje Dynare `prior_bounds(bayestopt_, options_.prior_trunc)`
+s `prior_trunc = 1e-10`, nikoli nominální `p3/p4`.
 
 ### Modelové momenty — DOPLNIT
 
@@ -260,7 +276,8 @@ Níže je průběžný manifest podle `PLAN.md` části 12.4. Položky označen�
 | `Dynare/CGG99_calibrated_nohybrid.mod` | existuje; šablona M7 bez hybridních členů (`theta=0`, `phi=0`) | hotovo |
 | `Dynare/CGG99_estimation.mod` | existuje; kopie v `results/CZ/` | hotovo |
 | `Dynare/CGG99_estimation_m4_priorvar.mod` | existuje; archivovaná M4 šablona (D12) | hotovo |
-| `Dynare/CGG99_estimation_fix_lambda.mod` | existuje; fallback/attempt šablona pro `run_estimation.m` | hotovo |
+| `Dynare/CGG99_estimation_fix_lambda.mod` | existuje; archivovaná fallback/attempt šablona pro `run_estimation.m` (`estimation_mode='fix_lambda'`, ukládá do `results/CZ/attempts/`) | hotovo (do finálního ZIPu jen jako archiv) |
+| `Dynare/CGG99_estimation_pilot_mode6_hessian.mod`, `Dynare/CGG99_estimation_pilot_mode6_priorvar.mod` | existují; archivované pilotní šablony (`estimation_mode='pilot_mode6_hessian'` / `'pilot_mode6_priorvar'`, `results/CZ/attempts/` v repozitáři nejsou) | hotovo (nepovinné, do finálního ZIPu nezařazovat) |
 | `Dynare/CGG99_estimation_fix_sigma_e.mod` | existuje v `Dynare/` i v `results/robustness/fix_sigma_e/` | hotovo |
 | `Dynare/policy_params_extracted.m`, `Dynare/AUDIT.md`, `Dynare/extracted_params.csv` | existují | hotovo |
 | `Dynare/run_*.m`, pomocné a testovací skripty | existují v `Dynare/`; seznam viz výše | hotovo |
@@ -272,7 +289,7 @@ Níže je průběžný manifest podle `PLAN.md` části 12.4. Položky označen�
 | `results/robustness/` | existuje; vhodné přiložit pro replikaci M7 (není výslovně v seznamu 12.4) | Osoba 4 potvrdí zařazení |
 | `results/data/` | existuje – datové momenty, tabulka `data_moments.tex` a grafy | hotovo; finální kontrola Osoba 2/4 |
 | `results/figures/`, `results/tables/` | **DOPLNIT / sjednotit** – finální společné grafy a tabulky pro paper | Osoba 4 |
-| `presentation.pdf` / `.pptx` | **DOPLNIT** – finální prezentace; starší soubory jsou v `prezentace/` | Osoba 4 / Osoba 3 (blok odhadu) |
+| `presentation.pdf` / `.pptx` | **DOPLNIT** – finální prezentace; blok Osoby 3 (odhad a diagnostika, 3 min) je hotový v `final_prezentace/osoba3.txt` | Osoba 4 / Osoba 3 (blok odhadu) |
 
 Před zabalením ZIPu je nutné spustit replikační skripty z čisté kopie
 složky, ověřit čísla v paperu proti `results/`, odstranit dočasné pracovní

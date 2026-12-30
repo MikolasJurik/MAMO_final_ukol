@@ -18,7 +18,6 @@
 %   shock_decomposition_inflationq.csv
 %   shock_decomposition.mat
 %   run_shock_decomposition.log
-%   fallback_note.txt (jen pokud by primy postup selhal)
 
 this_file = mfilename('fullpath');
 if isempty(this_file)
@@ -96,12 +95,20 @@ try
     for k = 1:numel(p_names)
         pn = p_names{k};
         pat = ['(?m)^' pn '\s*=\s*[^;]*;'];
+        m = regexp(mod_txt, pat, 'match');
+        if numel(m) ~= 1
+            error('Ocekavana prave 1 shoda pro parametr %s v %s, nalezeno %d', pn, mod_path, numel(m));
+        end
         mod_txt = regexprep(mod_txt, pat, sprintf('%s = %.17g;', pn, pm.(pn)));
     end
     sh_names = {'demand_','inflation_','interest_'};
     sd_names = {'sd_demand','sd_supply','sd_monetary'};
     for k = 1:numel(sh_names)
         pat = ['(?m)(var\s+' sh_names{k} ';\s*\n\s*stderr\s+)[^;]*;'];
+        m = regexp(mod_txt, pat, 'match');
+        if numel(m) ~= 1
+            error('Ocekavana prave 1 shoda pro stderr %s v %s, nalezeno %d', sh_names{k}, mod_path, numel(m));
+        end
         mod_txt = regexprep(mod_txt, pat, ...
             ['$1' sprintf('%.17g', pm.(sd_names{k})) ';']);
     end

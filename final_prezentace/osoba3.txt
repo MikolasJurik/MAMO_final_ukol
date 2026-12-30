@@ -1,0 +1,131 @@
+====================================================================
+BLOK OSOBY 3: ODHAD ČR A DIAGNOSTIKA (3 minuty)
+Projekt: NK_CGG99 — srovnání ČR a eurozóny (vzorek 2001Q1–2012Q4)
+Zdroje: results/CZ/latex/odhad_cr_diagnostika.tex,
+        results/CZ/posterior_summary.csv,
+        results/CZ/m5_convergence_check.txt,
+        results/CZ/rejected_indeterminacy.txt,
+        results/robustness/fix_sigma_e_vs_final_parameters.csv
+====================================================================
+
+ROZVRŽENÍ ČASU
+- Slide 1: Specifikace odhadu a priors ................... ~0:45
+- Slide 2: Nastavení M5 a konvergenční diagnostika ....... ~1:00
+- Slide 3: Posteriorní výsledky ČR a Taylorův princip .... ~1:15
+Celkem: 3:00 min
+
+--------------------------------------------------------------------
+SLIDE 1 — Specifikace odhadu a použitá prior rozdělení (~0:45)
+--------------------------------------------------------------------
+Body na slide:
+- Data: čtvrtletní, 2001Q1–2012Q4 (48 pozorování), centrovaná
+  Pozorovatelné: outputgap, inflationq (4*pi), interest (4*i)
+- Fixně kalibrováno (z NK_CGG99):
+  beta = 0,9913 | theta = 0,44 | phi = 0,48
+- Odhadované parametry (8):
+  - IS a Phillipsova křivka: sigma_e > 0 (ekv. -sigma), lambda
+  - Taylorovo pravidlo:
+    interest_t = rho_r * interest_{t-1}
+               + (1 - rho_r) * (phi_pi * inflationq_t + phi_y * outputgap_t)
+               + eps^m_t
+  - SD šoků: sd_demand, sd_supply, sd_monetary (anualizovaný)
+- Stejná priors pro ČR i eurozónu (srovnatelnost)
+- phi_pi záměrně NENÍ zdola omezeno jedničkou -> testujeme Taylorův
+  princip, nevnucujeme ho
+- Doporučený vizuál: tabulka priors (priors_cr.tex)
+
+Mluvený text:
+„Odhad české ekonomiky staví na čtvrtletních datech za období
+2001Q1 až 2012Q4, tedy na 48 pozorováních pro mezeru výstupu,
+anualizovanou inflaci a anualizovanou tříměsíční úrokovou sazbu.
+Parametry setrvačnosti theta, phi a diskontní faktor beta necháváme
+fixní podle původního modelu Clarida–Galí–Gertler, aby se odhad
+soustředil na přenosový mechanismus a měnové pravidlo. Pro odhad
+přepisujeme obecné pravidlo do standardního Taylorova pravidla s
+vyhlazováním sazby a v IS křivce používáme kladný parametr sigma_e.
+Důležité je, že dlouhodobou reakci na inflaci phi_pi neomezujeme
+zdola jedničkou — chceme Taylorův princip z dat skutečně testovat.
+Stejná prior rozdělení používáme i pro eurozónu.“
+
+--------------------------------------------------------------------
+SLIDE 2 — Nastavení MCMC (M5) a diagnostika konvergence (~1:00)
+--------------------------------------------------------------------
+Body na slide:
+- Engine: Dynare 6.0 / GNU Octave 8.4.0 (výchozí seed 0, algo state;
+  MCMC bloky startovaly ze seedů 1 a 3 — D17)
+- Finální nastavení M5 (D14):
+  - mode_compute = 6 (gmhmaxlik)
+  - MCMC_jumping_covariance = 'hessian'
+  - 2 bloky × 20 000 iterací, burn-in 20 % (16 000 draws na blok)
+- Finální M5 nevyžadoval žádný fallback
+- Diagnostika: OVERALL PASS
+  - Acceptance ratio: 33,63 % a 31,08 % (limit 5–60 %)
+  - Geweke problémové páry: 1 / 16 (6,25 %, limit 25 %),
+    žádný parametr problémový v obou řetězcích
+  - Max split R-hat: 1,0222 (limit 1,10)
+  - Min ESS (celkem): 233,2 (limit 50)
+  - Nefinitní posteriorní statistiky: 0
+- Doplňková kontrola zamítnutých kandidátů (1 000 návrhů,
+  prior_bounds, seed 42):
+  - 194 mimo prior_bounds | 806 uvnitř
+  - 657 validních | 0 klasická indeterminacy info(1)=4
+  - 149 interních výjimek solveru (try/catch artefakt, ne info(1)=4)
+- Doporučený vizuál: brooks_gelman_multivariate.pdf (příp. trace_plots.pdf)
+
+Mluvený text:
+„Finální odhad M5 proběhl v Dynare 6 s optimalizací gmhmaxlik
+(mode_compute 6), Hessianovou proposal kovariancí a dvěma řetězci po
+dvaceti tisících iteracích s dvacetiprocentním burn-inem. Nebylo nutné
+použít žádný předem dohodnutý fallback. Všechny konvergenční testy
+dopadly jako PASS: míry přijetí jsou kolem 34 a 31 procent, Geweke
+označil jen jeden ze šestnácti párů, split R-hat je maximálně 1,022
+a minimální efektivní velikost vzorku je 233. Na grafu Brooks–Gelmanovy
+diagnostiky je vidět rychlé sblížení obou řetězců. V doplňkové
+kontrole tisíce náhodných návrhů v podpoře priorů se neobjevila žádná
+klasická indeterminacy.“
+
+--------------------------------------------------------------------
+SLIDE 3 — Posteriorní výsledky ČR a Taylorův princip (~1:15)
+--------------------------------------------------------------------
+Body na slide:
+- Hlavní posteriorní průměry (90 % HPD v závorce):
+  - lambda  = 0,0159  (0,0017; 0,0333)  — nižší než prior 0,0244
+  - sigma_e = 0,1610  (0,1146; 0,2044)  — výrazně pod kalibrací 6,25
+  - rho_r   = 0,9014  (0,8764; 0,9269)  — vysoké vyhlazování sazeb
+  - phi_pi  = 1,0278  (0,6790; 1,2891)  — Taylorův princip? NEJASNÉ
+  - phi_y   = 0,7214  (0,2487; 1,1768)
+  - sd_demand = 0,6212 | sd_supply = 0,3645 | sd_monetary = 0,3261
+- Klíčový závěr pro ČR:
+  - Bodový odhad phi_pi je těsně nad 1, ale 90 % HPD interval
+    (0,68–1,29) obsahuje hodnotu 1 -> z dat nelze jednoznačně
+    potvrdit splnění Taylorova principu.
+- Poznámka k robustnosti a mezím:
+  - Horní meze inv_gamma_pdf jsou v Dynare 6 měkké (D13).
+  - Citlivostní odhad s fixním sigma_e = 6,25 (M7, nikoli finální):
+    lambda = 0,0199, phi_pi = 1,0694, phi_y = 1,6798,
+    sd_demand = 5,6941 (nad nominální mezí 3,00 kvůli D13).
+- Doporučený vizuál: posterior_cr.tex + prior_posterior.pdf
+
+Mluvený text:
+„Z pohledu ekonomické interpretace ukazuje finální odhad ČR mírně
+plošší Phillipsovu křivku s lambdou 0,016 a výrazně nižší citlivost
+IS křivky na reálnou sazbu sigma_e 0,16 oproti původní kalibraci
+6,25. Vyhlazování úrokové sazby je vysoké, rho_r vychází kolem 0,90.
+Pro naši výzkumnou otázku je klíčový parametr phi_pi: jeho průměr je
+1,03, ale devadesátiprocentní HPD interval sahá od 0,68 do 1,29 a
+tedy zahrnuje jedničku. Z českých dat proto nemůžeme jednoznačně
+potvrdit splnění Taylorova principu. U inverzních gama rozdělení
+připomínáme, že horní meze jsou v Dynare 6 měkké. V citlivostní
+kontrole s fixním sigma_e rovným 6,25 vychází podobná phi_pi kolem
+1,07, ale směrodatná odchylka poptávkového šoku roste na 5,69 — proto
+tuto variantu bereme jen jako kontrolu robustnosti, ne jako finální
+odhad. Nyní předávám slovo na srovnání s eurozónou.“
+
+--------------------------------------------------------------------
+POZNÁMKA PRO OSOBU 4 (INTEGRACE DO DECKU)
+- Všechny čísla pocházejí přímo z results/CZ/ a results/robustness/.
+- Doporučené obrázky z results/CZ/latex/figures/:
+  1) prior_posterior.pdf
+  2) brooks_gelman_multivariate.pdf (ev. trace_plots.pdf)
+- Srovnání posteriorních intervalů ČR vs. EA doplnit až do bloku Osoby 4.
+====================================================================

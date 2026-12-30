@@ -24,8 +24,11 @@ finální `paper.tex` sestavuje Osoba 4.
 | `figures/brooks_gelman_univariate_1.pdf` | Univariátní Brooks–Gelman, část 1. |
 | `figures/brooks_gelman_univariate_2.pdf` | Univariátní Brooks–Gelman, část 2. |
 
-Tabulky jsou generované skriptem `Dynare/make_cz_latex_tables.m` z výstupů v
-`results/CZ/`. Ruční úpravy generovaných tabulek nejsou doporučené; při
+Brooks–Gelmanovy grafy generuje `Dynare/plot_brooks_gelman.m` do
+`results/CZ/graphs/` (PDF i PNG); PDF kopie v `figures/` slouží pro překlad
+této LaTeX sekce a po novém běhu M5 je třeba je z `results/CZ/graphs/`
+aktualizovat. Tabulky jsou generované skriptem
+`Dynare/make_cz_latex_tables.m` z výstupů v `results/CZ/`. Ruční úpravy generovaných tabulek nejsou doporučené; při
 změně vstupů spusťte z kořene repozitáře:
 
 ```bash

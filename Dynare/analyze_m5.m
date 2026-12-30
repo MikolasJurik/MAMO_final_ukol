@@ -173,8 +173,10 @@ for p = 1:npar
         ess_total(p) = sum(ess_chain_finite);
     end
 end
-rhat_fail = any(rhat > 1.10);
-ess_fail = any(ess_total < 50);
+rhat_fail = any(~isfinite(rhat)) || any(rhat > 1.10);
+ess_fail = any(~isfinite(ess_chain(:))) || ...
+           any(~isfinite(ess_total)) || ...
+           any(ess_total < 50);
 
 % --- Acceptance / ostatni tvrde kontroly ---
 acc = rec.AcceptanceRatio;

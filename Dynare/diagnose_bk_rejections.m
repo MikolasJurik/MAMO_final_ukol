@@ -93,8 +93,9 @@ randn('state', 42);
 idx_base = randi(size(all_draws,1), n_cand, 1);
 base = all_draws(idx_base, :);
 proposals = base + randn(n_cand, npar) * L;
-lb = res.bayestopt_.p3(:)';
-ub = res.bayestopt_.p4(:)';
+bounds = prior_bounds(res.bayestopt_, res.options_.prior_trunc);
+lb = bounds.lb(:)';
+ub = bounds.ub(:)';
 
 n_outside = 0;
 n_bk = 0;
@@ -137,14 +138,17 @@ fprintf(fid, 'M5: odhad zamitnutych kandidatu kvuli BK podmince (indeterminacy)\
 fprintf(fid, 'Metoda: %d nahodnych kandidatu z MCMC proposal rozdeleni\n', n_cand);
 fprintf(fid, '(L = ProposalCovariance * diag(jscale) okolo posteriornich draws), seed 42.\n');
 fprintf(fid, 'Kontrola pres dynare_resolve (info(1) ~= 0; info(1)=4 = indeterminacy).\n');
+fprintf(fid, 'Meze: Dynare prior_bounds(bayestopt_, options_.prior_trunc), prior_trunc = %g.\n', ...
+        res.options_.prior_trunc);
+fprintf(fid, '(Nikoli nominalni boxy p3/p4; pro gamma a inv_gamma nejsou p4 tvrdou mezi.)\n');
 fprintf(fid, 'Celkem kandidatu: %d\n', n_cand);
-fprintf(fid, 'Mimo meze priors: %d (%.1f %%)\n', n_outside, 100*n_outside/n_cand);
-fprintf(fid, 'Uvnitr mezi priors: %d\n', n_inside);
+fprintf(fid, 'Mimo meze prior_bounds: %d (%.1f %%)\n', n_outside, 100*n_outside/n_cand);
+fprintf(fid, 'Uvnitr mezi prior_bounds: %d\n', n_inside);
 fprintf(fid, 'Validni (info(1)=0): %d\n', n_valid);
 fprintf(fid, 'Zamitnuto kvuli BK / indeterminacy (info(1)=4): %d\n', n_bk);
 fprintf(fid, 'Jine nenulove info / chyba: %d\n', n_other);
 if n_inside > 0
-    fprintf(fid, 'Podil BK zamitnutych mezi kandidaty v mezich priors: %.2f %%\n', 100*n_bk/n_inside);
+    fprintf(fid, 'Podil BK zamitnutych mezi kandidaty v mezich prior_bounds: %.2f %%\n', 100*n_bk/n_inside);
 end
 fprintf(fid, 'Podil BK zamitnutych mezi vsemi kandidaty: %.2f %%\n', 100*n_bk/n_cand);
 if ~isempty(info_codes)

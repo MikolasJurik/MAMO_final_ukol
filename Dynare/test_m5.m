@@ -32,7 +32,10 @@ required = {
     'metropolis/CGG99_estimation_mh1_blck2.mat', ...
     'figures/prior_posterior.pdf', ...
     'figures/trace_plots.pdf', ...
-    'figures/control_plots.pdf'
+    'figures/control_plots.pdf', ...
+    'graphs/brooks_gelman_univariate_1.pdf', ...
+    'graphs/brooks_gelman_univariate_2.pdf', ...
+    'graphs/brooks_gelman_multivariate.pdf'
 };
 for k = 1:numel(required)
     if ~exist(fullfile(out_dir, required{k}), 'file')
@@ -204,6 +207,26 @@ if numel(acc_rec) ~= 2
     fprintf('FAIL: history .mat nema 2 acceptance ratios\n');
     failures = failures + 1;
 end
+if ~isfield(res.options_, 'DynareRandomStreams') || ...
+        res.options_.DynareRandomStreams.seed ~= 0 || ...
+        ~strcmp(res.options_.DynareRandomStreams.algo, 'state')
+    fprintf('FAIL: M5 seed/algo v .mat neodpovida dokumentaci (0/state)\n');
+    failures = failures + 1;
+end
+if exist('OCTAVE_VERSION', 'builtin')
+    su0 = rand('state'); sn0 = randn('state');
+    rand('state', 1); randn('state', 1); u1 = rand('state'); n1 = randn('state');
+    rand('state', 3); randn('state', 3); u3 = rand('state'); n3 = randn('state');
+    rand('state', su0); randn('state', sn0);
+    if ~isfield(hist.record, 'InitialSeeds') || numel(hist.record.InitialSeeds) ~= 2 || ...
+            ~isequal(hist.record.InitialSeeds(1).Unifor, u1) || ...
+            ~isequal(hist.record.InitialSeeds(1).Normal, n1) || ...
+            ~isequal(hist.record.InitialSeeds(2).Unifor, u3) || ...
+            ~isequal(hist.record.InitialSeeds(2).Normal, n3)
+        fprintf('FAIL: M5 InitialSeeds neodpovidaji seedum bloku 1 a 3\n');
+        failures = failures + 1;
+    end
+end
 
 % konvergencni kontrola musi byt PASS
 chk = fileread(fullfile(out_dir, 'm5_convergence_check.txt'));
@@ -257,15 +280,24 @@ if isempty(r_idx) || isempty(e_idx)
     fprintf('FAIL: mcmc_convergence.csv nema split_rhat/ess_total\n');
     failures = failures + 1;
 else
-    rhat_vals = []; ess_vals = [];
+    rhat_vals = []; ess_vals = []; ess1_vals = []; ess2_vals = [];
+    e1_idx = find(strcmp(mhdr, 'ess_chain1'), 1);
+    e2_idx = find(strcmp(mhdr, 'ess_chain2'), 1);
     while ~feof(fid)
         line = fgetl(fid);
         if isempty(strtrim(line)), continue; end
         parts = strsplit(strtrim(line), ',');
         rhat_vals(end+1,1) = str2double(parts{r_idx}); %#ok<AGROW>
         ess_vals(end+1,1) = str2double(parts{e_idx}); %#ok<AGROW>
+        if ~isempty(e1_idx), ess1_vals(end+1,1) = str2double(parts{e1_idx}); end %#ok<AGROW>
+        if ~isempty(e2_idx), ess2_vals(end+1,1) = str2double(parts{e2_idx}); end %#ok<AGROW>
     end
     fclose(fid);
+    if any(~isfinite(rhat_vals)) || any(~isfinite(ess_vals)) || ...
+            any(~isfinite(ess1_vals)) || any(~isfinite(ess2_vals))
+        fprintf('FAIL: mcmc_convergence.csv obsahuje nekonecne/NaN hodnoty R-hat nebo ESS\n');
+        failures = failures + 1;
+    end
     rhat_max = max(rhat_vals);
     ess_min = min(ess_vals);
     tok_r = regexp(chk, 'Split R-hat max:\s*([0-9.eE+-]+)', ...
@@ -389,10 +421,40 @@ elseif numel(acc_rec) == 2
     end
 end
 
-% rejected indeterminacy soubor
+% rejected indeterminacy soubor: format, konzistence a seed/metoda
 rind = fileread(fullfile(out_dir, 'rejected_indeterminacy.txt'));
-if isempty(strfind(rind, 'Podil BK zamitnutych'))
-    fprintf('FAIL: rejected_indeterminacy.txt nema ocekavany obsah\n');
+tok_tot = regexp(rind, 'Celkem kandidatu:\s*(\d+)', 'tokens', 'once');
+tok_out = regexp(rind, 'Mimo meze prior_bounds:\s*(\d+)\s*\(([0-9.]+)\s*%\)', 'tokens', 'once');
+tok_in = regexp(rind, 'Uvnitr mezi prior_bounds:\s*(\d+)', 'tokens', 'once');
+tok_val = regexp(rind, 'Validni \(info\(1\)=0\):\s*(\d+)', 'tokens', 'once');
+tok_bk = regexp(rind, 'Zamitnuto kvuli BK / indeterminacy \(info\(1\)=4\):\s*(\d+)', 'tokens', 'once');
+tok_oth = regexp(rind, 'Jine nenulove info / chyba:\s*(\d+)', 'tokens', 'once');
+if isempty(tok_tot) || isempty(tok_out) || isempty(tok_in) || ...
+        isempty(tok_val) || isempty(tok_bk) || isempty(tok_oth)
+    fprintf('FAIL: rejected_indeterminacy.txt nema parsovatelne pocty\n');
+    failures = failures + 1;
+else
+    n_cand_r = str2double(tok_tot{1});
+    n_out_r = str2double(tok_out{1});
+    pct_out_r = str2double(tok_out{2});
+    n_in_r = str2double(tok_in{1});
+    n_val_r = str2double(tok_val{1});
+    n_bk_r = str2double(tok_bk{1});
+    n_oth_r = str2double(tok_oth{1});
+    if n_cand_r ~= 1000 || n_out_r + n_in_r ~= n_cand_r || ...
+            n_val_r + n_bk_r + n_oth_r ~= n_in_r
+        fprintf('FAIL: rejected_indeterminacy.txt nekonzistentni pocty kandidatu\n');
+        failures = failures + 1;
+    end
+    if abs(pct_out_r - 100*n_out_r/n_cand_r) > 0.06
+        fprintf('FAIL: rejected_indeterminacy.txt nekonzistentni procento mimo meze\n');
+        failures = failures + 1;
+    end
+end
+if isempty(strfind(rind, 'Podil BK zamitnutych')) || ...
+        isempty(strfind(rind, 'seed 42')) || ...
+        isempty(strfind(rind, 'prior_bounds'))
+    fprintf('FAIL: rejected_indeterminacy.txt neuvadi Podil BK, seed 42 nebo prior_bounds\n');
     failures = failures + 1;
 end
 

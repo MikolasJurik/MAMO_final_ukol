@@ -69,6 +69,10 @@ for k = 1:numel(p_names)
     pn = p_names{k};
     if isfield(pm, pn) && isfinite(pm.(pn))
         pat = ['(?m)^' pn '\s*=\s*[^;]*;'];
+        m = regexp(mod_txt, pat, 'match');
+        if numel(m) ~= 1
+            error('Ocekavana prave 1 shoda pro parametr %s v %s, nalezeno %d', pn, template_mod, numel(m));
+        end
         mod_txt = regexprep(mod_txt, pat, sprintf('%s = %.17g;', pn, pm.(pn)));
     end
 end
@@ -77,6 +81,10 @@ sd_names = {'sd_demand','sd_supply','sd_monetary'};
 for k = 1:numel(sh_names)
     if isfield(pm, sd_names{k}) && isfinite(pm.(sd_names{k}))
         pat = ['(?m)(var\s+' sh_names{k} ';\s*\n\s*stderr\s+)[^;]*;'];
+        m = regexp(mod_txt, pat, 'match');
+        if numel(m) ~= 1
+            error('Ocekavana prave 1 shoda pro stderr %s v %s, nalezeno %d', sh_names{k}, template_mod, numel(m));
+        end
         mod_txt = regexprep(mod_txt, pat, ...
             ['$1' sprintf('%.17g', pm.(sd_names{k})) ';']);
     end

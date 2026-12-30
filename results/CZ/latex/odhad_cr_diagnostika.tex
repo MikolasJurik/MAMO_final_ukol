@@ -81,12 +81,15 @@ jsou konečné. Přehled je v Tabulce~\ref{tab:diagnostika-cr}.
 \input{diagnostika_cr}
 
 Doplňková kontrola zamítnutých kandidátů vychází z 1\,000 náhodných návrhů
-z proposal rozdělení. Z nich 133 (13,3\,\%) leželo mimo meze priorů; ze 867
-kandidátů v mezích bylo 712 validních ($\texttt{info}(1)=0$). Žádný
-kandidát nebyl zamítnut pro klasickou indeterminaci
-($\texttt{info}(1)=4$); u 155 kandidátů (17,9\,\%) selhal interní solver
-Dynare. Tyto chyby solveru nelze interpretovat jako klasickou
-indeterminaci, ale je třeba je uvést jako samostatnou kategorii
+z proposal rozdělení (seed 42). Meze kandidátů odpovídají funkci Dynare
+\texttt{prior\_bounds} s nastavením \texttt{options\_.prior\_trunc}
+(= 1e-10); nominální \texttt{p3/p4} nejsou pro gamma a inv-gamma tvrdou
+mezí. Z 1\,000 návrhů leželo 194 (19,4\,\%) mimo meze
+priorů; ze 806 kandidátů v mezích bylo 657 validních
+($\texttt{info}(1)=0$). Žádný kandidát nebyl zamítnut pro klasickou
+indeterminaci ($\texttt{info}(1)=4$); u 149 kandidátů (18,5\,\%) selhal
+interní solver Dynare. Tyto chyby solveru nelze interpretovat jako
+klasickou indeterminaci, ale je třeba je uvést jako samostatnou kategorii
 neplatných řešení.
 
 \begin{figure}[htbp]

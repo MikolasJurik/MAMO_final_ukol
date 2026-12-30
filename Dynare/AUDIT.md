@@ -155,11 +155,12 @@ interest_t =\;&
 +\sum_{k=1}^{4} cofintinff_k\, inflationq_{t+k}\\
 &+ cofintout\, outputgap_t
 +\sum_{k=1}^{4} cofintoutb_k\, outputgap_{t-k}
-+\sum_{k=1}^{4} cofintoutf_k\, outputgap_{t+k}\\
-&+ \text{(členy s } cofintoutp,\ cofintoutpb_k,\ cofintoutpf_k\text{)}
++\sum_{k=1}^{4} cofintoutf_k\, outputgap_{t+k}
 + std\_r\_ \cdot interest\_ .
 \end{aligned}
 \]
+
+Poznámka: parametry `cofintoutp`, `cofintoutpb1..4` a `cofintoutpf1..4` jsou v `NK_CGG99.mod` (ř. 48–49) deklarované, ale v rovnici pravidla se nevyskytují a mají hodnotu `0`.
 
 Z `NK_CGG99_results.mat` jsou nenulové pouze čtyři koeficienty:
 
@@ -490,12 +491,16 @@ Posteriorní průměry ČR: `lambda` 0,0159, `sigma_e` 0,1610, `rho_r` 0,9014,
 `results/CZ/posterior_summary.csv`, posteriorní průměry pro handover v
 `results/CZ/posterior_mean.csv`.
 
-Doplňková diagnostika zamítnutých kandidátů (`results/CZ/rejected_indeterminacy.txt`):
-z 1000 kandidátů bylo 13,3 % mimo meze priors, ze 867 v mezích bylo 712
-validních (info(1)=0), 0 s info(1)=4 (indeterminacy) a 155 (17,9 %) selhalo
-na interní chybě Dynare (`dyn_first_order_solver:213`), kterou lze chápat
-jako odmítnutí kvůli neplatnému řešení modelu, nikoli jako klasickou
-indeterminacy info(1)=4.
+Doplňková diagnostika zamítnutých kandidátů (`results/CZ/rejected_indeterminacy.txt`,
+skript `Dynare/diagnose_bk_rejections.m`, seed 42, meze podle Dynare
+`prior_bounds(bayestopt_, options_.prior_trunc)` s `prior_trunc=1e-10`):
+z 1000 kandidátů bylo 194 (19,4 %) mimo meze priorů, z 806 v mezích bylo
+657 validních (info(1)=0), 0 s info(1)=4 (indeterminacy) a 149 (18,5 %)
+selhalo na interní výjimce Dynare (`dyn_first_order_solver:213`) zachycené v
+`try/catch` bez návratového kódu `info(1)`. Jde o diagnostický artefakt
+bez návratového kódu, nikoli o klasickou indeterminacy `info(1)=4` ani o
+prokázané ekonomicky neplatné řešení. Nominální `p3/p4` nejsou pro gamma
+a inv-gamma tvrdou mezí (D13).
 
 ---
 

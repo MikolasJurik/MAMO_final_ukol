@@ -2,13 +2,15 @@ M5: odhad zamitnutych kandidatu kvuli BK podmince (indeterminacy)
 Metoda: 1000 nahodnych kandidatu z MCMC proposal rozdeleni
 (L = ProposalCovariance * diag(jscale) okolo posteriornich draws), seed 42.
 Kontrola pres dynare_resolve (info(1) ~= 0; info(1)=4 = indeterminacy).
+Meze: Dynare prior_bounds(bayestopt_, options_.prior_trunc), prior_trunc = 1e-10.
+(Nikoli nominalni boxy p3/p4; pro gamma a inv_gamma nejsou p4 tvrdou mezi.)
 Celkem kandidatu: 1000
-Mimo meze priors: 133 (13.3 %)
-Uvnitr mezi priors: 867
-Validni (info(1)=0): 712
+Mimo meze prior_bounds: 194 (19.4 %)
+Uvnitr mezi prior_bounds: 806
+Validni (info(1)=0): 657
 Zamitnuto kvuli BK / indeterminacy (info(1)=4): 0
-Jine nenulove info / chyba: 155
-Podil BK zamitnutych mezi kandidaty v mezich priors: 0.00 %
+Jine nenulove info / chyba: 149
+Podil BK zamitnutych mezi kandidaty v mezich prior_bounds: 0.00 %
 Podil BK zamitnutych mezi vsemi kandidaty: 0.00 %
 Nalezene info kody: zadne (neuplne - chyby zachyceny jako vyjimky)
 Ukazka chyb catch (max 3):
