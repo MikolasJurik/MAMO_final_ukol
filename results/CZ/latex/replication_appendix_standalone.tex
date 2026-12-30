@@ -1,0 +1,40 @@
+% replication_appendix_standalone.tex
+%
+% Samostatny testovaci wrapper pro fragment replication_appendix.tex.
+% Neni urceno k vkladani do paper.tex; do paperu se vklada primo
+% replication_appendix.tex v sekci Prilohy.
+%
+% Preklad z adresare results/CZ/latex:
+%   pdflatex replication_appendix_standalone.tex
+%   pdflatex replication_appendix_standalone.tex
+
+\documentclass[12pt,a4paper,oneside,final]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[IL2]{fontenc}
+\usepackage[czech]{babel}
+\usepackage{mathptmx}
+\usepackage{amssymb,amsthm,amsmath}
+\usepackage{bm}
+\usepackage{tabularx}
+\usepackage{garfield}
+
+\renewcommand\vec[1]{\ensuremath\boldsymbol{#1}}
+\newtheorem{veta}{Věta}[section]
+\swapnumbers
+\theoremstyle{definition}
+\newtheorem{definice}{Definice}
+\theoremstyle{remark}
+\newtheorem*{pozn}{Poznámka}
+\numberwithin{equation}{section}
+
+\begin{document}
+
+\renewcommand{\thesection}{\Alph{section}}
+\setcounter{section}{0}
+\section{Přílohy}
+\label{priloha:replication}
+
+\input{replication_appendix.tex}
+
+\end{document}

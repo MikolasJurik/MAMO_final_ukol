@@ -1,8 +1,9 @@
-# Handover — sekce paperu „Odhad ČR a diagnostika“
+# Handover — sekce a příloha paperu pro Osobu 3
 
-Tento adresář obsahuje hotový fragment sekce paperu pro Osobu 3 a jeho
-automaticky generované tabulky a grafy. Sekce je určena k vložení do
-paperu; finální `paper.tex` sestavuje Osoba 4.
+Tento adresář obsahuje hotový fragment sekce paperu „Odhad ČR a
+diagnostika“, fragment technické replikační přílohy a jejich automaticky
+generované tabulky a grafy. Soubory jsou určeny k vložení do paperu;
+finální `paper.tex` sestavuje Osoba 4.
 
 ## Soubory
 
@@ -10,7 +11,9 @@ paperu; finální `paper.tex` sestavuje Osoba 4.
 |---|---|
 | `odhad_cr_diagnostika.tex` | Hlavní fragment sekce s nadpisem `\section{Odhad ČR a diagnostika}`. |
 | `odhad_cr_diagnostika_standalone.tex` | Samostatný wrapper pro testovací překlad celé sekce (není určen k vkládání do paperu). |
-| `garfield.sty` | Kopie stylu ze šablony pro samostatný překlad wrapperu. |
+| `replication_appendix.tex` | Fragment technické části replikační přílohy pro vložení do sekce `Přílohy`. |
+| `replication_appendix_standalone.tex` | Samostatný wrapper pro testovací překlad replikační přílohy. |
+| `garfield.sty` | Kopie stylu ze šablony pro samostatný překlad wrapperů. |
 | `priors_cr.tex` | Tabulka použitých prior rozdělení ČR. |
 | `posterior_cr.tex` | Tabulka posteriorních statistik ČR (M5). |
 | `diagnostika_cr.tex` | Tabulka konvergenční diagnostiky a zamítnutých kandidátů. |
@@ -45,15 +48,34 @@ Při integraci do kořene paperu proto:
 4. Zkontrolujte, že `paper.tex` má v preambuli balíčky ze šablony
    `sablona/sablona.tex` (zejména `amsmath` a `graphicx`; tabulky
    používají základní `tabular`, nikoli `booktabs`).
+5. Pro replikační přílohu vložte `\input{replication_appendix}` do sekce
+   `\section{Přílohy}` (fragment má vlastní `\subsection{Technická
+   replikace}`). Místa označená `DOPLNIT – Osoba 2/4` musí před finálním
+   překladem doplnit příslušné osoby.
 
 Použité labely:
 
-- `sec:odhad-cr`
-- `eq:taylor-cr`
+- `sec:odhad-cr`, `eq:taylor-cr`
 - `tab:priors-cr`, `tab:diagnostika-cr`, `tab:posterior-cr`
 - `fig:prior-posterior-cr`, `fig:trace-cr`, `fig:control-cr`,
   `fig:bg-multivariate-cr`, `fig:bg-univariate-1-cr`,
   `fig:bg-univariate-2-cr`
+- `app:replication`, `eq:lr-policy-replication`
+
+## Replikační příloha
+
+`replication_appendix.tex` obsahuje prostředí a verze, postup extrakce
+parametrů z `NK_CGG99_results.mat`, pořadí replikačních kroků, náhodné
+generátory a seznam souborů. Obsah vychází z `README_REPLICATION.md` a
+`Dynare/AUDIT.md`.
+
+Výslovně označená místa k doplnění:
+
+- **DOPLNIT – Osoba 2:** české modelové momenty, skript, počet replikací,
+  seed a výstupní soubor.
+- **DOPLNIT – Osoba 4:** EA odhad a EA modelové momenty, finální
+  srovnávací výstupy, finální `paper.tex`, začlenění přílohy a finální
+  prezentace/ZIP.
 
 ## Zdroje čísel a poznámky
 
@@ -75,29 +97,32 @@ Použité labely:
 ## Překlad
 
 Původní soubory `odhad_cr_diagnostika.tex`, `priors_cr.tex`,
-`posterior_cr.tex` a `diagnostika_cr.tex` jsou fragmenty určené k vložení
-přes `\input` do `paper.tex`; samostatně je překládat nelze. Pro testovací
-překlad celé sekce slouží `odhad_cr_diagnostika_standalone.tex`, který
-obsahuje `\documentclass`, preambuli ze šablony a `\input` hlavního
-fragmentu. `garfield.sty` je kvůli tomu zkopírovaný přímo v tomto
-adresáři.
+`posterior_cr.tex`, `diagnostika_cr.tex` a `replication_appendix.tex`
+jsou fragmenty určené k vložení přes `\input` do `paper.tex`; samostatně
+je překládat nelze. Pro testovací překlad slouží
+`odhad_cr_diagnostika_standalone.tex` a
+`replication_appendix_standalone.tex`, které obsahují `\documentclass`,
+preambuli ze šablony a `\input` příslušného fragmentu. `garfield.sty` je
+kvůli tomu zkopírovaný přímo v tomto adresáři.
 
 Z adresáře `results/CZ/latex` spusťte:
 
 ```bash
 pdflatex odhad_cr_diagnostika_standalone.tex
 pdflatex odhad_cr_diagnostika_standalone.tex
+pdflatex replication_appendix_standalone.tex
+pdflatex replication_appendix_standalone.tex
 ```
 
-Wrapper byl takto testovně přeložen přes `pdflatex` (TeX Live 2023):
-PDF mělo 7 stran, překlad proběhl bez chyb a bez overfull boxů. Při
-finálním překladu paperu je potřeba dvakrát spustit `pdflatex` kvůli
-křížovým odkazům.
+Oba wrappery byly takto testovně přeloženy přes `pdflatex` (TeX Live
+2023): překlad proběhl bez chyb. Při finálním překladu paperu je potřeba
+dvakrát spustit `pdflatex` kvůli křížovým odkazům.
 
 ## Testy
 
 Hodnoty v tabulkách a textu, synchronizaci s generátorem, interpretační
-tvrzení, existenci vstupů/obrazků a překlad wrapperu ověřuje:
+tvrzení, existenci vstupů/obrazků, překlad obou wrapperů a povinné sekce
+replikační dokumentace ověřuje:
 
 ```bash
 octave --no-gui --eval "addpath('Dynare'); test_latex_section()"

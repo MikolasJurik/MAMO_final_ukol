@@ -1,0 +1,128 @@
+% replication_appendix.tex
+%
+% Fragment technicke casti replication appendixu paperu (Osoba 3).
+% Je urcen k vlozeni do sekce Prilohy v paper.tex. Samostatny testovaci
+% preklad je v replication_appendix_standalone.tex.
+
+\subsection{Technická replikace}
+\label{app:replication}
+
+\subsubsection{Prostředí a software}
+
+Výpočty Dynare byly provedeny v GNU Octave 8.4.0 s Dynare 6.0
+(headless, bez MATLABu). Datové skripty používají Python 3.14 s
+knihovnami pandas 3.0, numpy 2.5 a statsmodels 0.15; sezónní očištění
+HICP používá X-13ARIMA-SEATS 1.1 build 62, který není součástí
+repozitáře. Surová data jsou zmrazena (D8), a proto se
+\texttt{data\_raw/download\_data.py} při replikaci znovu nespouští.
+Hotové transformované soubory \texttt{data\_transformed/cz\_obs.csv} a
+\texttt{data\_transformed/ea\_obs.csv} se použijí přímo jako vstupy
+Dynare.
+
+\subsubsection{Extrakce parametrů pravidla}
+
+Původní soubor \texttt{NK\_CGG99.mod} načítá chybějící soubor
+\texttt{policy\_param.mat}. Parametry proto byly extrahovány z
+\texttt{NK\_CGG99/NK\_CGG99\_results.mat} z polí \texttt{M\_.param\_names}
+a \texttt{M\_.params}. Všech 39 hodnot je uloženo v
+\texttt{Dynare/extracted\_params.csv}; spustitelná podoba přiřazení je v
+\texttt{Dynare/policy\_params\_extracted.m}. Nenulové koeficienty
+původního pravidla:\\
+\texttt{cofintintb1} $=0{,}8103$,
+\texttt{cofintinf0} $=0{,}38780371$,\\
+\texttt{cofintout} $=0{,}96572616$ a
+\texttt{cofintoutb1} $=-0{,}8988$; dlouhodobé reakce použité jako
+východisko pro priors jsou
+\begin{equation}
+\phi_\pi^{LR}
+= \frac{\texttt{cofintinf0}}{1-\texttt{cofintintb1}}
+\approx 2{,}04,
+\qquad
+\phi_y^{LR}
+= \frac{\texttt{cofintout}+\texttt{cofintoutb1}}
+       {1-\texttt{cofintintb1}}
+\approx 0{,}35.
+\label{eq:lr-policy-replication}
+\end{equation}
+
+\subsubsection{Pořadí replikačních kroků}
+
+Z kořene repozitáře se postupuje v tomto pořadí:
+\begin{enumerate}
+  \item Případná regenerace transformovaných dat:\\
+        \texttt{transform\_data.py}, \texttt{data\_moments.py}.
+  \item Kalibrovaná simulace M1: \texttt{run\_calibrated.m}.
+  \item Volitelný krátký test M4: \texttt{run\_estimation.m}.
+  \item Finální odhad M5 ČR: \texttt{run\_estimation.m} v režimu\\
+        \texttt{final}, následně \texttt{analyze\_m5.m}.
+  \item Historická dekompozice M6:\\
+        \texttt{run\_shock\_decomposition.m},\\
+        \texttt{plot\_hist\_decomposition\_cz}.
+  \item Robustnost M7:\\
+        \texttt{run\_robustness\_nohybrid.m}, \texttt{compare\_nohybrid.m};\\
+        \texttt{run\_estimation.m} v režimu \texttt{fix\_sigma\_e};\\
+        \texttt{analyze\_m5.m},\\
+        \texttt{compute\_posterior\_mean\_irfs.m},\\
+        \texttt{compare\_fix\_sigma\_e.m} a příslušné grafy.
+  \item LaTeXové tabulky: \texttt{make\_cz\_latex\_tables.m};\\
+        testovací překlad wrapperů v \texttt{results/CZ/latex/}.
+\end{enumerate}
+
+Podrobné příkazy a seznam výstupů jsou v \texttt{README\_REPLICATION.md}
+a v dílčích handoverech v \texttt{results/}.
+
+\subsubsection{Náhodné generátory a replikace}
+
+Finální odhad M5 ani citlivostní odhad s fixním $\sigma_e=6{,}25$ nemají
+v \texttt{.mod} ani v runneru explicitně nastavený seed. Dynare 6 použilo
+výchozí nastavení \texttt{DynareRandomStreams.seed=0}; v GNU Octave 8.4
+tomu odpovídá generátor \texttt{state}. MCMC řetězce ve dvou blocích
+startovaly ze stavů odpovídajících seedům 1 a 2; přesná reprodukce draws
+je vázaná na prostředí GNU Octave 8.4.0 + Dynare 6.0 (D17). Doplňková
+kontrola zamítnutých kandidátů používala seed 42.
+
+Pro modelové momenty se podle \texttt{PLAN.md} části 11.1 počítají
+nepodmíněné simulace při posteriorních průměrech; počet replikací a použitý
+seed musí být uvedeny zde:
+
+% DOPLNIT – Osoba 2: ceske modelove momenty, skript, pocet replikaci, seed,
+% pripadny burn-in a vystupni soubor.
+\textbf{DOPLNIT – Osoba 2:} české modelové momenty, skript, počet
+replikací, seed a výstupní soubor.
+
+% DOPLNIT – Osoba 4: modelove momenty eurozony, skript, pocet replikaci,
+% seed, pripadny burn-in a vystupni soubor.
+\textbf{DOPLNIT – Osoba 4:} modelové momenty eurozóny, skript, počet
+replikací, seed a výstupní soubor.
+
+\subsubsection{Seznam souborů a výstupů}
+
+Současné technické výstupy jsou uloženy takto:
+\begin{itemize}
+  \item \texttt{Dynare/}: původní model
+        \texttt{NK\_CGG99/NK\_CGG99.mod}, kalibrované a odhadované
+        šablony, \texttt{AUDIT.md}, \texttt{extracted\_params.csv},
+        \texttt{policy\_params\_extracted.m}, skripty \texttt{run\_*.m} a
+        testovací skripty;
+  \item \texttt{data\_raw/} a \texttt{data\_transformed/}: zmrazená data a
+        transformační skripty;
+  \item \texttt{results/calibrated/} a \texttt{results/CZ/};
+  \item \texttt{results/CZ/historical\_decomposition/} a
+        \texttt{results/CZ/latex/};
+  \item případné Dynare LaTeX a grafické výstupy v
+        \texttt{dynare\_latex/} a \texttt{dynare\_graphs/};
+  \item \texttt{results/robustness/} a \texttt{results/data/}.
+\end{itemize}
+
+Před zabalením finálního ZIPu je nutné doplnit a zkontrolovat:
+\begin{itemize}
+  \item \textbf{DOPLNIT – Osoba 4:} \texttt{paper.tex}, \texttt{paper.pdf}
+        a finální podobu příloh;
+  \item \textbf{DOPLNIT – Osoba 4:} \texttt{results/EA/} s odhadem,
+        momenty a dekompozicí eurozóny, společné tabulky a grafy;
+  \item \textbf{DOPLNIT – Osoba 4:} finální prezentace
+        \texttt{presentation.pdf} / \texttt{.pptx};
+  \item \textbf{Osoba 4:} finální kontrola stromu ZIPu, názvů souborů,
+        přítomnosti \texttt{Clarida.pdf} a odstranění dočasných adresářů
+        \texttt{dynare\_work}/\texttt{irf\_work}.
+\end{itemize}

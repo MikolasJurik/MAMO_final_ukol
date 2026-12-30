@@ -133,9 +133,13 @@ try
         copyfile(mode_path, fullfile(out_dir, 'CGG99_estimation_mode.mat'));
     end
 
-    % Pro M5 zkopirovat MCMC soubory, pripadne grafy a LaTeX vystupy.
+    % Pro M5 zkopirovat MCMC soubory.
+    % Dynare LaTeX a graficke vystupy ukladame do samostatnych adresaru
+    % dynare_latex a dynare_graphs, aby neprepsaly rucne pripravene
+    % podklady v results/CZ/latex a results/CZ/graphs. Metropolis se naopak
+    % u noveho odhadu zamerne nahrazuje novymi MCMC soubory.
     if is_final
-        copy_dirs = {'metropolis', 'graphs', 'latex'};
+        copy_dirs = {'metropolis'};
         for k = 1:numel(copy_dirs)
             src = fullfile(out_work, copy_dirs{k});
             dst = fullfile(out_dir, copy_dirs{k});
@@ -143,6 +147,18 @@ try
                 if exist(dst, 'dir'), rmdir(dst, 's'); end
                 copyfile(src, dst);
             end
+        end
+        src_latex = fullfile(out_work, 'latex');
+        dst_latex = fullfile(out_dir, 'dynare_latex');
+        if exist(src_latex, 'dir')
+            if exist(dst_latex, 'dir'), rmdir(dst_latex, 's'); end
+            copyfile(src_latex, dst_latex);
+        end
+        src_graphs = fullfile(out_work, 'graphs');
+        dst_graphs = fullfile(out_dir, 'dynare_graphs');
+        if exist(src_graphs, 'dir')
+            if exist(dst_graphs, 'dir'), rmdir(dst_graphs, 's'); end
+            copyfile(src_graphs, dst_graphs);
         end
         % Kopie pouzite estimation sablony pro handover.
         copyfile(fullfile(dynare_dir, mod_file_name), ...

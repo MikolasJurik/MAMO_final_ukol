@@ -42,6 +42,9 @@ Hlavní čísla: bez hybridních členů výrazně klesají nepodmíněné volat
   `posterior_summary.csv`, `posterior_mean.csv`, `estimation.log`,
   `m5_convergence_check.txt`, `geweke_diagnostics.csv`,
   `mcmc_convergence.csv`, `figures/`, `metropolis/`, `irfs.csv`).
+  Případné Dynare LaTeX a grafické výstupy se ukládají odděleně do
+  `dynare_latex/`, resp. `dynare_graphs/`; `metropolis/` se při novém
+  odhadu nahrazuje novými MCMC soubory.
 - Srovnání s finálním M5:
   - `fix_sigma_e_vs_final_parameters.csv` — posteriorní statistiky
     (mean, median, SD, 90% HPD) pro všechny parametry,

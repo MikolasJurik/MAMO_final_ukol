@@ -33,6 +33,7 @@ failures = failures + test_generator_sync(root, dynare_dir);
 failures = failures + test_prose_values(root);
 failures = failures + test_interpretation(root);
 failures = failures + test_structure_assets(root);
+failures = failures + test_replication_docs(root);
 failures = failures + test_compile_wrapper(root);
 
 if failures == 0
@@ -387,11 +388,11 @@ if numel(imgs) ~= 6
     nfail = nfail + 1;
 end
 
-% unikatni labely ve vsech tex souborech
+% unikatni labely ve vsech tex souborech (bez standalone wrapperu)
 files = dir(fullfile(latex_dir, '*.tex'));
 labels = {};
 for k = 1:numel(files)
-    if strcmp(files(k).name, 'odhad_cr_diagnostika_standalone.tex'), continue; end
+    if ~isempty(strfind(files(k).name, '_standalone.tex')), continue; end
     t = fileread(fullfile(latex_dir, files(k).name));
     ll = extract_brace_args(t, '\label');
     labels = [labels; ll(:)]; %#ok<AGROW>
@@ -417,6 +418,89 @@ end
 end
 
 % -------------------------------------------------------------------------
+function nfail = test_replication_docs(root)
+nfail = 0;
+readme = fileread(fullfile(root, 'README_REPLICATION.md'));
+must_readme = { ...
+    'Prostředí a verze', ...
+    'Pořadí spouštění replikačních kroků', ...
+    'Extrakce parametrů z `NK_CGG99_results.mat`', ...
+    'Náhodné generátory a replikace', ...
+    'Seznam souborů a výstupů pro finální ZIP', ...
+    'run_calibrated.m', 'run_estimation.m', ...
+    'run_shock_decomposition.m', 'run_robustness_nohybrid.m', ...
+    'NK_CGG99_results.mat', 'X13PATH', 'results/data/', ...
+    'dynare_latex', 'dynare_graphs', 'metropolis/', ...
+    'DOPLNIT – Osoba 2', ...
+    'DOPLNIT – Osoba 4', 'počet replikací', 'seed'};
+for k = 1:numel(must_readme)
+    if isempty(strfind(readme, must_readme{k}))
+        fprintf('FAIL: README_REPLICATION.md neobsahuje "%s"\n', must_readme{k});
+        nfail = nfail + 1;
+    end
+end
+if ~isempty(strfind(readme, 'cd ../..')) || ...
+        isempty(strfind(readme, '(cd results/CZ/latex &&'))
+    fprintf('FAIL: README_REPLICATION.md nema spravne prekladove cd (podshell)\n');
+    nfail = nfail + 1;
+end
+est_script = fileread(fullfile(root, 'Dynare', 'run_estimation.m'));
+if isempty(strfind(est_script, 'dynare_latex')) || ...
+        isempty(strfind(est_script, 'dynare_graphs')) || ...
+        ~isempty(strfind(est_script, ...
+            'copy_dirs = {''metropolis'', ''graphs''};')) || ...
+        ~isempty(strfind(est_script, ...
+            'copy_dirs = {''metropolis'', ''graphs'', ''latex''};'))
+    fprintf('FAIL: run_estimation.m muze prepsat results/CZ/latex nebo graphs\n');
+    nfail = nfail + 1;
+end
+
+latex_dir = fullfile(root, 'results', 'CZ', 'latex');
+% V latex adresari nesmi zustavat build soubory (PDF je povolene).
+bad_patterns = {'*.aux', '*.log', '*.out'};
+for k = 1:numel(bad_patterns)
+    d = dir(fullfile(latex_dir, bad_patterns{k}));
+    if ~isempty(d)
+        fprintf('FAIL: v results/CZ/latex zustal build soubor %s\n', ...
+            bad_patterns{k});
+        nfail = nfail + 1;
+    end
+end
+
+app = fileread(fullfile(latex_dir, 'replication_appendix.tex'));
+must_app = { ...
+    'Technická replikace', 'Prostředí a software', ...
+    'Extrakce parametrů pravidla', 'Pořadí replikačních kroků', ...
+    'Náhodné generátory a replikace', ...
+    'DOPLNIT – Osoba 2', 'DOPLNIT – Osoba 4', ...
+    '\label{app:replication}'};
+for k = 1:numel(must_app)
+    if isempty(strfind(app, must_app{k}))
+        fprintf('FAIL: replication_appendix.tex neobsahuje "%s"\n', must_app{k});
+        nfail = nfail + 1;
+    end
+end
+
+wrapper = fileread(fullfile(latex_dir, 'replication_appendix_standalone.tex'));
+if isempty(strfind(wrapper, '\documentclass')) || ...
+        isempty(strfind(wrapper, '\begin{document}')) || ...
+        isempty(strfind(wrapper, '\input{replication_appendix.tex}'))
+    fprintf('FAIL: replication_appendix_standalone.tex neni v poradku\n');
+    nfail = nfail + 1;
+end
+
+handover = fileread(fullfile(latex_dir, 'README_HANDOVER.md'));
+if isempty(strfind(handover, 'replication_appendix.tex')) || ...
+        isempty(strfind(handover, 'replication_appendix_standalone.tex'))
+    fprintf('FAIL: README_HANDOVER.md neodkazuje na replikacni appendix\n');
+    nfail = nfail + 1;
+end
+if nfail == 0
+    fprintf('OK: README_REPLICATION.md a replikacni appendix obsahuji povinne casti\n');
+end
+end
+
+% -------------------------------------------------------------------------
 function nfail = test_compile_wrapper(root)
 nfail = 0;
 [st_which, ~] = system('which pdflatex >/dev/null 2>&1');
@@ -425,43 +509,51 @@ if st_which ~= 0
     return;
 end
 latex_dir = fullfile(root, 'results', 'CZ', 'latex');
-tmp_dir = tempname();
-failed = false;
-msg = '';
-try
-    mkdir(tmp_dir);
-    st = system(['cp -r "' latex_dir '"/* "' tmp_dir '"/']);
-    if st ~= 0, error('kopirovani souboru selhalo'); end
-    cd(tmp_dir);
-    st = system('pdflatex -interaction=nonstopmode -halt-on-error odhad_cr_diagnostika_standalone.tex > /dev/null 2>&1');
-    if st ~= 0, error('prvni pdflatex selhal'); end
-    st = system('pdflatex -interaction=nonstopmode -halt-on-error odhad_cr_diagnostika_standalone.tex > /dev/null 2>&1');
-    if st ~= 0, error('druhy pdflatex selhal'); end
-    logf = fullfile(tmp_dir, 'odhad_cr_diagnostika_standalone.log');
-    pdff = fullfile(tmp_dir, 'odhad_cr_diagnostika_standalone.pdf');
-    if ~exist(logf, 'file') || ~exist(pdff, 'file')
-        error('chybi log nebo PDF po prekladu');
+wrappers = {'odhad_cr_diagnostika_standalone.tex', ...
+            'replication_appendix_standalone.tex'};
+for w = 1:numel(wrappers)
+    wfile = wrappers{w};
+    base = strrep(wfile, '.tex', '');
+    tmp_dir = tempname();
+    failed = false;
+    msg = '';
+    try
+        mkdir(tmp_dir);
+        st = system(['cp -r "' latex_dir '"/* "' tmp_dir '"/']);
+        if st ~= 0, error('kopirovani souboru selhalo'); end
+        cd(tmp_dir);
+        st = system(['pdflatex -interaction=nonstopmode -halt-on-error ' ...
+                     wfile ' > /dev/null 2>&1']);
+        if st ~= 0, error('prvni pdflatex selhal'); end
+        st = system(['pdflatex -interaction=nonstopmode -halt-on-error ' ...
+                     wfile ' > /dev/null 2>&1']);
+        if st ~= 0, error('druhy pdflatex selhal'); end
+        logf = fullfile(tmp_dir, [base '.log']);
+        pdff = fullfile(tmp_dir, [base '.pdf']);
+        if ~exist(logf, 'file') || ~exist(pdff, 'file')
+            error('chybi log nebo PDF po prekladu');
+        end
+        logtxt = fileread(logf);
+        if ~isempty(strfind(logtxt, 'Overfull')) || ...
+                ~isempty(strfind(logtxt, 'Undefined control sequence'))
+            error('preklad ma Overfull nebo Undefined control sequence');
+        end
+        d = dir(pdff);
+        if isempty(d) || d.bytes < 1000
+            error('PDF je prazdne nebo male');
+        end
+    catch err
+        failed = true;
+        msg = err.message;
     end
-    logtxt = fileread(logf);
-    if ~isempty(strfind(logtxt, 'Overfull')) || ...
-            ~isempty(strfind(logtxt, 'Undefined control sequence'))
-        error('preklad ma Overfull nebo Undefined control sequence');
+    cd(root);
+    if exist(tmp_dir, 'dir'), rmdir(tmp_dir, 's'); end
+    if failed
+        fprintf('FAIL: preklad %s selhal: %s\n', wfile, msg);
+        nfail = nfail + 1;
+    else
+        fprintf('OK: %s se prelozil bez chyb a Overfull boxu\n', wfile);
     end
-    d = dir(pdff);
-    if isempty(d) || d.bytes < 1000
-        error('PDF je prazdne nebo male');
-    end
-catch err
-    failed = true;
-    msg = err.message;
-end
-cd(root);
-if exist(tmp_dir, 'dir'), rmdir(tmp_dir, 's'); end
-if failed
-    fprintf('FAIL: preklad standalone wrapperu selhal: %s\n', msg);
-    nfail = nfail + 1;
-else
-    fprintf('OK: standalone wrapper se prelozil bez chyb a Overfull boxu\n');
 end
 end
 

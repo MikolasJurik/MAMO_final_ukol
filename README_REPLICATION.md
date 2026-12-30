@@ -1,18 +1,175 @@
 # Replikace projektu — technické poznámky
 
-Tento soubor dokumentuje technické předpoklady a nastavení potřebná pro
-reprodukci výpočtů. Podrobný audit modelu a výsledky jsou v
-`Dynare/AUDIT.md`, rozhodnutí v `DECISIONS.md` a dílčí předávací poznámky v
-`results/CZ/historical_decomposition/README_HANDOVER.md` a
-`results/robustness/README_ROBUSTNESS.md`.
+Tento soubor je technický replikační návod projektu. Podrobný audit modelu
+a výsledky jsou v `Dynare/AUDIT.md`, rozhodnutí v `DECISIONS.md` a dílčí
+předávací poznámky v
+`results/CZ/historical_decomposition/README_HANDOVER.md`,
+`results/robustness/README_ROBUSTNESS.md` a
+`results/CZ/latex/README_HANDOVER.md`.
 
-## Prostředí
+## Prostředí a verze
 
-Výpočty Dynare byly provedeny v **GNU Octave 8.4.0** s **Dynare 6.0**
-(headless, bez MATLABu). Datové skripty používají Python; konkrétní verze
-jsou uvedeny v `DECISIONS.md` (D1).
+- **Dynare:** 6.0 (headless, bez MATLABu).
+- **GNU Octave:** 8.4.0.
+- **LaTeX:** pdfTeX / TeX Live 2023 (`pdflatex`), pro testovací překlad
+  wrapperů v `results/CZ/latex/`.
+- **Python:** 3.14, pandas 3.0, numpy 2.5, statsmodels 0.15; verze jsou
+  převzaty z `DECISIONS.md` (D1).
+- **X-13ARIMA-SEATS:** 1.1 build 62; externí program není v repozitáři.
+  Pro práci s hotovými CSV v `data_transformed/` není potřeba. Při
+  regeneraci dat je na Linuxu/macOS potřeba nastavit proměnnou `X13PATH`
+  na binárku `x13as` (nebo program umístit do `tools/x13as/`).
 
-## Náhodný generátor a seed (M5 a citlivostní odhad M7)
+Poznámka: výpočty Dynare byly provedeny v GNU Octave 8.4.0 s Dynare 6.0.
+V MATLABu je třeba počítat s odlišným výchozím generátorem náhodných čísel
+(viz sekce Náhodné generátory); výsledky jsou statisticky shodné, nikoli
+však bitově identické.
+
+## Pořadí spouštění replikačních kroků
+
+Všechny příkazy se spouštějí **z kořene repozitáře**. Skripty Dynare si
+vytvářejí vlastní dočasný pracovní adresář `dynare_work`/`irf_work`, který
+po skončení uklidí.
+
+### 1. Data
+
+Surová data jsou zmrazena (D8); `data_raw/download_data.py` se znovu
+nespouští, aby nedošlo k přepsání dátové vintage. Použijí se uložené CSV v
+`data_raw/`.
+
+Pro regeneraci transformovaných dat (jen pokud je potřeba a je dostupný
+X-13ARIMA-SEATS):
+
+```bash
+python data_transformed/transform_data.py
+python data_transformed/data_moments.py
+```
+
+Hotové transformované soubory `data_transformed/cz_obs.csv` a
+`data_transformed/ea_obs.csv` jsou v repozitáři už uložené a vstupují přímo
+do Dynare. **Transformovaná data už jsou hotová, proto datovou část není
+nutné při replikaci znovu spouštět.**
+
+### 2. Dynare — kalibrace, odhad a diagnostika ČR
+
+```bash
+# M1: kalibrovana simulace a kontrola BK (results/calibrated/)
+octave --no-gui --eval "run('Dynare/run_calibrated.m')"
+
+# M4: kratky test odhadu CR (results/CZ/m4_test/)
+octave --no-gui --eval "run('Dynare/run_estimation.m')"
+
+# M5: finalni odhad CR podle D14 (results/CZ/; cca 38 minut)
+octave --no-gui --eval "estimation_mode='final'; run('Dynare/run_estimation.m')"
+
+# M5: konvergencni diagnostika a graficke vystupy
+octave --no-gui --eval "run('Dynare/analyze_m5.m')"
+```
+
+Pozn.: M4 test není potřeba pro finální výsledky, slouží k ověření
+funkčnosti šablony a dat. Finální M5 je potřeba spustit pouze jednou pro
+vytvoření finálních výsledků; nový běh není pro reprodukci potřeba a při
+změně prostředí nebo verze Dynare se mohou MCMC draws lišit (D17).
+Případné Dynare LaTeX a grafické výstupy se ukládají do
+`results/CZ/dynare_latex/` a `results/CZ/dynare_graphs/`, takže ruční
+podklady v `results/CZ/latex/` a `results/CZ/graphs/` zůstanou zachované.
+Naopak `results/CZ/metropolis/` se při novém M5 běhu záměrně nahrazuje
+novými MCMC soubory; pokud je potřeba staré řetězce uchovat, zazálohujte
+tuto složku před spuštěním odhadu.
+
+### 3. Historická šoková dekompozice ČR (M6)
+
+```bash
+octave --no-gui --eval "run('Dynare/run_shock_decomposition.m')"
+octave --no-gui --eval "addpath('Dynare'); plot_hist_decomposition_cz"
+```
+
+Runner použije posteriorní průměry z `results/CZ/posterior_mean.csv` a
+nemění výsledky M5. Grafy a interpretaci pro paper přebírá Osoba 2.
+
+### 4. Robustnost ČR (M7)
+
+```bash
+# baseline bez hybridnich clenu theta=0, phi=0
+octave --no-gui --eval "run('Dynare/run_robustness_nohybrid.m')"
+octave --no-gui --eval "addpath('Dynare'); compare_nohybrid()"
+
+# citlivostni odhad s fixnim sigma_e = 6.25 (plny MCMC, cca 43 minut)
+octave --no-gui --eval "estimation_mode='fix_sigma_e'; run('Dynare/run_estimation.m')"
+octave --no-gui --eval "m5_analysis_dir=fullfile(pwd,'results','robustness','fix_sigma_e'); run('Dynare/analyze_m5.m')"
+octave --no-gui --eval "addpath('Dynare'); compute_posterior_mean_irfs('Dynare/CGG99_estimation.mod','results/CZ/posterior_mean.csv','results/robustness/final_m5/irfs.csv')"
+octave --no-gui --eval "addpath('Dynare'); compute_posterior_mean_irfs('Dynare/CGG99_estimation_fix_sigma_e.mod','results/robustness/fix_sigma_e/posterior_mean.csv','results/robustness/fix_sigma_e/irfs.csv')"
+octave --no-gui --eval "addpath('Dynare'); compare_fix_sigma_e()"
+
+# srovnavaci grafy IRF
+octave --no-gui --eval "addpath('Dynare'); plot_irf_comparison('results/calibrated/irfs.csv','results/robustness/nohybrid/irfs.csv','results/robustness/graphs/hybrid_vs_nohybrid_irfs','Hybrid (theta=0.44, phi=0.48)','No hybrid (theta=0, phi=0)','IRF: hybrid vs. baseline without hybrid terms (unit shocks)')"
+octave --no-gui --eval "addpath('Dynare'); plot_irf_comparison('results/robustness/final_m5/irfs.csv','results/robustness/fix_sigma_e/irfs.csv','results/robustness/graphs/fix_sigma_e_vs_final_irfs','Final M5 (sigma_e posterior mean)','Fixed sigma_e = 6.25','IRF: final M5 vs. sensitivity with sigma_e = 6.25 (unit shocks)')"
+```
+
+### 5. LaTeX výstupy a testy
+
+```bash
+# pregenerovani tabulek sekce Odhad CR a diagnostika
+octave --no-gui --eval "addpath('Dynare'); make_cz_latex_tables()"
+
+# testovaci preklad samostatnych wrapperu (z adresare results/CZ/latex)
+(cd results/CZ/latex && \
+ pdflatex odhad_cr_diagnostika_standalone.tex && \
+ pdflatex odhad_cr_diagnostika_standalone.tex && \
+ pdflatex replication_appendix_standalone.tex && \
+ pdflatex replication_appendix_standalone.tex)
+```
+
+Příkaz v závorce se spustí v podshellu, takže po překladu zůstane
+aktuální adresář kořenem repozitáře.
+
+Testy z kořene repozitáře:
+
+```bash
+octave --no-gui --eval "run('Dynare/test_m1.m')"
+octave --no-gui --eval "run('Dynare/test_estimation_model.m')"
+octave --no-gui --eval "run('Dynare/test_m5.m')"
+octave --no-gui --eval "run('Dynare/test_shock_decomposition.m')"
+octave --no-gui --eval "addpath('Dynare'); test_robustness()"
+octave --no-gui --eval "addpath('Dynare'); test_latex_section()"
+```
+
+## Extrakce parametrů z `NK_CGG99_results.mat`
+
+Původní `.mod` soubor načítá chybějící `policy_param.mat`. Parametry proto
+byly extrahovány z `NK_CGG99/NK_CGG99_results.mat`:
+
+```matlab
+S = load('NK_CGG99/NK_CGG99_results.mat');
+M = S.M_;
+names = strtrim(cellstr(M.param_names));
+vals  = M.params(:);
+fid = fopen('Dynare/extracted_params.csv', 'w');
+fprintf(fid, 'parameter,value\n');
+for k = 1:numel(names)
+    fprintf(fid, '%s,%.17g\n', names{k}, vals(k));
+end
+fclose(fid);
+```
+
+Tímto postupem vznikne základní CSV se sloupci `parameter,value`.
+Výsledný `Dynare/extracted_params.csv` v repozitáři obsahuje navíc sloupce
+`category` a `note`, které byly při sestavení auditu doplněny ručně a
+klasifikují parametry na `policy_rule`, `shock_scaling`,
+`structural_calibration` a `unused_parameter`.
+Spustitelná podoba přiřazení je v `Dynare/policy_params_extracted.m`.
+Z původního pravidla vycházejí dlouhodobé reakce použité jen jako
+východisko pro priors:
+
+$$
+\phi_\pi^{LR}=\frac{\texttt{cofintinf0}}{1-\texttt{cofintintb1}}\approx 2{,}04,
+\qquad
+\phi_y^{LR}=\frac{\texttt{cofintout}+\texttt{cofintoutb1}}{1-\texttt{cofintintb1}}\approx 0{,}35.
+$$
+
+## Náhodné generátory a replikace
+
+### M5 a citlivostní odhad M7 (MCMC)
 
 Finální odhad M5 ČR (`Dynare/CGG99_estimation.mod`) ani citlivostní odhad
 s fixním `sigma_e=6.25` (`Dynare/CGG99_estimation_fix_sigma_e.mod`) nemají
@@ -36,8 +193,72 @@ jsou zaznamenané v `record.InitialSeeds` v souborech:
 - `results/CZ/metropolis/CGG99_estimation_mh_history_0.mat`,
 - `results/robustness/fix_sigma_e/metropolis/CGG99_estimation_mh_history_0.mat`.
 
-Přesná reprodukce stejných MCMC draws je proto vázaná na stejné prostředí
-GNU Octave 8.4.0 + Dynare 6.0. V MATLABu Dynare při výchozím nastavení
-používá generátor `mt19937ar`, takže výsledky budou statisticky shodné,
-nikoli však bitově identické. Kvůli dokumentaci seedu nebyl spouštěn nový
-MCMC běh; stávající výsledky M5 i citlivostního odhadu M7 zůstávají platné.
+Výchozí seed 0 je použit také při odhadu; přesná reprodukce stejných draws
+je vázaná na prostředí GNU Octave 8.4.0 + Dynare 6.0. V MATLABu Dynare při
+výchozím nastavení používá generátor `mt19937ar`, takže výsledky budou
+statisticky shodné, nikoli však bitově identické. Kvůli dokumentaci seedu
+nebyl spouštěn nový MCMC běh; stávající výsledky M5 i citlivostního odhadu
+M7 zůstávají platné.
+
+Doplňková kontrola zamítnutých kandidátů (`results/CZ/rejected_indeterminacy.txt`)
+používá 1 000 náhodných návrhů z proposal rozdělení se seedem **42**;
+nejde o seed MCMC řetězců.
+
+### Modelové momenty — DOPLNIT
+
+Pro modelové momenty podle `PLAN.md` části 11.1 platí, že se počítají z
+nepodmíněné simulace při posteriorních průměrech a do replikační
+dokumentace se musí uvést **počet replikací a použitý seed**. Tyto údaje
+zatím v repozitáři nejsou:
+
+- **DOPLNIT – Osoba 2:** české modelové momenty, použitý skript, počet
+  replikací, seed, případný burn-in a výstupní soubor.
+- **DOPLNIT – Osoba 4:** modelové momenty eurozóny, použitý skript, počet
+  replikací, seed, případný burn-in a výstupní soubor.
+
+Bez těchto podkladů nelze údaj o seedu a replikacích modelových momentů
+vymyslet; doplní se sem a do technické přílohy paperu.
+
+## Seznam souborů a výstupů pro finální ZIP
+
+Níže je průběžný manifest podle `PLAN.md` části 12.4. Položky označené
+`DOPLNIT` ještě nejsou v repozitáři nebo čekají na finální integraci.
+
+| Položka | Stav / zdroj | Kdo doplní |
+|---|---|---|
+| `paper.pdf`, `paper.tex` + obrázky nutné k překladu | **DOPLNIT** – finální integrace paperu | Osoba 4 (koordinace), Osoba 1 (kontrola) |
+| `Clarida.pdf` | existuje v kořeni | hotovo |
+| `README_REPLICATION.md` | tento soubor; placeholdery výše | Osoba 3 + Osoba 2/4 |
+| `Dynare/NK_CGG99.mod` (originál) | originál je v `NK_CGG99/NK_CGG99.mod`; do finálního ZIPu zkopírovat/zařadit podle dohody | Osoba 4 |
+| `Dynare/CGG99_calibrated.mod` | existuje | hotovo |
+| `Dynare/CGG99_estimation.mod` | existuje; kopie v `results/CZ/` | hotovo |
+| `Dynare/CGG99_estimation_fix_sigma_e.mod` | existuje v `Dynare/` i v `results/robustness/fix_sigma_e/` | hotovo |
+| `Dynare/policy_params_extracted.m`, `Dynare/AUDIT.md`, `Dynare/extracted_params.csv` | existují | hotovo |
+| `Dynare/run_*.m`, pomocné a testovací skripty | existují v `Dynare/`; seznam viz výše | hotovo |
+| `data_raw/` | zmrazená surová data a `download_log.json` | hotovo |
+| `data_transformed/` | `transform_data.py`, `data_moments.py`, `xx_obs.csv` a další výstupy | hotovo; finální kontrola Osoba 2/4 |
+| `results/calibrated/` | existuje | hotovo |
+| `results/CZ/` | existuje včetně `historical_decomposition/` a `latex/` | hotovo |
+| `results/EA/` | **DOPLNIT** – chybí EA odhad, momenty a dekompozice | Osoba 4 |
+| `results/robustness/` | existuje; vhodné přiložit pro replikaci M7 (není výslovně v seznamu 12.4) | Osoba 4 potvrdí zařazení |
+| `results/data/` | existuje – datové momenty, tabulka `data_moments.tex` a grafy | hotovo; finální kontrola Osoba 2/4 |
+| `results/figures/`, `results/tables/` | **DOPLNIT / sjednotit** – finální společné grafy a tabulky pro paper | Osoba 4 |
+| `presentation.pdf` / `.pptx` | **DOPLNIT** – finální prezentace; starší soubory jsou v `prezentace/` | Osoba 4 / Osoba 3 (blok odhadu) |
+
+Před zabalením ZIPu je nutné spustit replikační skripty z čisté kopie
+složky, ověřit čísla v paperu proti `results/`, odstranit dočasné pracovní
+adresáře a zkontrolovat názvy souborů a přítomnost `Clarida.pdf`.
+
+## Technická část replication appendixu v paperu
+
+Fragment pro technickou přílohu paperu je připraven v
+`results/CZ/latex/replication_appendix.tex` (společně s testovacím
+wrapperem `results/CZ/latex/replication_appendix_standalone.tex`). Obsahuje
+prostředí, extrakci parametrů, pořadí kroků, náhodné generátory a seznam
+souborů. Místa závislá na druhých osobách jsou v něm výslovně označena
+komentářem `DOPLNIT` a vlastníkem:
+
+- **DOPLNIT – Osoba 2:** seed a počet replikací českých modelových momentů.
+- **DOPLNIT – Osoba 4:** EA odhad a EA modelové momenty, finální srovnávací
+  výstupy, finální `paper.tex` a začlenění přílohy, finální ZIP.
+- **Osoba 1:** finální jazyková a věcná kontrola textu přílohy a paperu.
