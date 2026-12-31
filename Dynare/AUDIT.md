@@ -368,8 +368,20 @@ procentních bodech / procentech dle jednotky proměnné):
 
 Úplné IRF (všech 7 proměnných, 3 šoky, 40 období) jsou v
 `results/calibrated/irfs.csv`. Monetární šok je v kalibrované simulaci
-nastaven na 1 p.b. p.a. v anualizované sazbě; pro srovnání ČR vs. EA v
-Kroku 7 se IRF stejně přeškáluje na počáteční reakci sazby +25 bp.
+nastaven na 1 p.b. p.a. v anualizované sazbě.
+
+**Poznámka k záporné reakci sazby v t=1:** U kalibrace (a nohybrid) je přes
+restriktivní šok `interest_ = +1` odpověď `interest` v t=1 záporná
+(-0.4349, resp. -0.2269). Důvodem je endogenní část pravidla:
+`0.3878*inflationq + 0.9657*outputgap = -1.4349`, takže po přičtení šoku
++1 vychází -0.4349. Velké `sigma = -6.25` způsobí v t=1 silný pokles
+output gapu i inflace a Taylorovo pravidlo na něj reaguje silněji, než
+činí velikost šoku. U odhadů s `rho_r` kolem 0.90 je reakce v t=1 kladná
+(finální M5 +0.9240). Proto nelze na kalibrované/nohybrid IRF aplikovat
+škálování `×0.25/interest(1)` pro Krok 7 — záporný jmenovatel by obrátil
+znaménko celé IRF a restriktivní šok by vypadal jako expanzivní.
+Škálování na počáteční reakci sazby +25 bp se používá jen pro odhadované
+IRF s `interest(1) > 0`; jinak se škáluje exogenní šok.
 
 ### 6.4 Závěr ověření M1
 
@@ -415,15 +427,18 @@ výstupní složku). Původní M4 varianta (=`mode_compute=4`, proposal
 
 ### 7.2 Priors a mapování šoků
 
-Priors a nominální meze odpovídají PLAN.md, části 9 (stejné pro ČR i EA);
-horní meze u `inv_gamma_pdf` jsou kvůli Dynare 6 měkké (D13):
-`lambda` gamma (0.0244, 0.012, [0.001, 0.12]), `sigma_e` gamma (6.25, 3.00,
-[0.1, 20]), `rho_r` beta (0.81, 0.05, [0.30, 0.98]), `phi_pi` gamma (2.00,
-0.60, [0.05, 5.00]), `phi_y` gamma (0.50, 0.35, [0, 3.00]), a `inv_gamma_pdf`
-pro `stderr demand_` = `sd_demand` (0.63, 0.30, [0.01, 3.00]),
-`stderr inflation_` = `sd_supply` (0.40, 0.20, [0.01, 2.00]),
-`stderr interest_` = `sd_monetary` (0.40, 0.20, [0.01, 2.00]). `phi_pi`
-záměrně nemá dolní mez 1.
+Priors odpovídají PLAN.md, části 9 a schválené specifikaci D13 (stejné pro
+ČR i EA). Šablony používají zobecněné distribuce: u gamma/inv-gamma je `p3`
+dolní posun nosiče a horní hodnoty jsou referenční, u beta jsou `p3/p4`
+koncovými body skutečné podpory. Střední hodnoty a SD jsou zadané `p1/p2`:
+`lambda` gamma (0.0244, 0.012, dolní podpora 0.001, horní referenční 0.12),
+`sigma_e` gamma (6.25, 3.00, 0.1, 20), `rho_r` beta (0.81, 0.05,
+[0.30, 0.98]), `phi_pi` gamma (2.00, 0.60, 0.05, 5.00), `phi_y` gamma
+(0.50, 0.35, 0, 3.00); dále `inv_gamma_pdf` pro
+`stderr demand_` = `sd_demand` (0.63, 0.30, 0.01, referenční 3.00),
+`stderr inflation_` = `sd_supply` (0.40, 0.20, 0.01, referenční 2.00) a
+`stderr interest_` = `sd_monetary` (0.40, 0.20, 0.01, referenční 2.00).
+`phi_pi` záměrně nemá dolní mez 1.
 
 ### 7.3 Ověření D6
 
@@ -457,14 +472,19 @@ nepočítá (`mh_replic <= 2000`) a posteriorní mód je blízko hranice
 determinacy, takže acceptance ratio a identifikace byly před finálním
 20 000během zkontrolovány v rámci pilotů a finálního běhu podle sekce 8.
 
-### 7.5 Měkké horní meze `inv_gamma_pdf`
+### 7.5 Schválená specifikace zobecněných priorů (D13)
 
-V Dynare 6.0 nejsou horní meze u `inv_gamma_pdf` vynucené jako tvrdá
-podpora (`prior_bounds` vrací horní mez `Inf`/kvantil místo zadané meze).
-Ponecháváme inverse gamma podle PLAN.md a v paperu/`DECISIONS.md` (D13)
-uvedeme, že nominální horní meze jsou měkké/informační, nikoli tvrdé
-ohraničení. Týká se to zejména `sd_demand`, `sd_supply`, `sd_monetary`,
-kde fallback běhy mohou mít posterior mimo nominální horní mez.
+Podle schválené specifikace D13 tým dne 2026-12-30 schválil zobecněné
+priory jako definitivní specifikaci.
+V šablonách jsou `p3/p4` parametry rozdělení: u gamma/inv-gamma je `p3`
+dolní posun nosiče (podpora `[p3, Inf)`), pravý ocas je záměrně volný a
+horní hodnoty z PLAN.md jsou pouze referenční. U beta (`rho_r`) jsou
+`p3/p4` koncovými body skutečné podpory [0.30, 0.98]. Střední hodnoty a SD
+prioru zůstávají zadané hodnoty `p1/p2`. MCMC návrhy navíc omezuje
+`prior_bounds(..., prior_trunc=1e-10)`. Pole LB/UB v `estimated_params`
+jsou pouze optimalizační meze pro hledání módu, nikoli podpora prioru.
+Podrobně viz D13. Výsledek `sd_demand` = 5,69 ve `fix_sigma_e` je proto v
+rámci schváleného prioru přípustný.
 
 ---
 
@@ -485,22 +505,53 @@ Konvergenční kontrola (`results/CZ/m5_convergence_check.txt`) dopadla PASS:
 - ESS min celkem 233,2 (limit 50),
 - log data density (Modified Harmonic Mean) −220,6542.
 
+Diagnostiky nenaznačují selhání konvergence (acceptance 0.336/0.311,
+split R-hat max 1.022, Geweke 1/16, pooled a within křivky
+Brooks–Gelmanovy diagnostiky se téměř překrývají, trace ploty bez
+trendu prohledávají tutéž oblast). Míchání je ale pomalé u `lambda`
+(ESS chain1/chain2 75/158, celkem 233; běžící průměry končí na
+0.0179 a 0.0139) a `phi_pi` (ESS 108/152, celkem 259; běžící průměry
+1.054 a 1.002). Multivariační momenty kolem drawu 7500 skokovitě
+rostou a poté pomalu klesají; u `phi_y` m2/m3 na konci rostou.
+Interpretujeme proto hlavně intervaly; MCSE průměru `lambda` je
+cca 0.0008 (5 % průměru), u `phi_pi` cca 0.012.
+
+Samostatnou opatrnost vyžaduje `sigma_e`: posterior (průměr 0.161,
+mód 0.157) leží hluboko pod prior průměrem 6.25 a levý chvost naráží
+na dolní kvantil `prior_bounds` 0.114 (1% kvantil draws 0.116, 3.8 %
+draws pod 0.12). Při `p3=0.1` jde u gamma o posun nosiče, jehož
+hustota u 0.1 klesá k nule, takže tvar levého chvostu může odhad
+částečně určovat; alternativní vysvětlení je blízkost hranice
+determinace při malém `sigma_e`. Delší řetězec tuto specifikační
+otázku neřeší. Posterior je z konstrukce podmíněn na BK-validní
+oblast a vrchol u `phi_pi` u 1 je třeba číst i v tomto světle;
+rozpad zamítnutí podle důvodu se neuvádí, protože Dynare kódy
+`info(1)` jednotlivých návrhů neukládá (viz níže).
+
 Posteriorní průměry ČR: `lambda` 0,0159, `sigma_e` 0,1610, `rho_r` 0,9014,
 `phi_pi` 1,0278, `phi_y` 0,7214, `sd_demand` 0,6212, `sd_supply` 0,3645,
 `sd_monetary` 0,3261. Kompletní tabulka včetně mediánů, SD a 90% HPD je v
 `results/CZ/posterior_summary.csv`, posteriorní průměry pro handover v
 `results/CZ/posterior_mean.csv`.
 
-Doplňková diagnostika zamítnutých kandidátů (`results/CZ/rejected_indeterminacy.txt`,
-skript `Dynare/diagnose_bk_rejections.m`, seed 42, meze podle Dynare
-`prior_bounds(bayestopt_, options_.prior_trunc)` s `prior_trunc=1e-10`):
-z 1000 kandidátů bylo 194 (19,4 %) mimo meze priorů, z 806 v mezích bylo
-657 validních (info(1)=0), 0 s info(1)=4 (indeterminacy) a 149 (18,5 %)
-selhalo na interní výjimce Dynare (`dyn_first_order_solver:213`) zachycené v
-`try/catch` bez návratového kódu `info(1)`. Jde o diagnostický artefakt
-bez návratového kódu, nikoli o klasickou indeterminacy `info(1)=4` ani o
-prokázané ekonomicky neplatné řešení. Nominální `p3/p4` nejsou pro gamma
-a inv-gamma tvrdou mezí (D13).
+Odvozené diagnostiky jsou v `results/CZ/taylor_diagnostics.csv` (skript
+`Dynare/compute_taylor_diagnostics.m`, bez nového MCMC běhu):
+`P(phi_pi > 1) = 54,94 %` z 32 000 zachovaných draws, medián `phi_pi` =
+1,0148, mód `phi_pi` = 0,6986, 90% HPD `[0,6790; 1,2891]`; BK hranice
+determinace na posteriorním průměru vychází přibližně `phi_pi = 0,949`
+(při `phi_y = 0,7214`). Posterior `phi_pi` tedy leží blízko hranice
+determinace, což podporuje opatrnou formulaci závěru o Taylorově principu.
+U `sigma_e` jde o silné napětí mezi původní kalibrací 6,25 a českými daty
+v třírovnicovém uzavřeném modelu: při fixním `sigma_e = 6,25` roste
+`sd_demand` na 5,6941 a log marginální hustota je výrazně horší než u M5
+(MHM rozdíl −71,81 log bodu). Dolní podpora `p3 = 0,1` a kvantilová mez
+sampleru přibližně `0,114` jsou vlastností schválené D13, nikoli chybou
+odhadu.
+
+Dynare 6.0 nativně neukládá návratové kódy `info(1)` jednotlivých MCMC
+návrhů, proto v této části není uveden rozpad zamítnutí podle důvodu.
+U gamma a inv-gamma je horní hodnota jen referenční, protože schválený
+zobecněný prior má volný pravý ocas (D13).
 
 ---
 
@@ -571,9 +622,16 @@ MHM log hustota −292,4685). Výstupy jsou v
 `fix_sigma_e_vs_final_irfs.csv`, `fix_sigma_e_vs_final_peaks.csv` a
 `fix_sigma_e_vs_final_peaks_sdshock.csv`; IRF grafy v
 `results/robustness/graphs/fix_sigma_e_vs_final_irfs.pdf/.png`.
-Posteriorní průměr `sd_demand` = 5,69 překračuje nominální horní mez 3,00
-(měkké meze `inv_gamma_pdf` dle D13), což je u citlivostní varianty nutné
-uvést. Normalizace IRF: exportované `irfs.csv` jsou jednotkové šoky (D18);
+Posteriorní průměr `sd_demand` = 5,69 (všechny draws nad referenční
+hodnotou 3,00) a maximum `phi_y` = 3,5750 jsou v rámci schváleného
+zobecněného inv-gamma/gamma prioru s volným pravým ocasem přípustné
+(D13); nejde tedy o porušení definice prioru. Fixní kalibrace
+`sigma_e = 6,25` je však daty silně odmítnuta: log marginální hustota MHM
+je u M5 −220,6542 proti −292,4685 u citlivostního odhadu (rozdíl −71,81
+log bodu; Bayesův faktor ≈ 10^31), Laplace dává −217,9123 vs. −291,2318
+(rozdíl −73,32 log bodu). Výsledek je proto prezentován jako stress test /
+citlivostní varianta, nikoli jako potvrzení robustnosti nebo fallback.
+Normalizace IRF: exportované `irfs.csv` jsou jednotkové šoky (D18);
 `*_peaks_sdshock.csv` = jednotkový IRF × posteriorní průměr SD (1-SD šok).
 Původní verze výstupů měla IRF uložené jako 1-SD a tabulka
 `*_peaks_sdshock.csv` byla nesprávně škálovaná faktorem `sd^2` (auditní

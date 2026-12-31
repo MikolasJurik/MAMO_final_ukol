@@ -1,7 +1,7 @@
 % Automaticky generovano: Dynare/make_cz_latex_tables.m
 \begin{table}[htbp]
 \centering
-\caption{Konvergenční diagnostika a zamítnutí kandidáti MCMC odhadu ČR.}
+\caption{Konvergenční diagnostika MCMC odhadu ČR.}
 \label{tab:diagnostika-cr}
 \small
 \begin{tabular}{l r}
@@ -12,13 +12,8 @@ Acceptance ratio (blok 1; blok 2) & 0,3363; 0,3108 \\
 Gewekeho problematické páry & 1/16 (6,25\,\%) \\
 Maximum split $\hat R$ & 1,0222 \\
 Minimum ESS (celkem) & 233,2 \\
-Kandidáti mimo meze priorů & 194/1000 (19,4\,\%) \\
-Kandidáti v mezích priorů & 806 \\
-Validní řešení ($\texttt{info}(1)=0$) & 657 \\
-Zamítnuto pro BK / indeterminacy ($\texttt{info}(1)=4$) & 0 \\
-Jiné nenulové $\texttt{info}$ / chyba solveru & 149 \\
 \hline
 \end{tabular}
 \par\smallskip
-\parbox{0.92\textwidth}{\footnotesize Pozn.: Diagnostika odpovídá odhadu M5 s 20\,000 iteracemi na blok a dropem 0,2. Zamítnutí pro BK/indeterminacy ($\texttt{info}(1)=4$) jsou oddělena od ostatních nenulových $\texttt{info}$ kódů; 149 případů jsou interní chyby solveru, nikoli klasická indeterminacy. Meze priorů odpovídají Dynare \texttt{prior\_bounds(bayestopt\_, options\_.prior\_trunc)}; nominální meze \texttt{p3/p4} nejsou pro gamma a inv-gamma tvrdé. Podrobnosti jsou v \texttt{results/CZ/rejected\_indeterminacy.txt}.}
+\parbox{0.92\textwidth}{\footnotesize Pozn.: Diagnostika odpovídá odhadu M5 s 20\,000 iteracemi na blok a dropem 0,2. Dynare 6.0 nativně neukládá návratové kódy $\texttt{info}(1)$ jednotlivých MCMC návrhů, proto tabulka neobsahuje rozpad zamítnutí podle důvodu. Podle schválené specifikace D13 jsou priory zobecněné: u gamma/inv-gamma je \texttt{p3} posunem nosiče, horní hodnota je pouze referenční a pravý ocas je volný.}
 \end{table}

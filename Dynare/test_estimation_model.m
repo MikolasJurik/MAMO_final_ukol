@@ -25,6 +25,10 @@ required = {
     'Dynare/CGG99_estimation_m4_priorvar.mod', ...
     'Dynare/run_estimation.m', ...
     'results/CZ/CGG99_estimation.mod', ...
+    'results/CZ/CGG99_estimation_results.mat', ...
+    'Dynare/CGG99_estimation_fix_sigma_e.mod', ...
+    'results/robustness/fix_sigma_e/CGG99_estimation_fix_sigma_e.mod', ...
+    'results/robustness/fix_sigma_e/CGG99_estimation_results.mat', ...
     'results/CZ/m4_test/CGG99_estimation_results.mat', ...
     'results/CZ/m4_test/CGG99_estimation_mode.mat', ...
     'results/CZ/m4_test/posterior_summary.csv', ...
@@ -267,6 +271,90 @@ sum_txt = fileread(fullfile(root, 'results', 'CZ', 'm4_test', 'm4_summary.txt'))
 if isempty(strfind(sum_txt, 'Acceptance ratio')) || ~isempty(strfind(sum_txt, 'NaN'))
     fprintf('FAIL: m4_summary.txt nema platnou miru prijeti\n');
     failures = failures + 1;
+end
+
+% 9) Schvalena specifikace zobecnenych prioru v ulozenych MAT vystupech
+%    (D13): kontrola skutecnych estim_params_ a bayestopt_, nikoli textu .mod.
+expected_names = {'demand_', 'inflation_', 'interest_', 'lambda', ...
+                  'sigma_e', 'rho_r', 'phi_pi', 'phi_y'};
+expected_shape = [4 4 4 2 2 1 2 2];
+expected_p1 = [0.63 0.40 0.40 0.0244 6.25 0.81 2.00 0.50];
+expected_p2 = [0.30 0.20 0.20 0.012 3.00 0.05 0.60 0.35];
+expected_p3 = [0.01 0.01 0.01 0.001 0.10 0.30 0.05 0];
+expected_p4 = [3.00 2.00 2.00 0.12 20.0 0.98 5.00 3.00];
+mat_targets = {
+    'results/CZ/CGG99_estimation_results.mat', 'M5 final', expected_names, expected_shape, expected_p1, expected_p2, expected_p3, expected_p4; ...
+    'results/robustness/fix_sigma_e/CGG99_estimation_results.mat', 'M7 fix sigma_e', ...
+        {'demand_', 'inflation_', 'interest_', 'lambda', 'rho_r', 'phi_pi', 'phi_y'}, ...
+        [4 4 4 2 1 2 2], ...
+        [0.63 0.40 0.40 0.0244 0.81 2.00 0.50], ...
+        [0.30 0.20 0.20 0.012 0.05 0.60 0.35], ...
+        [0.01 0.01 0.01 0.001 0.30 0.05 0], ...
+        [3.00 2.00 2.00 0.12 0.98 5.00 3.00]
+};
+for mt = 1:size(mat_targets, 1)
+    mat_rel = mat_targets{mt, 1};
+    mat_label = mat_targets{mt, 2};
+    exp_names = mat_targets{mt, 3};
+    exp_shape = mat_targets{mt, 4};
+    exp_p1 = mat_targets{mt, 5};
+    exp_p2 = mat_targets{mt, 6};
+    exp_p3 = mat_targets{mt, 7};
+    exp_p4 = mat_targets{mt, 8};
+    rf = load(fullfile(root, mat_rel));
+    if ~isfield(rf, 'bayestopt_') || ~isfield(rf, 'estim_params_')
+        fprintf('FAIL: [%s] MAT neobsahuje bayestopt_/estim_params_\n', mat_label);
+        failures = failures + 1;
+        continue;
+    end
+    bp = rf.bayestopt_;
+    ep = rf.estim_params_;
+    names = cellfun(@strtrim, cellstr(bp.name), 'UniformOutput', false);
+    if numel(names) ~= numel(exp_names)
+        fprintf('FAIL: [%s] pocet odhadovanych parametru %d, cekano %d\n', ...
+                mat_label, numel(names), numel(exp_names));
+        failures = failures + 1;
+        continue;
+    end
+    for k = 1:numel(names)
+        idx = find(strcmp(names, exp_names{k}), 1);
+        if isempty(idx)
+            fprintf('FAIL: [%s] chybi odhadovany parametr %s\n', mat_label, exp_names{k});
+            failures = failures + 1;
+            continue;
+        end
+        ok = bp.pshape(idx) == exp_shape(k) && ...
+             abs(bp.p1(idx) - exp_p1(k)) < 1e-12 && ...
+             abs(bp.p2(idx) - exp_p2(k)) < 1e-12 && ...
+             abs(bp.p3(idx) - exp_p3(k)) < 1e-12 && ...
+             abs(bp.p4(idx) - exp_p4(k)) < 1e-12 && ...
+             bp.p6(idx) > 0 && bp.p7(idx) > 0;
+        if ~ok
+            fprintf('FAIL: [%s] prior pro %s neodpovida schvalene specifikaci D13\n', ...
+                    mat_label, exp_names{k});
+            failures = failures + 1;
+        end
+    end
+    % Vsechny radky estim_params_ musi mit init=NaN, lb=-Inf, ub=+Inf;
+    % pripadne mezni hodnoty jsou distribuční parametry p3/p4 (D13).
+    blocks = {};
+    if isfield(ep, 'var_exo') && ~isempty(ep.var_exo), blocks{end+1} = ep.var_exo; end
+    if isfield(ep, 'param_vals') && ~isempty(ep.param_vals), blocks{end+1} = ep.param_vals; end
+    for b = 1:numel(blocks)
+        blk = blocks{b};
+        if any(~isnan(blk(:,2))) || any(~isinf(blk(:,3))) || any(blk(:,3) > 0) || ...
+                any(~isinf(blk(:,4))) || any(blk(:,4) < 0)
+            fprintf('FAIL: [%s] estim_params_ nema init=NaN, lb=-Inf, ub=+Inf\n', mat_label);
+            failures = failures + 1;
+        end
+    end
+    if mt == 2
+        kse = find(strcmp(rf.M_.param_names, 'sigma_e'), 1);
+        if isempty(kse) || abs(rf.M_.params(kse) - 6.25) > 1e-12
+            fprintf('FAIL: [%s] sigma_e neni fixovane na 6.25\n', mat_label);
+            failures = failures + 1;
+        end
+    end
 end
 
 if failures == 0

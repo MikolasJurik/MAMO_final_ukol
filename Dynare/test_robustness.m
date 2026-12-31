@@ -231,6 +231,22 @@ if abs(cal_u - 0.45751833896156374) > 1e-8 || ...
 else
     fprintf('OK: hybrid/nohybrid IRF jsou jednotkove soky (D18)\n');
 end
+% Znamkova kotva monetarniho soku (Z3): kalibrace/nohybrid maji v t=1 zapornou
+% reakci sazby (endogenni reakce Taylorova pravidla prevazi primy sok), finalni
+% M5 kladnou. Kotvy chrani znaminkovou konvenci exportu pred tichym prevracenim.
+cal_i = get_irf_value(rc, 'interest_', 'interest', 1);
+noh_i = get_irf_value(rn, 'interest_', 'interest', 1);
+fin_r = read_irfs_local(fullfile(rob_dir, 'final_m5', 'irfs.csv'));
+fin_i = get_irf_value(fin_r, 'interest_', 'interest', 1);
+if abs(cal_i - (-0.43485235454892784)) > 1e-8 || ...
+        abs(noh_i - (-0.2268882026985466)) > 1e-8 || ...
+        abs(fin_i - 0.924000982461319) > 1e-8
+    fprintf('FAIL: Z3 znaminkove kotvy monetarniho soku nesedi (cal=%.6g, nohybrid=%.6g, final=%.6g)\n', ...
+        cal_i, noh_i, fin_i);
+    nfail = nfail + 1;
+else
+    fprintf('OK: Z3 znaminkove kotvy monetarniho soku (calibrated/nohybrid zaporne, final kladne)\n');
+end
 
 % Srovnani momentu: odvozeni od zdrojovych tabulek
 tcmp = read_table_csv(fullfile(rob_dir, 'hybrid_vs_nohybrid_moments.csv'));
@@ -871,12 +887,21 @@ if ~exist(readme, 'file')
 else
     rt = fileread(readme);
     must = {'theta=0', 'phi=0', 'fix_sigma_e_vs_final_parameters.csv', ...
-            'phi_pi', 'lambda', 'sd_demand', 'D13', '2019'};
+            'phi_pi', 'lambda', 'sd_demand', 'D13', '2019', ...
+            'schváleného zobecněného inv-gamma prioru', ...
+            'maximum `phi_y` = 3,5750', 'MHM', '71,81', '10^31', ...
+            'stress test', 'taylor_diagnostics.csv', ...
+            'compute_taylor_diagnostics.m', 'p3 = 0,1'};
     for k = 1:numel(must)
         if isempty(strfind(rt, must{k}))
             fprintf('FAIL: README_ROBUSTNESS neobsahuje "%s"\n', must{k});
             nfail = nfail + 1;
         end
+    end
+    if ~isempty(strfind(rt, 'nominální horní mez')) || ...
+            ~isempty(strfind(rt, 'p4`, který'))
+        fprintf('FAIL: README_ROBUSTNESS obsahuje starou formulaci D13\n');
+        nfail = nfail + 1;
     end
 end
 dec = fileread(fullfile(root, 'DECISIONS.md'));
@@ -887,6 +912,11 @@ end
 aud = fileread(fullfile(root, 'Dynare', 'AUDIT.md'));
 if isempty(strfind(aud, '## 10. Robustnost')) || isempty(strfind(aud, 'M7'))
     fprintf('FAIL: AUDIT.md neobsahuje sekci 10 / M7\n');
+    nfail = nfail + 1;
+end
+if isempty(strfind(aud, '71,81')) || isempty(strfind(aud, 'stress test')) || ...
+        isempty(strfind(aud, 'maximum `phi_y` = 3,5750'))
+    fprintf('FAIL: AUDIT.md nema srovnani log hustoty / interpretaci fix_sigma_e\n');
     nfail = nfail + 1;
 end
 pl = fileread(fullfile(root, 'PLAN.md'));

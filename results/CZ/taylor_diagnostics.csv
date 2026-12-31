@@ -1,0 +1,15 @@
+metric,value,note
+sd_outputgap,2.053284,sample SD of outputgap (N-1)
+sd_real_rate_proxy,0.690545,sample SD of (interest_t-pi_{t+1})/4 (N-1)
+corr_outputgap_real_rate_proxy,-0.269698,correlation of outputgap and real rate proxy
+sd_is_residual_sigma_e_6_25,4.386470,ex-post IS residual SD at sigma_e=6.25 (theta=0.44)
+sd_is_residual_sigma_e_posterior_mean,0.377976,ex-post IS residual SD at posterior mean sigma_e
+prob_phi_pi_gt_1_m5,54.943750,percent of kept M5 draws with phi_pi>1
+median_phi_pi_m5,1.014836,median of kept M5 draws
+mode_phi_pi_m5,0.698600,posterior mode from M5 mode file
+hpd90_low_phi_pi_m5,0.678985,90 percent HPD lower bound M5
+hpd90_high_phi_pi_m5,1.289088,90 percent HPD upper bound M5
+bk_boundary_phi_pi_at_posterior_mean,0.948883,minimum phi_pi for BK determinacy at M5 posterior means
+prob_phi_pi_gt_1_fix_sigma_e,60.546875,percent of kept fix_sigma_e draws with phi_pi>1
+median_phi_pi_fix_sigma_e,1.033611,median of kept fix_sigma_e draws
+mode_phi_pi_fix_sigma_e,0.893084,posterior mode from fix_sigma_e mode file

@@ -65,11 +65,11 @@ octave --no-gui --eval "estimation_mode='final'; run('Dynare/run_estimation.m')"
 # M5: konvergencni diagnostika a graficke vystupy
 octave --no-gui --eval "run('Dynare/analyze_m5.m')"
 
+# M5: odvozene diagnostiky (momenty, rezidua IS, P(phi_pi>1), BK hranice)
+octave --no-gui --eval "addpath('Dynare'); compute_taylor_diagnostics()"
+
 # M5: Brooks-Gelmanovy grafy (results/CZ/graphs/)
 octave --no-gui --eval "run('Dynare/plot_brooks_gelman.m')"
-
-# M5: doplnkova kontrola zamitnutych kandidatu (seed 42, prior_bounds)
-octave --no-gui --eval "run('Dynare/diagnose_bk_rejections.m')"
 ```
 
 Pozn.: M4 test není potřeba pro finální výsledky, slouží k ověření
@@ -88,11 +88,16 @@ spuštěním tohoto odhadu zazálohujte.
 
 `plot_brooks_gelman.m` vytváří tři PDF/PNG dvojice v `results/CZ/graphs/`;
 jejich PDF kopie používané LaTeX sekcí v `results/CZ/latex/figures/` je po
-novém běhu třeba aktualizovat. `diagnose_bk_rejections.m` zapisuje
-`results/CZ/rejected_indeterminacy.txt` a musí běžet před
-`make_cz_latex_tables.m`, protože tabulka z tohoto souboru čte hodnoty.
-Meze kandidátů určuje Dynare `prior_bounds(bayestopt_, options_.prior_trunc)`,
-nikoli nominální boxy `p3/p4` (pro gamma a inv-gamma nejsou tvrdou mezí).
+novém běhu třeba aktualizovat. Tabulky v `results/CZ/latex/` generuje
+`make_cz_latex_tables.m` z uložených výsledků M5.
+`compute_taylor_diagnostics.m` zapisuje odvozené diagnostiky do
+`results/CZ/taylor_diagnostics.csv` (empirické momenty, rezidua IS,
+podíl draws s $\phi_\pi>1$, mód a BK hranici determinace); nejde o nový
+MCMC běh. Dolní podpora `p3 = 0.1` a kvantilová mez sampleru přibližně
+`0.114` u `sigma_e` jsou vlastností schválené specifikace D13, nikoli
+chybou odhadu. Podle schválené specifikace D13 jsou priory zobecněné:
+u gamma/inv-gamma je horní hodnota z PLAN.md pouze referenční a pravý
+ocas zůstává volný.
 
 ### 3. Historická šoková dekompozice ČR (M6)
 
@@ -130,6 +135,16 @@ zápisu děleny příslušným `stderr`, takže představují **jednotkové šok
 Tabulka `fix_sigma_e_vs_final_peaks_sdshock.csv` je jednotkový IRF ×
 posteriorní průměr SD. Oprava F-01 nevyžaduje nový MCMC odhad, pouze
 přepočet uvedených IRF příkazů, `compare_fix_sigma_e()` a grafů.
+U kalibrované a nohybrid IRF je reakce anualizované sazby na jednotkový
+restriktivní monetární šok v t=1 záporná (endogenní reakce pravidla, viz
+`Dynare/AUDIT.md` 6.3); proto se na ně nepoužívá škálování na +25 bp přes
+`interest(1)` (Krok 7 to vyžaduje jen pro odhadované IRF s
+`interest(1) > 0`).
+
+EA odhad (Osoba 4) používá stejnou šablonu `Dynare/CGG99_estimation.mod`,
+stejnou specifikaci priorů `p3/p4` podle D13 a stejný `prior_trunc`;
+překročení referenčních horních hodnot u EA draws vykazuje stejným
+způsobem jako u ČR (podíl draws mimo nominální rozsah).
 
 ### 5. LaTeX výstupy a testy
 
@@ -239,11 +254,10 @@ statisticky shodné, nikoli však bitově identické. Kvůli dokumentaci seedu
 nebyl spouštěn nový MCMC běh; stávající výsledky M5 i citlivostního odhadu
 M7 zůstávají platné.
 
-Doplňková kontrola zamítnutých kandidátů (`Dynare/diagnose_bk_rejections.m`,
-`results/CZ/rejected_indeterminacy.txt`) používá 1 000 náhodných návrhů
-z proposal rozdělení se seedem **42**; nejde o seed MCMC řetězců. Meze
-kandidátů určuje Dynare `prior_bounds(bayestopt_, options_.prior_trunc)`
-s `prior_trunc = 1e-10`, nikoli nominální `p3/p4`.
+Dynare 6.0 nativně neukládá návratové kódy `info(1)` jednotlivých MCMC
+návrhů, proto v repozitáři není uveden rozpad zamítnutí podle důvodu.
+Současné šablony a výsledky této specifikaci odpovídají, proto není nutný
+nový MCMC běh.
 
 ### Modelové momenty — DOPLNIT
 

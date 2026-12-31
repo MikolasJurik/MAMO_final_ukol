@@ -4,7 +4,6 @@ Projekt: NK_CGG99 — srovnání ČR a eurozóny (vzorek 2001Q1–2012Q4)
 Zdroje: results/CZ/latex/odhad_cr_diagnostika.tex,
         results/CZ/posterior_summary.csv,
         results/CZ/m5_convergence_check.txt,
-        results/CZ/rejected_indeterminacy.txt,
         results/robustness/fix_sigma_e_vs_final_parameters.csv
 ====================================================================
 
@@ -65,11 +64,9 @@ Body na slide:
   - Max split R-hat: 1,0222 (limit 1,10)
   - Min ESS (celkem): 233,2 (limit 50)
   - Nefinitní posteriorní statistiky: 0
-- Doplňková kontrola zamítnutých kandidátů (1 000 návrhů,
-  prior_bounds, seed 42):
-  - 194 mimo prior_bounds | 806 uvnitř
-  - 657 validních | 0 klasická indeterminacy info(1)=4
-  - 149 interních výjimek solveru (try/catch artefakt, ne info(1)=4)
+- Limity: běžící průměry lambda/phi_pi se do konce plně nesblížily
+  (ESS 233 a 259); BG momenty po skoku kolem 7 500 stále driftují;
+  sigma_e posterior u spodní hranice 0,114
 - Doporučený vizuál: brooks_gelman_multivariate.pdf (příp. trace_plots.pdf)
 
 Mluvený text:
@@ -79,10 +76,10 @@ dvaceti tisících iteracích s dvacetiprocentním burn-inem. Nebylo nutné
 použít žádný předem dohodnutý fallback. Všechny konvergenční testy
 dopadly jako PASS: míry přijetí jsou kolem 34 a 31 procent, Geweke
 označil jen jeden ze šestnácti párů, split R-hat je maximálně 1,022
-a minimální efektivní velikost vzorku je 233. Na grafu Brooks–Gelmanovy
-diagnostiky je vidět rychlé sblížení obou řetězců. V doplňkové
-kontrole tisíce náhodných návrhů v podpoře priorů se neobjevila žádná
-klasická indeterminacy.“
+a minimální efektivní velikost vzorku je 233. Diagnostiky
+nenaznačují selhání konvergence; lambda a phi_pi se ale míchají
+pomaleji, proto interpretujeme hlavně intervaly. U sigma_e zůstává
+opatrnost kvůli ostré spodní hraně posterioru.“
 
 --------------------------------------------------------------------
 SLIDE 3 — Posteriorní výsledky ČR a Taylorův princip (~1:15)
@@ -95,15 +92,24 @@ Body na slide:
   - phi_pi  = 1,0278  (0,6790; 1,2891)  — Taylorův princip? NEJASNÉ
   - phi_y   = 0,7214  (0,2487; 1,1768)
   - sd_demand = 0,6212 | sd_supply = 0,3645 | sd_monetary = 0,3261
+- ~55 % draws phi_pi > 1 (řetězce 60 % a 50 %), mód 0,699 < 1; posterior blízko BK hranice
 - Klíčový závěr pro ČR:
   - Bodový odhad phi_pi je těsně nad 1, ale 90 % HPD interval
     (0,68–1,29) obsahuje hodnotu 1 -> z dat nelze jednoznačně
     potvrdit splnění Taylorova principu.
+  - K tomu se přidává blízkost posterioru k hranici determinace
+    (mód 0,699 < 1; ~55 % draws phi_pi > 1).
 - Poznámka k robustnosti a mezím:
-  - Horní meze inv_gamma_pdf jsou v Dynare 6 měkké (D13).
+  - Tým schválil zobecněné priory podle D13: u gamma/inv-gamma je p3 dolní
+    posun nosiče a horní hodnoty jsou referenční, pravý ocas je volný.
   - Citlivostní odhad s fixním sigma_e = 6,25 (M7, nikoli finální):
-    lambda = 0,0199, phi_pi = 1,0694, phi_y = 1,6798,
-    sd_demand = 5,6941 (nad nominální mezí 3,00 kvůli D13).
+    lambda = 0,0199, phi_pi = 1,0694, phi_y = 1,6798 (max 3,5750),
+    sd_demand = 5,6941 (všechny draws nad ref. 3,00; přípustné v rámci
+    schváleného volného pravého ocasu, D13).
+  - Fixní sigma_e = 6,25 je daty silně odmítnuto: MHM log hustota
+    -220,6542 (M5) vs. -292,4685 (fixní), rozdíl -71,81 log bodu
+    (Laplace -217,9123 vs. -291,2318, rozdíl -73,32); jde o stress test,
+    nikoli potvrzení robustnosti nebo fallback.
 - Doporučený vizuál: posterior_cr.tex + prior_posterior.pdf
 
 Mluvený text:
@@ -113,13 +119,18 @@ IS křivky na reálnou sazbu sigma_e 0,16 oproti původní kalibraci
 6,25. Vyhlazování úrokové sazby je vysoké, rho_r vychází kolem 0,90.
 Pro naši výzkumnou otázku je klíčový parametr phi_pi: jeho průměr je
 1,03, ale devadesátiprocentní HPD interval sahá od 0,68 do 1,29 a
-tedy zahrnuje jedničku. Z českých dat proto nemůžeme jednoznačně
-potvrdit splnění Taylorova principu. U inverzních gama rozdělení
-připomínáme, že horní meze jsou v Dynare 6 měkké. V citlivostní
-kontrole s fixním sigma_e rovným 6,25 vychází podobná phi_pi kolem
-1,07, ale směrodatná odchylka poptávkového šoku roste na 5,69 — proto
-tuto variantu bereme jen jako kontrolu robustnosti, ne jako finální
-odhad. Nyní předávám slovo na srovnání s eurozónou.“
+tedy zahrnuje jedničku. Mód phi_pi je přitom 0,699, tedy pod 1, a jen
+zhruba 55 procent draws má phi_pi větší než 1. Posterior leží blízko
+hranice determinace, proto Taylorův princip nemůžeme potvrdit; závěr je
+ještě opatrnější. Připomínáme, že podle schválené
+specifikace D13 používají gamma a inv-gamma priory zobecněné rozdělení s
+volným pravým ocasem; horní hodnoty z tabulky jsou proto referenční.
+V citlivostní kontrole s fixním sigma_e rovným 6,25 vychází podobná phi_pi kolem
+1,07, ale směrodatná odchylka poptávkového šoku roste na 5,69 a log
+marginální hustota je zhruba o 72 log bodu nižší než u M5. Fixní
+sigma_e = 6,25 je proto daty silně odmítnuto; tuto variantu bereme jen
+jako stress test citlivosti, ne jako potvrzení robustnosti ani fallback.
+Nyní předávám slovo na srovnání s eurozónou.“
 
 --------------------------------------------------------------------
 POZNÁMKA PRO OSOBU 4 (INTEGRACE DO DECKU)

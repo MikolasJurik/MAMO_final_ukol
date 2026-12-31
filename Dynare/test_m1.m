@@ -118,13 +118,19 @@ audit_txt = fileread(fullfile(root, 'Dynare', 'AUDIT.md'));
 audit_tokens = {
     'x', 'i', 'pi', 'interest', 'inflation', 'inflationq', 'outputgap', ...
     'demand_', 'inflation_', 'interest_', '(6.1)', '(6.2)', ...
-    '2.0443', '0.3528', 'priors', 'sigma = -6.25'
+    '2.0443', '0.3528', 'priors', 'sigma = -6.25', ...
+    'D13', 'schválené specifikace', 'zobecněných', 'volný pravý ocas'
 };
 for k = 1:numel(audit_tokens)
     if isempty(strfind(audit_txt, audit_tokens{k}))
         fprintf('FAIL: AUDIT.md neobsahuje "%s"\n', audit_tokens{k});
         failures = failures + 1;
     end
+end
+if ~isempty(strfind(audit_txt, 'nominální horní mez')) || ...
+        ~isempty(strfind(audit_txt, 'Dynare neumí vynutit'))
+    fprintf('FAIL: AUDIT.md obsahuje starou nepravdivou formulaci D13\n');
+    failures = failures + 1;
 end
 
 % 6) CGG99_calibrated.mod: rovnice beze zmeny, bez load policy_param.mat,
@@ -299,7 +305,7 @@ if fid < 0
     fprintf('FAIL: nelze otevrit irfs.csv\n');
     failures = failures + 1;
 else
-    nlines = 0; max_abs_irf = 0; bad_irf = 0; max_irf_diff = 0;
+    nlines = 0; max_abs_irf = 0; bad_irf = 0; max_irf_diff = 0; cal_interest_t1 = NaN;
     header = fgetl(fid);
     if ~strcmp(strtrim(header), 'shock,variable,period,response')
         fprintf('FAIL: neocekavana hlavicka irfs.csv\n');
@@ -316,6 +322,9 @@ else
         val = str2double(parts{4});
         if ~isfinite(val), bad_irf = bad_irf + 1; end
         max_abs_irf = max(max_abs_irf, abs(val));
+        if strcmp(sh, 'interest_') && strcmp(vn, 'interest') && per == 1
+            cal_interest_t1 = val;
+        end
         % Plna kontrola shody s oo_.irfs / stderr (D18)
         idx_e = find(strcmp(exo_names, sh), 1);
         fname = [vn '_' sh];
@@ -343,6 +352,12 @@ else
     end
     if max_irf_diff > 1e-12
         fprintf('FAIL: kalibrovane irfs.csv nesedi s oo_.irfs / stderr (maxdiff=%.3g)\n', max_irf_diff);
+        failures = failures + 1;
+    end
+    % Znamkova kotva (Z3): ocekavana zaporna reakce sazby v t=1 na restriktivni
+    % monetarni sok (endogenni reakce pravidla prevazi primy sok +1).
+    if ~isfinite(cal_interest_t1) || abs(cal_interest_t1 - (-0.43485235454892784)) > 1e-8
+        fprintf('FAIL: kalibrovana reakce interest v t=1 (%.10g) neodpovida ocekavane zaporne hodnote (Z3)\n', cal_interest_t1);
         failures = failures + 1;
     end
     % bk_check.txt musi uvadet maximum stejne jako exportovane jednotkove IRF.

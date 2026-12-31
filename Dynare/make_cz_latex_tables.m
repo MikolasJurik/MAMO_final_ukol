@@ -52,7 +52,7 @@ fprintf(fid, '\\label{tab:priors-cr}\n');
 fprintf(fid, '\\small\n');
 fprintf(fid, '\\begin{tabular}{l p{4.3cm} l c c c}\n');
 fprintf(fid, '\\hline\n');
-fprintf(fid, '\\textbf{Parametr} & \\textbf{Význam} & \\textbf{Rozdělení} & \\textbf{Průměr} & \\textbf{SD} & \\textbf{Nominální meze} \\\\\n');
+fprintf(fid, '\\textbf{Parametr} & \\textbf{Význam} & \\textbf{Rozdělení} & \\textbf{Průměr} & \\textbf{SD} & \\textbf{Dolní / horní ref.} \\\\\n');
 fprintf(fid, '\\hline\n');
 for k = 1:numel(pnames)
     nm = strtrim(pnames{k});
@@ -67,7 +67,7 @@ end
 fprintf(fid, '\\hline\n');
 fprintf(fid, '\\end{tabular}\n');
 fprintf(fid, '\\par\\smallskip\n');
-fprintf(fid, '\\parbox{0.92\\textwidth}{\\footnotesize Pozn.: Stejná prior rozdělení se používají i pro eurozónu. Parametr $\\phi_\\pi$ se záměrně neomezuje zdola hodnotou 1, aby bylo možné testovat Taylorův princip, nikoli jej předem vynucovat. Horní meze u inverzních gama rozdělení nejsou v Dynare 6 tvrdou podporou (D13); jsou proto uvedeny jako nominální/informační.}\n');
+fprintf(fid, '\\parbox{0.92\\textwidth}{\\footnotesize Pozn.: Stejná prior rozdělení se používají i pro eurozónu. Parametr $\\phi_\\pi$ se záměrně neomezuje zdola hodnotou 1, aby bylo možné testovat Taylorův princip, nikoli jej předem vynucovat. Podle schválené specifikace D13 jsou použity zobecněné priory: u gamma a inv-gamma je dolní hodnota posunem nosiče (\\texttt{p3}) a horní hodnota je pouze referenční, pravý ocas je volný. U beta je uvedený interval skutečnou podporou rozdělení. Střední hodnoty a SD odpovídají zadaným hodnotám.}\n');
 fprintf(fid, '\\end{table}\n');
 fclose(fid);
 
@@ -103,22 +103,14 @@ fclose(fid);
 % --- Tabulka diagnostiky ---
 conv_txt = fileread(fullfile(cz_dir, 'm5_convergence_check.txt'));
 sum_txt = fileread(fullfile(cz_dir, 'm5_summary.txt'));
-rej_txt = fileread(fullfile(cz_dir, 'rejected_indeterminacy.txt'));
 
 acc = regexp(sum_txt, 'Acceptance ratio \(chain 1\.\.n\):\s*([0-9.]+)\s+([0-9.]+)', 'tokens', 'once');
 geweke_tok = regexp(conv_txt, 'Geweke problematic pairs:\s*([0-9]+)/([0-9]+)\s*\(([0-9.]+)%\)', 'tokens', 'once');
 rhat = regexp(conv_txt, 'Split R-hat max:\s*([0-9.]+)', 'tokens', 'once');
 ess = regexp(conv_txt, 'ESS min \(total\):\s*([0-9.]+)', 'tokens', 'once');
-rej_out = regexp(rej_txt, 'Mimo meze prior_bounds:\s*([0-9]+)\s*\(([0-9.]+)\s*%\)', 'tokens', 'once');
-rej_in = regexp(rej_txt, 'Uvnitr mezi prior_bounds:\s*([0-9]+)', 'tokens', 'once');
-rej_valid = regexp(rej_txt, 'Validni \(info\(1\)=0\):\s*([0-9]+)', 'tokens', 'once');
-rej_bk = regexp(rej_txt, 'Zamitnuto kvuli BK / indeterminacy \(info\(1\)=4\):\s*([0-9]+)', 'tokens', 'once');
-rej_other = regexp(rej_txt, 'Jine nenulove info / chyba:\s*([0-9]+)', 'tokens', 'once');
 
-if isempty(acc) || isempty(geweke_tok) || isempty(rhat) || isempty(ess) || ...
-        isempty(rej_out) || isempty(rej_in) || isempty(rej_valid) || ...
-        isempty(rej_bk) || isempty(rej_other)
-    error('Nepodarilo se parsovat diagnosticke soubory v results/CZ.');
+if isempty(acc) || isempty(geweke_tok) || isempty(rhat) || isempty(ess)
+    error('Nepodarilo se parsovat konvergencni soubory v results/CZ.');
 end
 
 pct_tex = '\,\%';
@@ -126,7 +118,7 @@ fid = fopen(fullfile(out_dir, 'diagnostika_cr.tex'), 'w');
 fprintf(fid, '%% Automaticky generovano: Dynare/make_cz_latex_tables.m\n');
 fprintf(fid, '\\begin{table}[htbp]\n');
 fprintf(fid, '\\centering\n');
-fprintf(fid, '\\caption{Konvergenční diagnostika a zamítnutí kandidáti MCMC odhadu ČR.}\n');
+fprintf(fid, '\\caption{Konvergenční diagnostika MCMC odhadu ČR.}\n');
 fprintf(fid, '\\label{tab:diagnostika-cr}\n');
 fprintf(fid, '\\small\n');
 fprintf(fid, '\\begin{tabular}{l r}\n');
@@ -137,15 +129,10 @@ fprintf(fid, 'Acceptance ratio (blok 1; blok 2) & %s; %s \\\\\n', fmt_cz(str2dou
 fprintf(fid, 'Gewekeho problematické páry & %s/%s (%s%s) \\\\\n', geweke_tok{1}, geweke_tok{2}, fmt_cz(str2double(geweke_tok{3}), 2), pct_tex);
 fprintf(fid, 'Maximum split $\\hat R$ & %s \\\\\n', fmt_cz(str2double(rhat{1}), 4));
 fprintf(fid, 'Minimum ESS (celkem) & %s \\\\\n', fmt_cz(str2double(ess{1}), 1));
-fprintf(fid, 'Kandidáti mimo meze priorů & %s/%s (%s%s) \\\\\n', rej_out{1}, num2str(str2double(rej_in{1}) + str2double(rej_out{1}), '%d'), fmt_cz(str2double(rej_out{2}), 1), pct_tex);
-fprintf(fid, 'Kandidáti v mezích priorů & %s \\\\\n', rej_in{1});
-fprintf(fid, 'Validní řešení ($\\texttt{info}(1)=0$) & %s \\\\\n', rej_valid{1});
-fprintf(fid, 'Zamítnuto pro BK / indeterminacy ($\\texttt{info}(1)=4$) & %s \\\\\n', rej_bk{1});
-fprintf(fid, 'Jiné nenulové $\\texttt{info}$ / chyba solveru & %s \\\\\n', rej_other{1});
 fprintf(fid, '\\hline\n');
 fprintf(fid, '\\end{tabular}\n');
 fprintf(fid, '\\par\\smallskip\n');
-fprintf(fid, '\\parbox{0.92\\textwidth}{\\footnotesize Pozn.: Diagnostika odpovídá odhadu M5 s 20\\,000 iteracemi na blok a dropem 0,2. Zamítnutí pro BK/indeterminacy ($\\texttt{info}(1)=4$) jsou oddělena od ostatních nenulových $\\texttt{info}$ kódů; %s případů jsou interní chyby solveru, nikoli klasická indeterminacy. Meze priorů odpovídají Dynare \\texttt{prior\\_bounds(bayestopt\\_, options\\_.prior\\_trunc)}; nominální meze \\texttt{p3/p4} nejsou pro gamma a inv-gamma tvrdé. Podrobnosti jsou v \\texttt{results/CZ/rejected\\_indeterminacy.txt}.}\n', rej_other{1});
+fprintf(fid, '\\parbox{0.92\\textwidth}{\\footnotesize Pozn.: Diagnostika odpovídá odhadu M5 s 20\\,000 iteracemi na blok a dropem 0,2. Dynare 6.0 nativně neukládá návratové kódy $\\texttt{info}(1)$ jednotlivých MCMC návrhů, proto tabulka neobsahuje rozpad zamítnutí podle důvodu. Podle schválené specifikace D13 jsou priory zobecněné: u gamma/inv-gamma je \\texttt{p3} posunem nosiče, horní hodnota je pouze referenční a pravý ocas je volný.}\n');
 fprintf(fid, '\\end{table}\n');
 fclose(fid);
 

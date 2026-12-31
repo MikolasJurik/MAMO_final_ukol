@@ -55,9 +55,7 @@ Z kořene repozitáře se postupuje v tomto pořadí:
   \item Volitelný krátký test M4: \texttt{run\_estimation.m}.
   \item Finální odhad M5 ČR: \texttt{run\_estimation.m} v režimu\\
         \texttt{final}, následně \texttt{analyze\_m5.m},\\
-        \texttt{plot\_brooks\_gelman.m} (grafy Brooks--Gelman) a
-        \texttt{diagnose\_bk\_rejections.m} (zamítnutí kandidáti podle
-        \texttt{prior\_bounds}).
+        \texttt{plot\_brooks\_gelman.m} (grafy Brooks--Gelman).
   \item Historická dekompozice M6:\\
         \texttt{run\_shock\_decomposition.m},\\
         \texttt{plot\_hist\_decomposition\_cz}.
@@ -70,7 +68,10 @@ Z kořene repozitáře se postupuje v tomto pořadí:
   \item Normalizace IRF (D18): exportované \texttt{irfs.csv} jsou
         jednotkové šoky (dělení \texttt{stderr} daného šoku; Dynare vrací
         1-SD IRF); tabulka \texttt{peaks\_sdshock.csv} je jednotkový IRF
-        $\times$ posteriorní průměr SD.
+        $\times$ posteriorní průměr SD. U kalibrované/nohybrid IRF je
+        v t=1 reakce sazby na monetární šok záporná (endogenní reakce
+        pravidla, AUDIT 6.3); škálování na +25 bp se týká jen
+        odhadovaných IRF s kladnou počáteční reakcí sazby.
   \item LaTeXové tabulky: \texttt{make\_cz\_latex\_tables.m};\\
         testovací překlad wrapperů v \texttt{results/CZ/latex/}.
 \end{enumerate}
@@ -87,10 +88,10 @@ tomu odpovídá generátor \texttt{state}. MCMC řetězce ve dvou blocích
 startovaly ze stavů odpovídajících seedům 1 a 3 (Dynare 6 při inicializaci
 přepisuje hodnotu seedu na právě zvolený seed, takže druhý blok startoval
 ze seedu $1+2=3$); přesná reprodukce draws je vázaná na prostředí
-GNU Octave 8.4.0 + Dynare 6.0 (D17). Doplňková kontrola zamítnutých
-kandidátů používala seed 42 a meze určené funkcí Dynare
-\texttt{prior\_bounds} s \texttt{options\_.prior\_trunc} (nominální
-\texttt{p3/p4} nejsou pro gamma a inv-gamma tvrdou mezí).
+GNU Octave 8.4.0 + Dynare 6.0 (D17). Dynare kódy \texttt{info(1)} jednotlivých návrhů neukládá, proto se
+rozpad zamítnutí podle důvodu neuvádí. Podle schválené
+specifikace D13 jsou priory zobecněné: u gamma/inv-gamma je horní hodnota
+pouze referenční a pravý ocas je volný.
 
 Pro modelové momenty se podle \texttt{PLAN.md} části 11.1 počítají
 nepodmíněné simulace při posteriorních průměrech; počet replikací a použitý

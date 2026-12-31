@@ -137,6 +137,14 @@ for k = 1:numel(fns)
         nfail = nfail + 1;
     end
 end
+priors_txt = fileread(fullfile(root, 'results', 'CZ', 'latex', 'priors_cr.tex'));
+if ~isempty(strfind(priors_txt, 'Nominální meze')) || ...
+        isempty(strfind(priors_txt, 'Dolní / horní ref.')) || ...
+        isempty(strfind(priors_txt, 'Podle schválené specifikace D13')) || ...
+        isempty(strfind(priors_txt, 'horní hodnota je pouze referenční'))
+    fprintf('FAIL: priors_cr.tex nema schvalenou specifikaci D13\n');
+    nfail = nfail + 1;
+end
 if nfail == 0
     fprintf('OK: priors_cr.tex odpovida estimated_params v .mod\n');
 end
@@ -146,7 +154,6 @@ end
 function nfail = test_diagnostics_table(root)
 nfail = 0;
 conv_txt = fileread(fullfile(root, 'results', 'CZ', 'm5_convergence_check.txt'));
-rej_txt = fileread(fullfile(root, 'results', 'CZ', 'rejected_indeterminacy.txt'));
 if isempty(strfind(conv_txt, 'OVERALL: PASS'))
     fprintf('FAIL: m5_convergence_check.txt neni PASS\n');
     nfail = nfail + 1;
@@ -157,22 +164,12 @@ acc = regexp(conv_txt, 'Acceptance ratios:\s*([0-9.]+)\s+([0-9.]+)', 'tokens', '
 gw = regexp(conv_txt, 'Geweke problematic pairs:\s*([0-9]+)/([0-9]+)\s*\(([0-9.]+)%\)', 'tokens', 'once');
 rh = regexp(conv_txt, 'Split R-hat max:\s*([0-9.]+)', 'tokens', 'once');
 es = regexp(conv_txt, 'ESS min \(total\):\s*([0-9.]+)', 'tokens', 'once');
-rej_out = regexp(rej_txt, 'Mimo meze prior_bounds:\s*([0-9]+)\s*\(([0-9.]+)\s*%\)', 'tokens', 'once');
-rej_in = regexp(rej_txt, 'Uvnitr mezi prior_bounds:\s*([0-9]+)', 'tokens', 'once');
-rej_val = regexp(rej_txt, 'Validni \(info\(1\)=0\):\s*([0-9]+)', 'tokens', 'once');
-rej_bk = regexp(rej_txt, 'Zamitnuto kvuli BK / indeterminacy \(info\(1\)=4\):\s*([0-9]+)', 'tokens', 'once');
-rej_oth = regexp(rej_txt, 'Jine nenulove info / chyba:\s*([0-9]+)', 'tokens', 'once');
 
 checks = {
     'Acceptance ratio (blok 1; blok 2)', [str2double(acc{1}), str2double(acc{2})];
     'Gewekeho problematické páry', [str2double(gw{1}), str2double(gw{2}), str2double(gw{3})];
     'Maximum split', str2double(rh{1});
-    'Minimum ESS', str2double(es{1});
-    'Kandidáti mimo meze priorů', [str2double(rej_out{1}), str2double(rej_in{1})+str2double(rej_out{1}), str2double(rej_out{2})];
-    'Kandidáti v mezích priorů', str2double(rej_in{1});
-    'Validní řešení', str2double(rej_val{1});
-    'Zamítnuto pro BK', str2double(rej_bk{1});
-    'Jiné nenulové', str2double(rej_oth{1})
+    'Minimum ESS', str2double(es{1})
 };
 for k = 1:size(checks, 1)
     cellv = get_table_value(lines, checks{k,1});
@@ -190,9 +187,13 @@ for k = 1:size(checks, 1)
     end
 end
 diag_txt = fileread(fullfile(root, 'results', 'CZ', 'latex', 'diagnostika_cr.tex'));
-if isempty(strfind(diag_txt, 'prior\_bounds')) || ...
-        isempty(strfind(diag_txt, 'p3/p4'))
-    fprintf('FAIL: diagnostika_cr.tex neuvadi prior_bounds ani nominalni p3/p4\n');
+if isempty(strfind(diag_txt, 'Podle schválené specifikace D13')) || ...
+        isempty(strfind(diag_txt, 'horní hodnota je pouze referenční')) || ...
+        isempty(strfind(diag_txt, 'Dynare 6.0 nativně neukládá')) || ...
+        ~isempty(strfind(diag_txt, 'p4} se v hustotě neuplatní')) || ...
+        ~isempty(strfind(diag_txt, 'rejected')) || ...
+        ~isempty(strfind(diag_txt, '149'))
+    fprintf('FAIL: diagnostika_cr.tex nema spravnou poznamku D13 nebo obsahuje odstranenou diagnostiku\n');
     nfail = nfail + 1;
 end
 if nfail == 0
@@ -357,6 +358,29 @@ for k = 1:size(sens_checks,1)
         nfail = nfail + 1;
     end
 end
+if isempty(strfind(tex, '292{,}4685')) || ...
+        isempty(strfind(tex, '71{,}81')) || ...
+        isempty(strfind(tex, '73{,}32')) || ...
+        isempty(strfind(tex, 'stress test')) || ...
+        isempty(strfind(tex, '3,5750'))
+    fprintf('FAIL: text nema srovnani log marginalni hustoty pro fix_sigma_e\n');
+    nfail = nfail + 1;
+end
+tex_flat = regexprep(tex, '\s+', ' ');
+if isempty(strfind(tex_flat, 'silné napětí')) || ...
+        isempty(strfind(tex_flat, 'selhání odhadu')) || ...
+        isempty(strfind(tex_flat, 'hranice determinace')) || ...
+        isempty(strfind(tex_flat, '0,6986')) || ...
+        isempty(strfind(tex_flat, '54,9')) || ...
+        isempty(strfind(tex_flat, '0,114'))
+    fprintf('FAIL: text nema interpretaci sigma_e / BK hranice determinace\n');
+    nfail = nfail + 1;
+end
+if ~isempty(strfind(tex_flat, 'chybou K1')) || ...
+        ~isempty(strfind(tex_flat, '1,1971'))
+    fprintf('FAIL: text obsahuje zakazane tvrzeni o K1 nebo neoverene 1,1971\n');
+    nfail = nfail + 1;
+end
 if nfail == 0
     fprintf('OK: textove hodnoty a nastaveni odpovidaji zdrojum\n');
 end
@@ -393,16 +417,10 @@ if isempty(strfind(tex, 'D13')) || isempty(strfind(tex, 'D16')) || ...
     fprintf('FAIL: text nezminuje D13/D16/D17\n');
     nfail = nfail + 1;
 end
-if isempty(strfind(tex, 'nad nominální horní mez')) || ...
-        isempty(strfind(tex, '5,6941'))
-    fprintf('FAIL: text nema upozorneni na sd_demand nad nominální mezi\n');
-    nfail = nfail + 1;
-end
-rej_txt = fileread(fullfile(root, 'results', 'CZ', 'rejected_indeterminacy.txt'));
-rej_oth = regexp(rej_txt, 'Jine nenulove info / chyba:\s*([0-9]+)', 'tokens', 'once');
-if isempty(rej_oth) || isempty(strfind(tex, [rej_oth{1} ' kandidátů'])) || ...
-        isempty(strfind(tex, 'indeterminaci'))
-    fprintf('FAIL: text nema korektni rozliseni solverovych chyb\n');
+if isempty(strfind(tex, 'volného pravého ocasu')) || ...
+        isempty(strfind(tex, '5,6941')) || ...
+        ~isempty(strfind(tex, 'nad nominální horní mez'))
+    fprintf('FAIL: text nema spravne upozorneni na sd_demand a schvaleny pravy ocas\n');
     nfail = nfail + 1;
 end
 if nfail == 0
@@ -481,7 +499,7 @@ must_readme = { ...
     'Seznam souborů a výstupů pro finální ZIP', ...
     'run_calibrated.m', 'run_estimation.m', ...
     'run_shock_decomposition.m', 'run_robustness_nohybrid.m', ...
-    'plot_brooks_gelman.m', 'diagnose_bk_rejections.m', ...
+    'plot_brooks_gelman.m', 'compute_taylor_diagnostics.m', ...
     'NK_CGG99_results.mat', 'X13PATH', 'results/data/', ...
     'dynare_latex', 'dynare_graphs', 'metropolis/', ...
     'DOPLNIT – Osoba 2', ...
@@ -560,7 +578,7 @@ must_app = { ...
     'Technická replikace', 'Prostředí a software', ...
     'Extrakce parametrů pravidla', 'Pořadí replikačních kroků', ...
     'Náhodné generátory a replikace', ...
-    'plot\_brooks\_gelman.m', 'diagnose\_bk\_rejections.m', ...
+    'plot\_brooks\_gelman.m', ...
     'DOPLNIT – Osoba 2', 'DOPLNIT – Osoba 4', ...
     '\label{app:replication}'};
 for k = 1:numel(must_app)
@@ -583,6 +601,26 @@ if isempty(strfind(handover, 'replication_appendix.tex')) || ...
         isempty(strfind(handover, 'replication_appendix_standalone.tex'))
     fprintf('FAIL: README_HANDOVER.md neodkazuje na replikacni appendix\n');
     nfail = nfail + 1;
+end
+% Z-01: AUDIT/appendix/PLAN/README nesmi odkazovat na smazanou
+% diagnostiku BK zamitnuti ani uvadet jeji cisla.
+guard_docs = { ...
+    fullfile(root, 'Dynare', 'AUDIT.md'); ...
+    fullfile(latex_dir, 'replication_appendix.tex'); ...
+    fullfile(root, 'PLAN.md'); ...
+    fullfile(root, 'README_REPLICATION.md')};
+forbidden = {'149/806', 'diagnose_bk_rejections', ...
+             'diagnose\_bk\_rejections', 'rejected_indeterminacy', ...
+             'seed 42'};
+for gd = 1:numel(guard_docs)
+    gtxt = fileread(guard_docs{gd});
+    for gt = 1:numel(forbidden)
+        if ~isempty(strfind(gtxt, forbidden{gt}))
+            fprintf('FAIL: %s obsahuje zakazany odkaz "%s" (Z-01)\n', ...
+                guard_docs{gd}, forbidden{gt});
+            nfail = nfail + 1;
+        end
+    end
 end
 if nfail == 0
     fprintf('OK: README_REPLICATION.md a replikacni appendix obsahuji povinne casti\n');

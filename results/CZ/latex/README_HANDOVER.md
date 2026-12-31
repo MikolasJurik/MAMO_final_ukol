@@ -16,7 +16,7 @@ finální `paper.tex` sestavuje Osoba 4.
 | `garfield.sty` | Kopie stylu ze šablony pro samostatný překlad wrapperů. |
 | `priors_cr.tex` | Tabulka použitých prior rozdělení ČR. |
 | `posterior_cr.tex` | Tabulka posteriorních statistik ČR (M5). |
-| `diagnostika_cr.tex` | Tabulka konvergenční diagnostiky a zamítnutých kandidátů. |
+| `diagnostika_cr.tex` | Tabulka konvergenční diagnostiky M5. |
 | `figures/prior_posterior.pdf` | Prior vs. posteriorní hustoty. |
 | `figures/trace_plots.pdf` | Trace grafy MCMC. |
 | `figures/control_plots.pdf` | Kontrolní grafy průběhu MCMC. |
@@ -89,8 +89,9 @@ Výslovně označená místa k doplnění:
   `DynareRandomStreams.seed=0` (Octave generátor `state`). Inicializační
   cyklus seed mutuje, takže bloky startovaly ze seedů 1 a 3. Podrobnosti
   jsou v `README_REPLICATION.md`, D17 a v `Dynare/AUDIT.md`.
-- Měkké horní meze `inv_gamma_pdf` podle D13 a citlivostní varianta
-  s fixním `sigma_e=6.25` podle D16 jsou v sekci výslovně zmíněny.
+- Podle schválené specifikace D13 jsou priory zobecněné: u gamma/inv-gamma
+  je horní hodnota pouze referenční a pravý ocas je volný. Citlivostní
+  odhad s fixním `sigma_e=6.25` podle D16 je v sekci výslovně zmíněn.
 - Finální M5 nevyžadoval fallback; fixní `sigma_e=6.25` je pouze
   citlivostní kontrola M7, nikoli finální odhad.
 - Sekce je čistě ČR. Srovnání posteriorních intervalů ČR a EA musí doplnit

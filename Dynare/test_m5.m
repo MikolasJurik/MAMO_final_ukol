@@ -26,7 +26,7 @@ required = {
     'geweke_diagnostics.csv', ...
     'mcmc_convergence.csv', ...
     'm5_convergence_check.txt', ...
-    'rejected_indeterminacy.txt', ...
+    'taylor_diagnostics.csv', ...
     'metropolis/CGG99_estimation_mh_history_0.mat', ...
     'metropolis/CGG99_estimation_mh1_blck1.mat', ...
     'metropolis/CGG99_estimation_mh1_blck2.mat', ...
@@ -421,41 +421,21 @@ elseif numel(acc_rec) == 2
     end
 end
 
-% rejected indeterminacy soubor: format, konzistence a seed/metoda
-rind = fileread(fullfile(out_dir, 'rejected_indeterminacy.txt'));
-tok_tot = regexp(rind, 'Celkem kandidatu:\s*(\d+)', 'tokens', 'once');
-tok_out = regexp(rind, 'Mimo meze prior_bounds:\s*(\d+)\s*\(([0-9.]+)\s*%\)', 'tokens', 'once');
-tok_in = regexp(rind, 'Uvnitr mezi prior_bounds:\s*(\d+)', 'tokens', 'once');
-tok_val = regexp(rind, 'Validni \(info\(1\)=0\):\s*(\d+)', 'tokens', 'once');
-tok_bk = regexp(rind, 'Zamitnuto kvuli BK / indeterminacy \(info\(1\)=4\):\s*(\d+)', 'tokens', 'once');
-tok_oth = regexp(rind, 'Jine nenulove info / chyba:\s*(\d+)', 'tokens', 'once');
-if isempty(tok_tot) || isempty(tok_out) || isempty(tok_in) || ...
-        isempty(tok_val) || isempty(tok_bk) || isempty(tok_oth)
-    fprintf('FAIL: rejected_indeterminacy.txt nema parsovatelne pocty\n');
-    failures = failures + 1;
-else
-    n_cand_r = str2double(tok_tot{1});
-    n_out_r = str2double(tok_out{1});
-    pct_out_r = str2double(tok_out{2});
-    n_in_r = str2double(tok_in{1});
-    n_val_r = str2double(tok_val{1});
-    n_bk_r = str2double(tok_bk{1});
-    n_oth_r = str2double(tok_oth{1});
-    if n_cand_r ~= 1000 || n_out_r + n_in_r ~= n_cand_r || ...
-            n_val_r + n_bk_r + n_oth_r ~= n_in_r
-        fprintf('FAIL: rejected_indeterminacy.txt nekonzistentni pocty kandidatu\n');
+% odvozene diagnostiky (taylor_diagnostics.csv)
+td = fileread(fullfile(out_dir, 'taylor_diagnostics.csv'));
+td_tokens = {'sd_outputgap,2.053284', ...
+             'sd_real_rate_proxy,0.690545', ...
+             'sd_is_residual_sigma_e_6_25,4.386470', ...
+             'sd_is_residual_sigma_e_posterior_mean,0.377976', ...
+             'prob_phi_pi_gt_1_m5,54.943750', ...
+             'mode_phi_pi_m5,0.698600', ...
+             'bk_boundary_phi_pi_at_posterior_mean,0.948883', ...
+             'prob_phi_pi_gt_1_fix_sigma_e,60.546875'};
+for k = 1:numel(td_tokens)
+    if isempty(strfind(td, td_tokens{k}))
+        fprintf('FAIL: taylor_diagnostics.csv neobsahuje "%s"\n', td_tokens{k});
         failures = failures + 1;
     end
-    if abs(pct_out_r - 100*n_out_r/n_cand_r) > 0.06
-        fprintf('FAIL: rejected_indeterminacy.txt nekonzistentni procento mimo meze\n');
-        failures = failures + 1;
-    end
-end
-if isempty(strfind(rind, 'Podil BK zamitnutych')) || ...
-        isempty(strfind(rind, 'seed 42')) || ...
-        isempty(strfind(rind, 'prior_bounds'))
-    fprintf('FAIL: rejected_indeterminacy.txt neuvadi Podil BK, seed 42 nebo prior_bounds\n');
-    failures = failures + 1;
 end
 
 % velikost grafu

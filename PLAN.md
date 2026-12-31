@@ -316,7 +316,7 @@ varobs outputgap inflationq interest;
 
 ### Odhadované parametry a priors
 
-| Parametr | Význam | Distribuce | Průměr prioru | SD prioru | Meze |
+| Parametr | Význam | Distribuce | Průměr prioru | SD prioru | Meze (dolní podpora / horní referenční hodnota) |
 |---|---|---|---:|---:|---:|
 | `lambda` | sklon Phillipsovy křivky | gamma | 0,0244 | 0,012 | [0,001; 0,12] |
 | `sigma_e` | citlivost IS na reálnou sazbu | gamma | 6,25 | 3,00 | [0,1; 20] |
@@ -331,6 +331,7 @@ Poznámky:
 
 - `phi_pi` se záměrně neomezuje zdola jedničkou, aby bylo možné testovat Taylorův princip, nikoli ho předem vynucovat.
 - Stejná priors se použijí pro ČR i EA. Tím se zajistí srovnatelnost.
+- Podle schválené specifikace D13 jsou u gamma/inv-gamma priors hodnoty v posledním sloupci dolní mezi nosiče (`p3`) a horní referenční hodnotou; pravý ocas zůstává volný. U beta je celý interval `[0.30; 0.98]` skutečnou podporou rozdělení. Střední hodnoty a SD zůstávají podle tabulky.
 - Zdůvodnění priors: hodnoty MacroModu/CGG99, odvozená dlouhodobá reakce původního pravidla a standardní literatura ke třírovnicovému NK modelu.
 
 ### Nastavení odhadu
@@ -347,7 +348,7 @@ Poznámky:
 - `MCMC_jumping_covariance = 'hessian'`;
 - `mh_replic = 20000`, `mh_nblocks = 2`, `mh_drop = 0,2`;
 - šablona `Dynare/CGG99_estimation.mod` (kopie v `results/CZ/`);
-- priors a rovnice podle této části; horní meze `inv_gamma_pdf` jsou měkké (D13).
+- priors a rovnice podle této části; použity jsou schválené zobecněné priory podle D13.
 
 3. Pro každou ekonomiku uložit:
    - log optimization;
@@ -355,7 +356,7 @@ Poznámky:
    - prior vs. posterior grafy;
    - trace/control grafy MCMC;
    - Gewekeho diagnostiku;
-   - informace o zamítnutých draws kvůli indeterminacy.
+   - poznámku, že Dynare kódy `info(1)` jednotlivých návrhů neukládá, proto se podíl zamítnutí podle důvodu neuvádí (viz AUDIT).
 4. V paperu porovnat posteriorní intervaly ČR a EA. Rozdíl bodových odhadů bez překryvu intervalů neinterpretovat jako statisticky významný.
 
 ### Předem dohodnuté fallbacky
@@ -380,7 +381,7 @@ Pro každou ekonomiku nastav posteriorní průměry a spusť IRF.
 
 ### Normalizace šoků
 
-1. **Monetární šok:** škáluj jednotkovou IRF tak, aby počáteční reakce anualizované sazby byla **+25 bazických bodů**. Stejná normalizace pro ČR i EA.
+1. **Monetární šok:** škáluj jednotkovou IRF tak, aby počáteční reakce anualizované sazby byla **+25 bazických bodů**. Stejná normalizace pro ČR i EA. Před škálováním ověř `interest(1) > 0` pro jednotkový odhadovaný IRF; není-li splněno, škáluj exogenní monetární šok na +0.25 místo dělení zápornou reakcí sazby. Kalibrovanou a nohybrid IRF touto normalizací neškáluj (u nich je reakce sazby v t=1 záporná endogenní reakcí pravidla, viz AUDIT 6.3).
 2. **Poptávkový šok:** jeden posteriorní směrodatný šok dané ekonomiky.
 3. **Nabídkový šok:** jeden posteriorní směrodatný šok dané ekonomiky.
 
@@ -584,7 +585,7 @@ Před zabalením:
 | Chybí `policy_param.mat` | koeficienty extrahovat z `NK_CGG99_results.mat`, jak stanoví část 4 |
 | Dynare neběží v lokálním prostředí | ověřit prostředí v M1; použít MATLAB/Dynare nebo Octave/Dynare podle dostupnosti; verze zapsat do README |
 | MCMC nekonverguje | předem dohodnutý fallback v části 9: fixovat `sigma_e`, potom i `lambda` |
-| Indeterminacy při některých draws | meze priors v části 9; zaznamenat podíl zamítnutých draws |
+| Indeterminacy při některých draws | meze podle schválené specifikace priorů v části 9 (D13); podíl zamítnutí podle důvodu se neuvádí, protože Dynare kódy `info(1)` jednotlivých návrhů neukládá (viz AUDIT) |
 | Riziková prémie v 3M sazbách (2008-2009) | uvést v omezeních; momenty se sazbami centrálních bank jsou v `results/data/robustness_moments.csv` |
 | Slabá identifikace | stejné priors pro obě ekonomiky; interpretovat intervaly, ne pouze body |
 | Nedostatek času | povinné jádro jsou části 4–8 a 11.1; historická dekompozice je až po nich |

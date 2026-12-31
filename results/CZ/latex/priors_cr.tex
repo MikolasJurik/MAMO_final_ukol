@@ -6,7 +6,7 @@
 \small
 \begin{tabular}{l p{4.3cm} l c c c}
 \hline
-\textbf{Parametr} & \textbf{Význam} & \textbf{Rozdělení} & \textbf{Průměr} & \textbf{SD} & \textbf{Nominální meze} \\
+\textbf{Parametr} & \textbf{Význam} & \textbf{Rozdělení} & \textbf{Průměr} & \textbf{SD} & \textbf{Dolní / horní ref.} \\
 \hline
 $\lambda$ & sklon Phillipsovy křivky & gama & 0,0244 & 0,0120 & 0,001; 0,12 \\
 $\sigma_e$ & citlivost IS na reálnou sazbu & gama & 6,2500 & 3,0000 & 0,100; 20,00 \\
@@ -19,5 +19,5 @@ $\mathrm{sd}_{monetary}$ & SD monetárního šoku (anualizovaný) & inverzní ga
 \hline
 \end{tabular}
 \par\smallskip
-\parbox{0.92\textwidth}{\footnotesize Pozn.: Stejná prior rozdělení se používají i pro eurozónu. Parametr $\phi_\pi$ se záměrně neomezuje zdola hodnotou 1, aby bylo možné testovat Taylorův princip, nikoli jej předem vynucovat. Horní meze u inverzních gama rozdělení nejsou v Dynare 6 tvrdou podporou (D13); jsou proto uvedeny jako nominální/informační.}
+\parbox{0.92\textwidth}{\footnotesize Pozn.: Stejná prior rozdělení se používají i pro eurozónu. Parametr $\phi_\pi$ se záměrně neomezuje zdola hodnotou 1, aby bylo možné testovat Taylorův princip, nikoli jej předem vynucovat. Podle schválené specifikace D13 jsou použity zobecněné priory: u gamma a inv-gamma je dolní hodnota posunem nosiče (\texttt{p3}) a horní hodnota je pouze referenční, pravý ocas je volný. U beta je uvedený interval skutečnou podporou rozdělení. Střední hodnoty a SD odpovídají zadaným hodnotám.}
 \end{table}

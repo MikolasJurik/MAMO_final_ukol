@@ -78,19 +78,19 @@ obou řetězcích současně. Maximum split $\hat R$ je 1,0222 (limit 1,10) a
 minimum celkového ESS je 233,2 (limit 50). Všechny posteriorní statistiky
 jsou konečné. Přehled je v Tabulce~\ref{tab:diagnostika-cr}.
 
-\input{diagnostika_cr}
+Formální kontroly podle projektových prahů procházejí, řetězce se však
+míchají nerovnoměrně. Běžící průměry $\lambda$ (cca 0{,}018 a 0{,}014) a
+$\phi_\pi$ (cca 1{,}05 a 1{,}00) se do konce zachovaných draws plně
+nesblížily a celkové ESS je u $\lambda$ jen 233 a u $\phi_\pi$ 259;
+průměry proto mají Monte Carlo chybu řádově 0{,}0008 u $\lambda$
+a 0{,}012 u $\phi_\pi$ a okraje intervalů jsou méně přesné než jejich
+středy. V Brooks--Gelmanových grafech leží křivky \emph{pooled}
+a \emph{within} blízko u sebe, úroveň multivariačních momentů však po
+skoku kolem 7\,500. drawu stále mírně klesá a u $\phi_y$ momenty na
+konci řetězce rostou. Výsledky proto interpretujeme především přes
+intervaly a pravděpodobnosti.
 
-Doplňková kontrola zamítnutých kandidátů vychází z 1\,000 náhodných návrhů
-z proposal rozdělení (seed 42). Meze kandidátů odpovídají funkci Dynare
-\texttt{prior\_bounds} s nastavením \texttt{options\_.prior\_trunc}
-(= 1e-10); nominální \texttt{p3/p4} nejsou pro gamma a inv-gamma tvrdou
-mezí. Z 1\,000 návrhů leželo 194 (19,4\,\%) mimo meze
-priorů; ze 806 kandidátů v mezích bylo 657 validních
-($\texttt{info}(1)=0$). Žádný kandidát nebyl zamítnut pro klasickou
-indeterminaci ($\texttt{info}(1)=4$); u 149 kandidátů (18,5\,\%) selhal
-interní solver Dynare. Tyto chyby solveru nelze interpretovat jako
-klasickou indeterminaci, ale je třeba je uvést jako samostatnou kategorii
-neplatných řešení.
+\input{diagnostika_cr}
 
 \begin{figure}[htbp]
 \centering
@@ -139,24 +139,53 @@ neplatných řešení.
 Posteriorní statistiky odhadovaných parametrů jsou shrnuty v
 Tabulce~\ref{tab:posterior-cr}. Odhadnutý sklon Phillipsovy křivky
 $\lambda$ je 0,0159, tedy níže než prior průměr 0,0244. Parametr
-$\sigma_e$ je s posteriorním průměrem 0,1610 výrazně pod původní
-kalibrací 6,25. Vyhlazování úrokové sazby je vysoké ($\rho_r=0{,}9014$).
+$\sigma_e$ je s posteriorním průměrem 0,1610 (medián 0,1546, 90\,\% HPD
+0,1146--0,2044) výrazně pod původní kalibrací 6,25. Nejde o selhání
+odhadu ani o důsledek úzkého prioru: jde o silné napětí mezi původní
+kalibrací a českými daty v třírovnicovém uzavřeném modelu bez kurzu,
+rizikové prémie a dalších šoků. Při fixním $\sigma_e=6{,}25$ roste
+směrodatná odchylka poptávkového šoku na 5,6941 a marginální hustota je
+výrazně horší než u M5 (rozdíl MHM $-71{,}81$ log bodu; viz citlivostní
+odhad níže). Dolní podpora zobecněného gamma prioru ($\texttt{p3}=0{,}1$,
+kvantilová mez sampleru přibližně 0,114) je vlastností schválené
+specifikace D13, nikoli chybou odhadu. Vyhlazování úrokové sazby je
+vysoké ($\rho_r=0{,}9014$).
 
 Dlouhodobá reakce měnového pravidla na inflaci je odhadnuta na
 $\phi_\pi=1{,}0278$, avšak 90\,\% HPD interval je 0,6790--1,2891 a
-zahrnuje hodnotu 1. Z dat tedy nelze jednoznačně potvrdit splnění
-Taylorova principu. Dlouhodobá reakce na mezeru výstupu je
+zahrnuje hodnotu 1. Mód $\phi_\pi$ je přitom 0,6986, tedy pod 1, a podíl
+zachovaných draws s $\phi_\pi>1$ je 54,9\,\% (medián 1,0148; v řetězcích 0,60 a 0,50).
+Posteriorní rozdělení $\phi_\pi$ navíc leží blízko hranice determinace:
+při posteriorních průměrech ostatních parametrů je hranice BK podmínky
+přibližně $\phi_\pi=0{,}95$ (při $\phi_y=0{,}7214$). Z dat tedy nelze jednoznačně potvrdit splnění
+Taylorova principu; tento závěr je třeba
+prezentovat ještě opatrněji, protože část posteriorní hmoty leží pod
+hranicí determinace nebo velmi blízko ní a nelze ji podávat jako
+potvrzení Taylorova principu. Dlouhodobá reakce na mezeru výstupu je
 $\phi_y=0{,}7214$. Směrodatné odchylky strukturálních šoků jsou 0,6212
 (poptávkový), 0,3645 (nabídkový) a 0,3261 (anualizovaný monetární).
 
 \input{posterior_cr}
 
-Horní meze u inverzních gama rozdělení nejsou v Dynare 6 tvrdou podporou
-rozdělení (D13). Ve finálním M5 jsou posteriorní průměry v nominálních
-mezích, avšak při interpretaci je nutné tyto meze chápat jako měkké a
-informativní. V citlivostním odhadu s fixním $\sigma_e=6{,}25$ (D16) se
+Podle schválené specifikace D13 jsou použity zobecněné priory: u gamma a
+inv-gamma je zadaná dolní hodnota posunem nosiče, horní hodnota je pouze
+referenční a pravý ocas je volný; u beta je uvedený interval skutečnou
+podporou. Ve finálním M5 leží posteriorní průměry i draws uvnitř rozsahu z
+tabulky; žádný ze zachovaných draws nepřekračuje nominální dolní ani
+horní hodnotu tabulky (max. $\mathrm{sd}_{demand}$ 1{,}0453,
+max. $\phi_y$ 1{,}9019, max. $\phi_\pi$ 2{,}1960,
+min. $\sigma_e$ 0{,}1140). U $\sigma_e$ je levý okraj posterioru (kolem 0,16) blízko dolního
+kvantilu sampleru (0,114; $p_3=0{,}1$ je posun nosiče gamma rozdělení,
+nikoli ořez), takže odhad je citlivý na tvar prioru v levém chvostu;
+delší řetězec tuto specifikaci neřeší. V citlivostním odhadu s fixním $\sigma_e=6{,}25$ (D16) se
 posteriorní průměry změnily zejména u $\lambda$ (0,0159 vs.\ 0,0199),
 $\phi_\pi$ (1,0278 vs.\ 1,0694) a $\phi_y$ (0,7214 vs.\ 1,6798); průměr
-$\mathrm{sd}_{demand}$ vzrostl na 5,6941, tedy nad nominální horní mez
-3,00, což je důsledek měkkých mezí podle D13. Tento výsledek je proto
-prezentován pouze jako citlivostní varianta, nikoli jako finální odhad.
+$\mathrm{sd}_{demand}$ vzrostl na 5,6941 (všechny draws nad referenční
+hodnotou 3,00) a maximum $\phi_y$ je 3,5750; obojí je v rámci
+schváleného volného pravého ocasu přípustné (D13). Fixace
+$\sigma_e=6{,}25$ je přitom daty silně odmítnuta: log marginální hustota
+MHM je u M5 $-220{,}6542$ proti $-292{,}4685$ u citlivostního odhadu
+(rozdíl $-71{,}81$ log bodu; Laplace $-217{,}9123$ vs.\ $-291{,}2318$,
+rozdíl $-73{,}32$). Tento výsledek je proto prezentován pouze jako
+stress test / citlivostní varianta, nikoli jako potvrzení robustnosti
+nebo finální odhad.

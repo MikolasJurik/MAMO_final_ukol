@@ -16,7 +16,7 @@ Rozhodnutí, která doplňují nebo zpřesňují PLAN.md: co, proč a s jakým d
 | D10 | Data ČR i EA a text k nim dělá Osoba 2, kontroluje Osoba 4 | odsouhlaseno týmem |
 | D11 | HDP eurozóny v pevném složení EA12, HICP v proměnlivém složení | odsouhlaseno týmem |
 | D12 | Technické nastavení MCMC pro M4 / původní estimation-ready šablonu | platí pro M4 (archivováno jako `CGG99_estimation_m4_priorvar.mod`); finální M5 viz D14 |
-| D13 | `inv_gamma_pdf` horní meze nejsou v Dynare 6 tvrdou podporou | ponecháváme inverse gamma dle PLAN.md; dokumentujeme jako měkké meze |
+| D13 | Schválená specifikace zobecněných priorů: u gamma/inv-gamma je `p3` dolní posun nosiče a horní hodnoty jsou referenční; beta má nosič `[p3,p4]` | schváleno týmem 2026-12-30; viz sekce D13 níže |
 | D14 | Finální M5 varianta: `mode_compute=6`, `MCMC_jumping_covariance='hessian'`, `mh_replic=20000`, `mh_nblocks=2`, `mh_drop=0.2` | odsouhlaseno; výsledky v `results/CZ/` |
 | D15 | Historická šoková dekompozice ČR (M6): posteriorní průměry M5, vzorek 2001Q1–2012Q4, přímá dekompozice `outputgap`/`inflationq`; fallback `x`/`pi` s `inflationq=4*pi`, případně variance decomposition | platí; výstupy v `results/CZ/historical_decomposition/` |
 | D16 | Robustnost M7: bezhybridní kalibrace `theta=0`, `phi=0`; nový plný citlivostní odhad s fixním `sigma_e=6.25` a nastavením D14 (výstupy v `results/robustness/`); nepovinný vzorek 2019 vypuštěn | platí |
@@ -75,9 +75,17 @@ Posteriorní mód odhadu ČR leží velmi blízko hranice determinacy (jedno eig
 
 Ostatní nastavení podle PLAN.md zůstává (`mode_compute=4`, `mh_replic=20000`, `mh_nblocks=2`, `mh_drop=0.2`); krátký M4 test používá jen `mh_replic=1000`. Toto nastavení nemění model, rovnice ani priors; je technické pro inicializaci MCMC. Při M4 vyšla míra přijetí 18,4 % a 13,2 % a posteriorní průměry jsou uloženy v `results/CZ/m4_test/posterior_summary.csv`. **Finální M5 používá jiné technické nastavení podle D14.**
 
-## D13 Horní meze `inv_gamma_pdf`
+## D13 Schválená specifikace zobecněných priorů
 
-V Dynare 6.0 nejsou horní meze zadané v `estimated_params` pro `inv_gamma_pdf` (a obdobně pro gamma/`prior_bounds`) vynucené jako tvrdá podpora: `prior_bounds` vrací horní mez `Inf`, případně kvantil podle `prior_trunc`, nikoli zadané `p4`. Proto mohou posteriorní výsledky překročit nominální horní meze z tabulky v PLAN.md (např. `sd_demand > 3` ve fallback pokusech). Podle dohody ponecháváme inverse gamma podle PLAN.md a tuto skutečnost výslovně dokumentujeme jako omezení implementace; nominální meze je nutné v paperu prezentovat jako měkké/informační, nikoli jako tvrdé ohraničení. Platí stejně pro ČR i EA.
+Odhadované šablony zapisují priory ve tvaru `parametr, pdf, mean, sd, p3, p4`; pole INIT/LB/UB před tvarem rozdělení nejsou zadána (v `estim_params_` je `init=NaN`, `lb=-Inf`, `ub=+Inf`; startovní hodnoty jsou prior meany). Tým dne 2026-12-30 schválil tuto specifikaci jako definitivní:
+
+- `gamma_pdf` a `inv_gamma_pdf`: `p3` posouvá nosič (hustota `f(x-p3)` na `[p3, Inf)`), hyperparametry se počítají z `mean-p3` a `sd`, takže střední hodnota a SD prioru zůstávají zadané `p1/p2`. Pravý ocas je záměrně volný; horní hodnoty uvedené u těchto rozdělení v PLAN.md jsou referenční rozsah, nikoli tvrdá mez posterioru.
+- `beta_pdf` (`rho_r`): `p3/p4` jsou koncové body zobecněného beta rozdělení na `[0.30, 0.98]`; obě meze jsou skutečnou podporou rozdělení.
+- MCMC návrhy Dynare omezuje na kvantily `prior_bounds(bayestopt_, prior_trunc=1e-10)` (výchozí `prior_trunc`); jde o kvantilové meze použité samplerem, nikoli o dodatečné meze z PLAN.md (u `sigma_e` je dolní kvantil 0.114).
+
+Pole LB/UB před tvarem rozdělení se v Dynare používají pouze při hledání módu (před MCMC se meze přepočítají přes `prior_bounds`), proto nejsou definicí prioru. Původní znění D13 („Dynare neumí vynutit horní meze inv-gamma“) bylo věcně nesprávné a bylo tímto zněním nahrazeno. Revize nemění použitou implementaci ani výsledky: M5, `fix_sigma_e` i budoucí EA odhad odpovídají právě této schválené specifikaci, a proto **není nutný nový MCMC běh**.
+
+Důsledek pro prezentaci výsledků: netvrdíme, že draws respektují horní hodnoty gamma/inv-gamma z tabulky. Ve `fix_sigma_e` je posteriorní průměr `sd_demand` = 5,69 přípustný v rámci schváleného volného pravého ocasu (viz D16). Platí stejně pro ČR i EA.
 
 ## D14 Finální M5 odhad ČR
 
@@ -86,7 +94,7 @@ Po pilotních bězích (`mode_compute=6`, `mh_replic=2000`) byla pro finální M
 - `mode_compute=6` (`gmhmaxlik`),
 - `mh_replic=20000`, `mh_nblocks=2`, `mh_drop=0.2`,
 - `MCMC_jumping_covariance='hessian'`,
-- stejné priors a rovnice podle PLAN.md (s měkkými horními mezemi dle D13).
+- stejné priors a rovnice podle PLAN.md (schválené zobecněné priory podle D13).
 
 Použitá šablona je `Dynare/CGG99_estimation.mod` (finální verze; kopie v `results/CZ/CGG99_estimation.mod`). Původní M4 varianta je archivována jako `Dynare/CGG99_estimation_m4_priorvar.mod`. Finální běh konvergoval podle dohodnutých hranic (acceptance 0,336/0,311, split R-hat max 1,022, ESS min 233, Geweke 1/16 párů) a výsledky jsou v `results/CZ/`.
 
@@ -127,7 +135,7 @@ Proměnné `outputgap` a `inflationq` jsou v modelu endogenní pomocné proměnn
 Podle `PLAN.md` části 11.3 se počítají dvě varianty. Nepovinný rozšířený vzorek do roku 2019 byl z `PLAN.md` na pokyn zadavatele vypuštěn.
 
 1. **Baseline bez hybridních členů:** kalibrovaná kopie `Dynare/CGG99_calibrated_nohybrid.mod` s `theta=0`, `phi=0`, ostatní rovnice a kalibrace beze změny. Srovnání IRF a momentů s hybridní kalibrací (`results/calibrated/`) je v `results/robustness/hybrid_vs_nohybrid_*.csv`; BK podmínka je splněna.
-2. **Fixní `sigma_e=6.25`:** nový plný citlivostní odhad (`Dynare/CGG99_estimation_fix_sigma_e.mod`; 7 odhadovaných parametrů) s nastavením shodným s D14 (`mode_compute=6`, `MCMC_jumping_covariance='hessian'`, `mh_replic=20000`, `mh_nblocks=2`, `mh_drop=0.2`), výsledky v `results/robustness/fix_sigma_e/`. Konvergenční kontrola PASS (acceptance 0,357/0,350, split R-hat max 1,0045, ESS min 683,1, Geweke 1/14 párů). Srovnání s finálním M5 (posteriorní statistiky, IRF vrcholy při jednotkových a SD šocích) je v `results/robustness/fix_sigma_e_vs_final_*.csv`; posteriorní `sd_demand` = 5,69 překračuje nominální horní mez 3,00 (měkké meze dle D13), což je třeba v interpretaci uvést. Normalizace IRF: jednotkové šoky; doplňkově posteriorní SD šoky (upřesněno v D18). Grafy a handover v `results/robustness/`.
+2. **Fixní `sigma_e=6.25`:** nový plný citlivostní odhad (`Dynare/CGG99_estimation_fix_sigma_e.mod`; 7 odhadovaných parametrů) s nastavením shodným s D14 (`mode_compute=6`, `MCMC_jumping_covariance='hessian'`, `mh_replic=20000`, `mh_nblocks=2`, `mh_drop=0.2`), výsledky v `results/robustness/fix_sigma_e/`. Konvergenční kontrola PASS (acceptance 0,357/0,350, split R-hat max 1,0045, ESS min 683,1, Geweke 1/14 párů). Srovnání s finálním M5 (posteriorní statistiky, IRF vrcholy při jednotkových a SD šocích) je v `results/robustness/fix_sigma_e_vs_final_*.csv`; posteriorní `sd_demand` = 5,69 je přípustný v rámci schváleného volného pravého ocasu zobecněného inv-gamma prioru (D13), což je třeba v interpretaci uvést jako vlastnost zvolené specifikace. Normalizace IRF: jednotkové šoky; doplňkově posteriorní SD šoky (upřesněno v D18). Grafy a handover v `results/robustness/`.
 
 ## D17 Náhodný generátor a seed při odhadech
 

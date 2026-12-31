@@ -67,11 +67,28 @@ Hlavní srovnání (posteriorní průměry):
 | `sd_supply` | 0,3645 | 0,3617 |
 | `sd_monetary` | 0,3261 | 0,4139 |
 
-Poznámka: posteriorní průměr `sd_demand` v citlivostním odhadu překračuje
-nominální horní mez 3,00 z PLAN.md; jde o důsledek měkkých horních mezí
-`inv_gamma_pdf` v Dynare 6 (viz `DECISIONS.md` D13). Výsledek je proto
-třeba prezentovat jako citlivostní variantu s touto výhradou, nikoli jako
-finální odhad.
+Poznámka: posteriorní průměr `sd_demand` = 5,6941 (všechny draws nad
+referenční hodnotou 3,00) a maximum `phi_y` = 3,5750 jsou v rámci
+schváleného zobecněného inv-gamma prioru (pro `sd_demand`) a gamma
+prioru (pro `phi_y`) s volným pravým ocasem (viz `DECISIONS.md` D13)
+přípustné; nejde o porušení definice prioru. Fixní kalibrace
+`sigma_e = 6,25` je však daty silně odmítnuta: log marginální hustota MHM
+je u M5 −220,6542 proti −292,4685 u citlivostního odhadu, tj. rozdíl
+−71,81 log bodu (Bayesův faktor ≈ 10^31); Laplace dává −217,9123 vs.
+−291,2318, tj. rozdíl −73,32 log bodu. Výsledek je proto třeba
+prezentovat jako stress test / citlivostní variantu s touto výhradou,
+nikoli jako potvrzení robustnosti nebo fallback.
+
+Silné napětí u `sigma_e` (posterior M5 0,1610 vs. původní kalibrace 6,25)
+je třeba interpretovat jako rozpor dat s třírovnicovým uzavřeným modelem
+a původní kalibrací, nikoli jako selhání odhadu. Dolní podpora
+zobecněného gamma prioru (`p3 = 0,1`) a kvantilová mez sampleru přibližně
+0,114 jsou vlastností schválené D13, nikoli chybou. Odvozené diagnostiky
+(silné reziduum IS při `sigma_e = 6,25`, podíl draws s `phi_pi > 1` a BK
+hranice) jsou v `results/CZ/taylor_diagnostics.csv`; generuje je skript
+`Dynare/compute_taylor_diagnostics.m`. Podíl draws M5 s `phi_pi > 1` je
+54,94 %, mód `phi_pi` je 0,6986 a posterior leží blízko BK hranice
+determinace, proto Taylorův princip nelze prezentovat jako potvrzený.
 
 ## Reprodukce
 
@@ -102,3 +119,11 @@ nohybrid, finální M5 i citlivostní `fix_sigma_e`) představují reakce na
 `fix_sigma_e_vs_final_peaks_sdshock.csv` je definována jako jednotkový IRF
 × posteriorní průměr SD (1-SD šok). Oprava F-01 vyžadovala pouze přepočet
 IRF a postprocessingu, nikoli nový MCMC odhad.
+
+Pozor na znaménko monetárního šoku u kalibrace/nohybrid: přes restriktivní
+šok `interest_ = +1` je odpověď `interest` v t=1 záporná (calibrated
+−0.4349; nohybrid −0.2269), protože endogenní reakce Taylorova pravidla na
+pokles output gapu a inflace převáží přímý člen šoku (viz `Dynare/AUDIT.md`
+6.3). Tyto IRF proto nelze škálovat přes počáteční reakci sazby na +25 bp
+(záporný jmenovatel by otočil znaménko celé IRF); škálování přes
+`interest(1)` se používá jen pro odhadované IRF s `interest(1) > 0`.
