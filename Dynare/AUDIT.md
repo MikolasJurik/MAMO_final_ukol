@@ -471,6 +471,19 @@ Poznámka pro M5: při `mh_replic=1000` Dynare konvergencní diagnostiku
 nepočítá (`mh_replic <= 2000`) a posteriorní mód je blízko hranice
 determinacy, takže acceptance ratio a identifikace byly před finálním
 20 000během zkontrolovány v rámci pilotů a finálního běhu podle sekce 8.
+Výstupy pilotních běhů (`results/CZ/attempts/`) nebyly archivovány;
+v repozitáři zůstaly pouze pilotní šablony v `Dynare/`
+(`CGG99_estimation_pilot_mode6_hessian.mod`,
+`CGG99_estimation_pilot_mode6_priorvar.mod`,
+`CGG99_estimation_fix_lambda.mod`) a režimy runneru v
+`Dynare/run_estimation.m`. Důvod přechodu z `mode_compute=4` na
+`mode_compute=6` viz D12: numerický Hessian v módu při
+`mode_compute=4` není pozitivně definitní (obsahuje NaN/Inf), takže
+výchozí `MCMC_jumping_covariance='hessian'` selže při inicializaci;
+proto byla po pilotních bězích (`mh_replic=2000`) schválena varianta
+`mode_compute=6` (`gmhmaxlik`) s `hessian` proposal covariance (D14).
+Kvantitativní srovnání pilotů se zpětně nevyrábí, protože jejich
+logy nejsou k dispozici.
 
 ### 7.5 Schválená specifikace zobecněných priorů (D13)
 
@@ -494,7 +507,13 @@ Finální odhad byl spuštěn podle `DECISIONS.md` D14 s nastavením
 `mode_compute=6` (`gmhmaxlik`), `mh_replic=20000`, `mh_nblocks=2`,
 `mh_drop=0.2` a `MCMC_jumping_covariance='hessian'` (šablona
 `Dynare/CGG99_estimation.mod`; kopie v `results/CZ/CGG99_estimation.mod`).
-Běh trval 38 min 6 s.
+Běh trval 38 min 6 s. Uložený mód (`results/CZ/CGG99_estimation_mode.mat`)
+má `fval=200.789361`, tedy souhlasí s finální hodnotou v
+`estimation.log`, a Hessian v módu je pozitivně definitní (min. vlastní
+číslo 11.63, žádné záporné), což je technický předpoklad použité
+`hessian` proposal covariance. Pilotní logy k volbě
+`mode_compute=6` archivovány nejsou; důvod přechodu z
+`mode_compute=4` viz sekce 7.4 a D12.
 
 Konvergenční kontrola (`results/CZ/m5_convergence_check.txt`) dopadla PASS:
 
