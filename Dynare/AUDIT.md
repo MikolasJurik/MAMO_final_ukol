@@ -543,8 +543,9 @@ mód 0.157) leží hluboko pod prior průměrem 6.25 a levý chvost naráží
 na dolní kvantil `prior_bounds` 0.114 (1% kvantil draws 0.116, 3.8 %
 draws pod 0.12). Při `p3=0.1` jde u gamma o posun nosiče, jehož
 hustota u 0.1 klesá k nule, takže tvar levého chvostu může odhad
-částečně určovat; alternativní vysvětlení je blízkost hranice
-determinace při malém `sigma_e`. Delší řetězec tuto specifikační
+částečně určovat; BK hranice na `sigma_e` nezávisí (GTP níže
+`sigma_e` neobsahuje), takže blízkost k ní malý `sigma_e`
+nevysvětluje. Delší řetězec tuto specifikační
 otázku neřeší. Posterior je z konstrukce podmíněn na BK-validní
 oblast a vrchol u `phi_pi` u 1 je třeba číst i v tomto světle;
 rozpad zamítnutí podle důvodu se neuvádí, protože Dynare kódy
@@ -574,7 +575,7 @@ BK-validní oblast), nikoli nezávislým testem z dat; podíl
 U `sigma_e` jde o silné napětí mezi původní kalibrací 6,25 a českými daty
 v třírovnicovém uzavřeném modelu: při fixním `sigma_e = 6,25` roste
 `sd_demand` na 5,6941 a log marginální hustota je výrazně horší než u M5
-(MHM rozdíl −71,81 log bodu). Dolní podpora `p3 = 0,1` a kvantilová mez
+(MHM rozdíl −71,81 log bodu, pouze orientačně — viz §10). Dolní podpora `p3 = 0,1` a kvantilová mez
 sampleru přibližně `0,114` jsou vlastností schválené D13, nikoli chybou
 odhadu.
 
@@ -656,10 +657,17 @@ Posteriorní průměr `sd_demand` = 5,69 (všechny draws nad referenční
 hodnotou 3,00) a maximum `phi_y` = 3,5750 jsou v rámci schváleného
 zobecněného inv-gamma/gamma prioru s volným pravým ocasem přípustné
 (D13); nejde tedy o porušení definice prioru. Fixní kalibrace
-`sigma_e = 6,25` je však daty silně odmítnuta: log marginální hustota MHM
-je u M5 −220,6542 proti −292,4685 u citlivostního odhadu (rozdíl −71,81
-log bodu; Bayesův faktor ≈ 10^31), Laplace dává −217,9123 vs. −291,2318
-(rozdíl −73,32 log bodu). Výsledek je proto prezentován jako stress test /
+`sigma_e = 6,25` je však daty silně odmítnuta: minus log-posterior
+v bodech vrácených optimalizací (`gmhmaxlik`) je 200,7894 (M5) proti
+278,6547 (fixní `sigma_e`), tedy rozdíl 77,87 log bodu, a ex-post reziduum
+hybridní IS křivky má směrodatnou odchylku 4,39 při `sigma_e = 6,25`
+proti 0,38 při posteriorním průměru M5 (`results/CZ/taylor_diagnostics.csv`).
+Rozdíl log marginálních hustot dle MHM (M5 −220,6542 vs. −292,4685,
+tj. −71,81 log bodu) uvádíme pouze orientačně: MHM odhad nemá
+v repozitáři kvantifikovanou Monte Carlo chybu a Laplaceova aproximace
+vychází z matice `hh = inv(PostVariance)` v hraničním bodě na hranici
+determinace (GTP = 1), proto z nich neodvozujeme číselnou hodnotu
+Bayesova faktoru. Výsledek je proto prezentován jako stress test /
 citlivostní varianta, nikoli jako potvrzení robustnosti nebo fallback.
 Normalizace IRF: exportované `irfs.csv` jsou jednotkové šoky (D18);
 `*_peaks_sdshock.csv` = jednotkový IRF × posteriorní průměr SD (1-SD šok).

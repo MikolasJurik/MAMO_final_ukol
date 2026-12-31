@@ -44,11 +44,13 @@ odhadů.
 
 Finální odhad M5 ČR byl spuštěn s nastavením podle rozhodnutí D14:
 \begin{itemize}
-  \item maximalizace posterioru metodou \texttt{mode\_compute=6}
-        (\texttt{gmhmaxlik});
-  \item proposal covariance pro MCMC je založena na Hessianu;\\
-        odpovídající volba je
-        \texttt{MCMC\_jumping\_covariance} = \texttt{'hessian'};
+  \item bod vrácený metodou \texttt{mode\_compute=6}
+        (\texttt{gmhmaxlik}) a proposal covariance podle volby
+        \texttt{MCMC\_jumping\_covariance} = \texttt{'hessian'}; uložená
+        matice \texttt{hh} je přitom inverzí odhadnuté posteriorní kovariance
+        (\texttt{inv(PostVariance)}), nikoli numerický Hessian
+        log-posterioru, a její pozitivní definitnost sama neprokazuje
+        lokální maximum;
   \item celkem 20\,000 iterací na blok ve dvou nezávislých blocích
         (\texttt{mh\_nblocks=2});
   \item drop prvních 20\,\% iterací (\texttt{mh\_drop=0{,}2}), tedy
@@ -153,8 +155,11 @@ vysoké ($\rho_r=0{,}9014$).
 
 Dlouhodobá reakce měnového pravidla na inflaci je odhadnuta na
 $\phi_\pi=1{,}0278$, avšak 90\,\% HPD interval je 0,6790--1,2891 a
-zahrnuje hodnotu 1. Mód $\phi_\pi$ je přitom 0,6986, tedy pod 1, a podíl
-zachovaných draws s $\phi_\pi>1$ je 54,9\,\% (medián 1,0148; v řetězcích 0,60 a 0,50).
+zahrnuje hodnotu 1. Bod vrácený optimalizací je přitom hraniční bod na hranici
+determinace (GTP $\approx 1$, viz níže), proto jeho souřadnici
+$\phi_\pi = 0{,}6986$ neinterpretujeme jako důkaz o Taylorově principu;
+relevantní je posteriorní rozdělení: podíl zachovaných draws s $\phi_\pi>1$
+je 54,9\,\% (medián 1,0148; v řetězcích 0,60 a 0,50).
 Posteriorní rozdělení $\phi_\pi$ navíc leží blízko hranice determinace:
 při posteriorních průměrech ostatních parametrů je hranice BK podmínky
 přibližně $\phi_\pi=0{,}95$ (při $\phi_y=0{,}7214$). Zobecněný
@@ -188,9 +193,13 @@ $\phi_\pi$ (1,0278 vs.\ 1,0694) a $\phi_y$ (0,7214 vs.\ 1,6798); průměr
 $\mathrm{sd}_{demand}$ vzrostl na 5,6941 (všechny draws nad referenční
 hodnotou 3,00) a maximum $\phi_y$ je 3,5750; obojí je v rámci
 schváleného volného pravého ocasu přípustné (D13). Fixace
-$\sigma_e=6{,}25$ je přitom daty silně odmítnuta: log marginální hustota
-MHM je u M5 $-220{,}6542$ proti $-292{,}4685$ u citlivostního odhadu
-(rozdíl $-71{,}81$ log bodu; Laplace $-217{,}9123$ vs.\ $-291{,}2318$,
-rozdíl $-73{,}32$). Tento výsledek je proto prezentován pouze jako
+$\sigma_e=6{,}25$ je přitom daty silně odmítnuta: minus log-posterior
+v bodech vrácených optimalizací je $200{,}79$ (M5) proti $278{,}65$
+u citlivostního odhadu a ex-post reziduum hybridní IS křivky má
+směrodatnou odchylku $4{,}39$ při $\sigma_e=6{,}25$ proti $0{,}38$
+při posteriorním průměru M5. Rozdíl log marginálních hustot dle MHM
+($-71{,}81$ log bodu) uvádíme pouze orientačně; Laplaceovu aproximaci
+z matice \texttt{hh} nepoužíváme jako důkaz, protože bod optimalizace
+leží na hranici determinace. Tento výsledek je proto prezentován pouze jako
 stress test / citlivostní varianta, nikoli jako potvrzení robustnosti
 nebo finální odhad.

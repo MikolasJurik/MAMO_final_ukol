@@ -72,10 +72,17 @@ referenční hodnotou 3,00) a maximum `phi_y` = 3,5750 jsou v rámci
 schváleného zobecněného inv-gamma prioru (pro `sd_demand`) a gamma
 prioru (pro `phi_y`) s volným pravým ocasem (viz `DECISIONS.md` D13)
 přípustné; nejde o porušení definice prioru. Fixní kalibrace
-`sigma_e = 6,25` je však daty silně odmítnuta: log marginální hustota MHM
-je u M5 −220,6542 proti −292,4685 u citlivostního odhadu, tj. rozdíl
-−71,81 log bodu (Bayesův faktor ≈ 10^31); Laplace dává −217,9123 vs.
-−291,2318, tj. rozdíl −73,32 log bodu. Výsledek je proto třeba
+`sigma_e = 6,25` je však daty silně odmítnuta: minus log-posterior
+v bodech vrácených optimalizací (`gmhmaxlik`) je 200,7894 (M5) proti
+278,6547 (fixní `sigma_e`), tj. rozdíl 77,87 log bodu, a ex-post
+reziduum hybridní IS křivky má směrodatnou odchylku 4,39 při
+`sigma_e = 6,25` proti 0,38 při posteriorním průměru M5
+(`results/CZ/taylor_diagnostics.csv`). Rozdíl log marginálních hustot
+dle MHM (M5 −220,6542 vs. −292,4685, tj. −71,81 log bodu) uvádíme pouze
+orientačně: MHM odhad nemá kvantifikovanou Monte Carlo chybu
+a Laplaceova aproximace vychází z matice `hh = inv(PostVariance)`
+v hraničním bodě na hranici determinace (GTP = 1), proto z nich
+neodvozujeme číselnou hodnotu Bayesova faktoru. Výsledek je proto třeba
 prezentovat jako stress test / citlivostní variantu s touto výhradou,
 nikoli jako potvrzení robustnosti nebo fallback.
 
