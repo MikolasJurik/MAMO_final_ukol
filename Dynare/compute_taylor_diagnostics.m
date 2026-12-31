@@ -71,6 +71,23 @@ phi_fix = 0.48;
 bk_boundary = bk_boundary_phi_pi(lambda_post, sigma_post, rho_r_post, ...
                                  phi_y_post, beta_fix, theta_fix, phi_fix);
 
+% --- GTP (zobecneny Tayloruv princip) z M5 draws ---
+j_lam = find(strcmp(names_m5, 'lambda'), 1);
+j_py = find(strcmp(names_m5, 'phi_y'), 1);
+if isempty(j_lam) || isempty(j_py)
+    error('V M5 draws chybi lambda nebo phi_y pro vypocet GTP.');
+end
+gtp_m5 = phi_m5 + draws_m5(:, j_py) * (1 - phi_fix) * (1 - beta_fix) ...
+         ./ (4 * draws_m5(:, j_lam));
+prob_gtp_m5 = 100 * mean(gtp_m5 > 1);
+median_gtp_m5 = median(gtp_m5);
+mean_gtp_m5 = mean(gtp_m5);
+min_gtp_m5 = min(gtp_m5);
+mode_lambda = mode_value(cz_dir, 'lambda');
+mode_phi_y = mode_value(cz_dir, 'phi_y');
+gtp_mode_m5 = mode_m5 + mode_phi_y * (1 - phi_fix) * (1 - beta_fix) ...
+              / (4 * mode_lambda);
+
 % --- Zapis CSV ---
 fid = fopen(fullfile(cz_dir, 'taylor_diagnostics.csv'), 'w');
 if fid < 0
@@ -88,6 +105,11 @@ fprintf(fid, 'mode_phi_pi_m5,%.6f,posterior mode from M5 mode file\n', mode_m5);
 fprintf(fid, 'hpd90_low_phi_pi_m5,%.6f,90 percent HPD lower bound M5\n', hpd_low_m5);
 fprintf(fid, 'hpd90_high_phi_pi_m5,%.6f,90 percent HPD upper bound M5\n', hpd_high_m5);
 fprintf(fid, 'bk_boundary_phi_pi_at_posterior_mean,%.6f,minimum phi_pi for BK determinacy at M5 posterior means\n', bk_boundary);
+fprintf(fid, 'prob_gtp_gt_1_m5,%.6f,percent of kept M5 draws with GTP>1\n', prob_gtp_m5);
+fprintf(fid, 'median_gtp_m5,%.6f,median of GTP over kept M5 draws\n', median_gtp_m5);
+fprintf(fid, 'mean_gtp_m5,%.6f,mean of GTP over kept M5 draws\n', mean_gtp_m5);
+fprintf(fid, 'min_gtp_m5,%.6f,minimum of GTP over kept M5 draws\n', min_gtp_m5);
+fprintf(fid, 'gtp_mode_m5,%.6f,GTP at M5 posterior mode\n', gtp_mode_m5);
 fprintf(fid, 'prob_phi_pi_gt_1_fix_sigma_e,%.6f,percent of kept fix_sigma_e draws with phi_pi>1\n', prob_fix);
 fprintf(fid, 'median_phi_pi_fix_sigma_e,%.6f,median of kept fix_sigma_e draws\n', median_fix);
 fprintf(fid, 'mode_phi_pi_fix_sigma_e,%.6f,posterior mode from fix_sigma_e mode file\n', mode_fix);

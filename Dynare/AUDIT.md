@@ -509,9 +509,12 @@ Finální odhad byl spuštěn podle `DECISIONS.md` D14 s nastavením
 `Dynare/CGG99_estimation.mod`; kopie v `results/CZ/CGG99_estimation.mod`).
 Běh trval 38 min 6 s. Uložený mód (`results/CZ/CGG99_estimation_mode.mat`)
 má `fval=200.789361`, tedy souhlasí s finální hodnotou v
-`estimation.log`, a Hessian v módu je pozitivně definitní (min. vlastní
-číslo 11.63, žádné záporné), což je technický předpoklad použité
-`hessian` proposal covariance. Pilotní logy k volbě
+`estimation.log`, a matice `hh` uložená při `mode_compute=6` je
+pozitivně definitní (min. vlastní číslo 11.63, žádné záporné); jde
+však o inverzi odhadnuté posteriorní kovariance z `gmhmaxlik`
+(`inv(PostVariance)`), která slouží jako proposal matice pro MCMC
+a sama o sobě neprokazuje negativní definitnost skutečného Hessianu
+log-posterioru ani lokální maximum v módu. Pilotní logy k volbě
 `mode_compute=6` archivovány nejsou; důvod přechodu z
 `mode_compute=4` viz sekce 7.4 a D12.
 
@@ -560,6 +563,14 @@ Odvozené diagnostiky jsou v `results/CZ/taylor_diagnostics.csv` (skript
 determinace na posteriorním průměru vychází přibližně `phi_pi = 0,949`
 (při `phi_y = 0,7214`). Posterior `phi_pi` tedy leží blízko hranice
 determinace, což podporuje opatrnou formulaci závěru o Taylorově principu.
+Z týchž draws vychází pro zobecněný Taylorův princip
+`GTP = phi_pi + phi_y*(1-phi)*(1-beta)/(4*lambda)` (phi=0.48,
+beta=0.9913): medián 1.1056, průměr 1.1477, minimum 0.999997,
+`P(GTP > 1) = 99.997 %` (31 999/32 000); v posteriorním módu
+GTP = 0.99999, tedy doslova na hranici. GTP > 1 je podmínkou
+determinacy vynucenou při odhadu (Dynare posterior podmínuje na
+BK-validní oblast), nikoli nezávislým testem z dat; podíl
+`phi_pi > 1` (54,94 %) testuje užší podmínku přímé inflační reakce.
 U `sigma_e` jde o silné napětí mezi původní kalibrací 6,25 a českými daty
 v třírovnicovém uzavřeném modelu: při fixním `sigma_e = 6,25` roste
 `sd_demand` na 5,6941 a log marginální hustota je výrazně horší než u M5

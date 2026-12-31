@@ -10,6 +10,11 @@ mode_phi_pi_m5,0.698600,posterior mode from M5 mode file
 hpd90_low_phi_pi_m5,0.678985,90 percent HPD lower bound M5
 hpd90_high_phi_pi_m5,1.289088,90 percent HPD upper bound M5
 bk_boundary_phi_pi_at_posterior_mean,0.948883,minimum phi_pi for BK determinacy at M5 posterior means
+prob_gtp_gt_1_m5,99.996875,percent of kept M5 draws with GTP>1
+median_gtp_m5,1.105579,median of GTP over kept M5 draws
+mean_gtp_m5,1.147738,mean of GTP over kept M5 draws
+min_gtp_m5,0.999997,minimum of GTP over kept M5 draws
+gtp_mode_m5,0.999987,GTP at M5 posterior mode
 prob_phi_pi_gt_1_fix_sigma_e,60.546875,percent of kept fix_sigma_e draws with phi_pi>1
 median_phi_pi_fix_sigma_e,1.033611,median of kept fix_sigma_e draws
 mode_phi_pi_fix_sigma_e,0.893084,posterior mode from fix_sigma_e mode file
