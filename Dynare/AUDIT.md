@@ -370,7 +370,10 @@ procentních bodech / procentech dle jednotky proměnné):
 
 Úplné IRF (všech 7 proměnných, 3 šoky, 40 období) jsou v
 `results/calibrated/irfs.csv`. Monetární šok je v kalibrované simulaci
-nastaven na 1 p.b. p.a. v anualizované sazbě.
+nastaven na 1 p.b. p.a. v anualizované sazbě. Jednotka nabídkového šoku je
+čtvrtletní: `inflation_` vstupuje do rovnice pro čtvrtletní `pi`, proto
+jednotkový šok představuje přímý příspěvek 1 p.b. za čtvrtletí (před
+endogenní zpětnou vazbou asi 4 p.b. v anualizované inflaci).
 
 **Poznámka k záporné reakci sazby v t=1:** U kalibrace (a nohybrid) je přes
 restriktivní šok `interest_ = +1` odpověď `interest` v t=1 záporná
@@ -658,13 +661,19 @@ MHM log hustota −292,4685). Výstupy jsou v
 Posteriorní průměr `sd_demand` = 5,69 (všechny draws nad referenční
 hodnotou 3,00) a maximum `phi_y` = 3,5750 jsou v rámci schváleného
 zobecněného inv-gamma/gamma prioru s volným pravým ocasem přípustné
-(D13); nejde tedy o porušení definice prioru. Fixní kalibrace
+(D13); nejde tedy o porušení definice prioru. Podíl draws s hodnotou
+`phi_y` nad referenční horní hodnotou 3,00 činí 0,28 % (91 z 32 000
+zachovaných draws po odhození prvních 20 % každého řetězce). Fixní kalibrace
 `sigma_e = 6,25` je však daty silně odmítnuta: minus log-posterior
 v bodech vrácených optimalizací (`gmhmaxlik`) je 200,7894 (M5) proti
 278,6547 (fixní `sigma_e`), tedy rozdíl 77,87 log bodu, a ex-post reziduum
 hybridní IS křivky má směrodatnou odchylku 4,39 při `sigma_e = 6,25`
 proti 0,38 při posteriorním průměru M5 (`results/CZ/taylor_diagnostics.csv`).
-Rozdíl log marginálních hustot dle MHM (M5 −220,6542 vs. −292,4685,
+Poznámka k dimenzi: hodnota pro fixní `sigma_e` neobsahuje člen prioru
+`log p(sigma_e)`, zatímco hodnota M5 ano. Po doplnění členu pro
+`sigma_e = 6,25` (`log p(6,25) = -2,04`) by rozdíl činil 79,90 místo
+77,87 log bodu; závěr se tím nemění. Rozdíl log marginálních hustot dle
+MHM (M5 −220,6542 vs. −292,4685,
 tj. −71,81 log bodu) uvádíme pouze orientačně: MHM odhad nemá
 v repozitáři kvantifikovanou Monte Carlo chybu a Laplaceova aproximace
 vychází z matice `hh = inv(PostVariance)` v hraničním bodě na hranici

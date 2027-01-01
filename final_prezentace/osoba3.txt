@@ -104,7 +104,7 @@ Body na slide:
   - Tým schválil zobecněné priory podle D13: u gamma/inv-gamma je p3 dolní
     posun nosiče a horní hodnoty jsou referenční, pravý ocas je volný.
   - Citlivostní odhad s fixním sigma_e = 6,25 (M7, nikoli finální):
-    lambda = 0,0199, phi_pi = 1,0694, phi_y = 1,6798 (max 3,5750),
+    lambda = 0,0199, phi_pi = 1,0694, phi_y = 1,6798 (max 3,5750; nad 3,00 jen 0,28 % draws),
     sd_demand = 5,6941 (všechny draws nad ref. 3,00; přípustné v rámci
     schváleného volného pravého ocasu, D13).
   - Fixní sigma_e = 6,25 je daty silně odmítnuto: minus log-posterior

@@ -359,6 +359,7 @@ EA odhad (Osoba 4) startuje ze stejné šablony a stejného nastavení D14 jako 
    - trace/control grafy MCMC;
    - Gewekeho diagnostiku;
    - poznámku, že Dynare kódy `info(1)` jednotlivých návrhů neukládá, proto se podíl zamítnutí podle důvodu neuvádí (viz AUDIT).
+   - Archivovaný grafický výstup `mode_check` není povinným artefaktem M5. Pokud je `mode_check` proveden, slouží jako doplňková interní kontrola; povinné jsou výše uvedené výstupy a diagnostiky.
 4. V paperu porovnat posteriorní intervaly ČR a EA. Rozdíl bodových odhadů bez překryvu intervalů neinterpretovat jako statisticky významný.
 
 ### Předem dohodnuté fallbacky
