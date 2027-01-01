@@ -53,7 +53,7 @@ Při integraci do kořene paperu proto:
    používají základní `tabular`, nikoli `booktabs`).
 5. Pro replikační přílohu vložte `\input{replication_appendix}` do sekce
    `\section{Přílohy}` (fragment má vlastní `\subsection{Technická
-   replikace}`). Místa označená `DOPLNIT – Osoba 2/4` musí před finálním
+   replikace}`). Místa označená `DOPLNIT – Osoba 4` musí před finálním
    překladem doplnit příslušné osoby.
 
 Použité labely:
@@ -74,8 +74,6 @@ generátory a seznam souborů. Obsah vychází z `README_REPLICATION.md` a
 
 Výslovně označená místa k doplnění:
 
-- **DOPLNIT – Osoba 2:** české modelové momenty, skript, počet replikací,
-  seed a výstupní soubor.
 - **DOPLNIT – Osoba 4:** EA odhad a EA modelové momenty, finální
   srovnávací výstupy, finální `paper.tex`, začlenění přílohy a finální
   prezentace/ZIP.

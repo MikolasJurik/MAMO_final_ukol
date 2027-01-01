@@ -1,0 +1,47 @@
+metric,value,p05,p95
+Model SD outputgap,1.9608,1.6682,2.4625
+Model SD inflationq,3.509,3.0836,4.8342
+Model SD interest,1.2234,1.0289,2.0938
+Model Autokorelace outputgap lag 1,0.8124,0.751,0.8784
+Model Autokorelace inflationq lag 1,0.72,0.6703,0.8454
+Model Autokorelace interest lag 1,0.9134,0.8744,0.9698
+"Model Corr(outputgap, inflationq)",0.1223,-0.0266,0.3814
+"Model Corr(outputgap, interest)",-0.3478,-0.5147,-0.1008
+"Model Corr(inflationq, interest)",0.5184,0.3607,0.7268
+Podil rozptylu outputgap: demand_,0.4737,0.2946,0.6295
+Podil rozptylu outputgap: inflation_,0.4278,0.2913,0.6204
+Podil rozptylu outputgap: interest_,0.0986,0.0545,0.1381
+Podil rozptylu inflationq: demand_,0.0305,0.0007,0.1512
+Podil rozptylu inflationq: inflation_,0.9196,0.7388,0.9967
+Podil rozptylu inflationq: interest_,0.0499,0.0025,0.116
+Podil rozptylu interest: demand_,0.1616,0.033,0.3375
+Podil rozptylu interest: inflation_,0.6996,0.4983,0.912
+Podil rozptylu interest: interest_,0.1388,0.0472,0.1967
+"Cov(outputgap, interest): demand_",0.2777,0.1851,0.4054
+"Cov(outputgap, interest): inflation_",-0.9301,-2.0259,-0.4234
+"Cov(outputgap, interest): interest_",-0.1819,-0.2907,-0.119
+Autokorelace soku demand_,0.7306,0.5972,0.7539
+Autokorelace soku inflation_,-0.3177,-0.3266,-0.2304
+Autokorelace soku interest_,-0.0415,-0.1379,0.1418
+"Corr soku inflation_, interest_",-0.5066,-0.5956,-0.3859
+Prispevek outputgap 2008Q2: demand_,3.2863,2.4671,3.8716
+Prispevek outputgap 2008Q2: inflation_,-0.1216,-0.4218,0.522
+Prispevek outputgap 2008Q2: interest_,1.1637,0.5175,1.6654
+Prispevek outputgap 2009Q2: demand_,-3.9893,-4.3183,-2.9603
+Prispevek outputgap 2009Q2: inflation_,0.0691,-1.3612,0.9104
+Prispevek outputgap 2009Q2: interest_,1.2944,0.6992,1.9452
+Prispevek outputgap 2012Q4: demand_,-2.9196,-3.3563,-2.5725
+Prispevek outputgap 2012Q4: inflation_,0.1369,-0.1215,0.7181
+Prispevek outputgap 2012Q4: interest_,1.2148,0.9134,1.5567
+Prispevek inflationq 2008Q1: demand_,1.2251,0.1967,2.3711
+Prispevek inflationq 2008Q1: inflation_,8.283,7.2465,9.9444
+Prispevek inflationq 2008Q1: interest_,0.9407,0.0994,1.4025
+Prispevek inflationq 2009Q3: demand_,-2.3881,-4.9717,-0.289
+Prispevek inflationq 2009Q3: inflation_,-2.7125,-3.7537,-0.1278
+Prispevek inflationq 2009Q3: interest_,1.703,0.5665,2.1172
+Prispevek inflationq 2012Q1: demand_,0.3409,-0.2271,0.863
+Prispevek inflationq 2012Q1: inflation_,2.71,1.8283,3.7614
+Prispevek inflationq 2012Q1: interest_,1.1111,0.5421,1.7172
+Monetarni sok 2008Q1 (v SD),-3.1405,,
+Monetarni sok 2008Q4 (v SD),1.4491,,
+Monetarni sok 2009Q1 (v SD),-3.0189,,

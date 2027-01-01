@@ -36,7 +36,7 @@ PAIRS = [("outputgap", "inflationq"), ("outputgap", "interest"), ("inflationq", 
 LABELS = {
     "outputgap": "Mezera výstupu (% odchylka HDP od trendu)",
     "inflationq": "Inflace (% ročně, sezónně očištěno)",
-    "interest": "Tříměsíční úroková sazba (% p.a.)",
+    "interest": "Úroková sazba 3M (% p.a.)",
 }
 
 COLOR = {"CZ": "#257de0", "EA": "#f47230"}  # barva patri ekonomice ve vsech grafech

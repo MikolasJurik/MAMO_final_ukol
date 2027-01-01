@@ -1,0 +1,72 @@
+%% Pracovni nahled casti Osoby 2, neni to finalni paper. Preambule je ze sablona/sablona.tex.
+\documentclass[12pt,a4paper,oneside,final]{article}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% ZAKLADNI NASTAVENI %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% Nastaveni kodovani
+\usepackage[utf8]{inputenc} 
+% \usepackage[cp1250]{inputenc} %% nastaveni pro Windows
+\usepackage[IL2]{fontenc} %% fonty vhodne pro sazbu ceskych a slovenskych dokumentu
+
+%% Nastaveni jazyka
+\usepackage[czech]{babel}
+% \usepackage[slovak]{babel} %% pro sazbu ve slovenstine
+% \usepackage[english]{babel} %% pro sazbu v anglictine
+
+%% Fonty
+\usepackage{mathptmx}  %% volne dostupny font Adobe Times Roman
+% \usepackage{bookman}
+% \usepackage{charter}
+% \usepackage{fourier}
+% \usepackage{mathpazo}
+% \usepackage{newcent}
+% \usepackage{palatino}
+% \usepackage{utopia}
+
+%% Baliky potrebne pro sazbu matematiky
+\usepackage{amssymb,amsthm,amsmath}
+\usepackage{bm}
+\usepackage{tabularx} %% vylepsene tabulky
+
+%% Balik nutny pro sablonu
+\usepackage{garfield} %% nacteni stylu sablony
+
+%% Vlastní definice
+\renewcommand\vec[1]{\ensuremath\boldsymbol{#1}} %% tucne vektory
+\newtheorem{veta}{Věta}[section]
+\swapnumbers
+\theoremstyle{definition}
+\newtheorem{definice}{Definice}
+\theoremstyle{remark}
+\newtheorem*{pozn}{Poznámka}
+\numberwithin{equation}{section}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% TITULNI STRANA %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\hypersetup{pdftitle={Náhled: části Osoby 2}}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Pracovní náhled: části Osoby 2}
+\end{center}
+
+\input{data}
+
+\section{Výsledky}
+\input{momenty_cr}
+\input{dekompozice_cr}
+
+\input{literatura}
+
+\appendix
+\section{Přílohy}
+\input{priloha_data}
+
+%% Tabulka Osoby 3, v nahledu jen kvuli odkazu. Do paperu ji vklada jeji sekce o odhadu.
+\input{posterior_cr}
+
+\end{document}

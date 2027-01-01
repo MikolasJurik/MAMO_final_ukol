@@ -93,14 +93,14 @@ rozpad zamítnutí podle důvodu neuvádí. Podle schválené
 specifikace D13 jsou priory zobecněné: u gamma/inv-gamma je horní hodnota
 pouze referenční a pravý ocas je volný.
 
-Pro modelové momenty se podle \texttt{PLAN.md} části 11.1 počítají
-nepodmíněné simulace při posteriorních průměrech; počet replikací a použitý
-seed musí být uvedeny zde:
-
-% DOPLNIT – Osoba 2: ceske modelove momenty, skript, pocet replikaci, seed,
-% pripadny burn-in a vystupni soubor.
-\textbf{DOPLNIT – Osoba 2:} české modelové momenty, skript, počet
-replikací, seed a výstupní soubor.
+České modelové momenty počítá skript \texttt{model\_moments\_cz.py}
+v~adresáři \texttt{results/CZ/moments/}. Jde o~přesné teoretické
+nepodmíněné momenty lineárního modelu při posteriorních průměrech, které
+na náhodném generátoru nezávisí (D20). Řešení modelu se shoduje s~uloženými
+výstupy Dynare 6.0 (směrodatné odchylky a~IRF, odchylka pod $10^{-6}$).
+Pásmo pro vzorky o~48 čtvrtletích vychází z~20\,000 replikací se seedem
+2012 a~burn-in 500 období. Výstupy jsou
+\texttt{cz\_model\_moments.csv} a~\texttt{cz\_model\_moments.tex}.
 
 % DOPLNIT – Osoba 4: modelove momenty eurozony, skript, pocet replikaci,
 % seed, pripadny burn-in a vystupni soubor.

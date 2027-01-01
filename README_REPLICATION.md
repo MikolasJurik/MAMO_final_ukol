@@ -270,20 +270,35 @@ návrhů, proto v repozitáři není uveden rozpad zamítnutí podle důvodu.
 Současné šablony a výsledky této specifikaci odpovídají, proto není nutný
 nový MCMC běh.
 
-### Modelové momenty — DOPLNIT
+### Modelové momenty
 
-Pro modelové momenty podle `PLAN.md` části 11.1 platí, že se počítají z
-nepodmíněné simulace při posteriorních průměrech a do replikační
-dokumentace se musí uvést **počet replikací a použitý seed**. Tyto údaje
-zatím v repozitáři nejsou:
+České modelové momenty (`PLAN.md`, část 11.1) počítá skript v Pythonu
+(numpy, scipy, pandas), Dynare není potřeba:
 
-- **DOPLNIT – Osoba 2:** české modelové momenty, použitý skript, počet
-  replikací, seed, případný burn-in a výstupní soubor.
+```bash
+python results/CZ/moments/model_moments_cz.py
+```
+
+- **Metoda:** přesné teoretické nepodmíněné momenty při posteriorních
+  průměrech z `results/CZ/posterior_mean.csv`, nikoli simulace
+  (`DECISIONS.md`, D20). Sloupec Model proto na seedu nezávisí.
+- **Doplňkové pásmo** (5. až 95. percentil na vzorcích o 48 čtvrtletích):
+  počet replikací 20 000, burn-in 500 období, seed 2012
+  (`numpy.random.default_rng`).
+- **Kontrola:** skript porovná směrodatné odchylky a IRF s uloženými
+  výstupy Dynare 6.0 a při neshodě nic neuloží; výsledek je v `checks.txt`.
+- **Výstupy** v `results/CZ/moments/`: `cz_model_moments.csv`,
+  `cz_model_moments.tex`, `checks.txt`.
+- **Podklady k interpretaci:** `results/CZ/moments/diagnostics_cz.py`
+  (`cz_diagnostics.csv`) a český graf dekompozice do paperu
+  `results/CZ/historical_decomposition/plot_decomposition_paper.py`.
+
+Pro eurozónu zbývá:
+
 - **DOPLNIT – Osoba 4:** modelové momenty eurozóny, použitý skript, počet
   replikací, seed, případný burn-in a výstupní soubor.
 
-Bez těchto podkladů nelze údaj o seedu a replikacích modelových momentů
-vymyslet; doplní se sem a do technické přílohy paperu.
+Údaje za eurozónu se doplní sem a do technické přílohy paperu.
 
 ## Seznam souborů a výstupů pro finální ZIP
 
@@ -309,7 +324,7 @@ Níže je průběžný manifest podle `PLAN.md` části 12.4. Položky označen�
 | `data_raw/` | zmrazená surová data a `download_log.json` | hotovo |
 | `data_transformed/` | `transform_data.py`, `data_moments.py`, `xx_obs.csv` a další výstupy | hotovo; finální kontrola Osoba 2/4 |
 | `results/calibrated/` | existuje | hotovo |
-| `results/CZ/` | existuje včetně `historical_decomposition/` a `latex/` | hotovo |
+| `results/CZ/` | existuje včetně `historical_decomposition/`, `moments/` a `latex/` | hotovo |
 | `results/EA/` | **DOPLNIT** – chybí EA odhad, momenty a dekompozice | Osoba 4 |
 | `results/robustness/` | existuje; vhodné přiložit pro replikaci M7 (není výslovně v seznamu 12.4) | Osoba 4 potvrdí zařazení |
 | `results/data/` | existuje – datové momenty, tabulka `data_moments.tex` a grafy | hotovo; finální kontrola Osoba 2/4 |
@@ -329,7 +344,6 @@ prostředí, extrakci parametrů, pořadí kroků, náhodné generátory a sezna
 souborů. Místa závislá na druhých osobách jsou v něm výslovně označena
 komentářem `DOPLNIT` a vlastníkem:
 
-- **DOPLNIT – Osoba 2:** seed a počet replikací českých modelových momentů.
 - **DOPLNIT – Osoba 4:** EA odhad a EA modelové momenty, finální srovnávací
   výstupy, finální `paper.tex` a začlenění přílohy, finální ZIP.
 - **Osoba 1:** finální jazyková a věcná kontrola textu přílohy a paperu.

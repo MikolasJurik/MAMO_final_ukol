@@ -23,6 +23,7 @@ Rozhodnutí, která doplňují nebo zpřesňují PLAN.md: co, proč a s jakým d
 | D17 | Seed při odhadech M5 a citlivostním odhadu M7 nebyl explicitně nastaven; Dynare 6 použilo výchozí `DynareRandomStreams.seed=0` (Octave: generátor `state`); inicializační cyklus tento seed mutuje, takže MCMC bloky startovaly ze stavů odpovídajících seedům 1 a 3 | platí; opraveno po auditu F-02; dokumentováno v `README_REPLICATION.md` a `Dynare/AUDIT.md`; nový MCMC běh není potřeba |
 | D18 | Normalizace IRF: Dynare `stoch_simul` vrací 1-SD šoky; všechny exportované `irfs.csv` se dělí posteriorním průměrem (resp. kalibrovaným) `stderr` daného šoku, takže představují jednotkové šoky; `*_peaks_sdshock.csv` = jednotkový IRF × posteriorní průměr SD | platí; opraveno po auditu F-01, bez nového MCMC běhu |
 | D19 | EA odhad přebírá beze změny technické nastavení D14 ze sdílené šablony `CGG99_estimation.mod` (`mode_compute=6`, `hessian`, `mh_replic=20000`); liší se jen data a výstupní složka přes režim `final_ea` runneru | platí; sdílená šablona zůstává s `cz_obs.csv`, výsledky EA zakládá až běh Osoby 4 |
+| D20 | Modelové momenty ČR jako přesné teoretické momenty (Python) místo simulace | navrhla Osoba 2, Osoba 4 potvrdí a použije stejný postup pro EA |
 
 Starší verze (CPI z OECD, repo sazba, MRO, HDP eurozóny v proměnlivém složení) je v historii gitu do commitu `d5859fb`.
 
@@ -151,3 +152,9 @@ Oprava: všechny exportované `irfs.csv` jsou při zápisu normalizovány na jed
 ## D19 Technické nastavení EA odhadu
 
 Šablona `Dynare/CGG99_estimation.mod` je jediná estimation-ready šablona pro ČR i EA a její `estimation` blok už obsahuje finální nastavení D14 (`mode_compute=6`, `MCMC_jumping_covariance='hessian'`, `mh_replic=20000`, `mh_nblocks=2`, `mh_drop=0.2`). EA odhad proto toto nastavení přebírá beze změny, aby byl srovnatelný s finálním M5 ČR (kritérium M5 v PLAN.md). Režim `final_ea` v `Dynare/run_estimation.m` mění jen datový soubor a výstupní složku: `datafile` přepisuje na `ea_obs.csv` pouze v dočasné pracovní kopii `.mod` a ukládá do `results/EA/`. Sdílená šablona zůstává s `cz_obs.csv` a pro EA se nemění; CZ režim `final` se pro EA nepoužívá. Samotný EA odhad (včetně založení `results/EA/`) zůstává úkolem Osoby 4; toto rozhodnutí žádný EA běh nespouští.
+
+## D20 Modelové momenty: teoretické místo simulovaných
+
+PLAN.md (část 11.1) počítá s nepodmíněnou simulací. Model je lineární, proto nepodmíněné momenty spočítáme přesně z Ljapunovovy rovnice; výsledek nezávisí na seedu ani počtu replikací a dlouhá simulace k němu konverguje. Skript `results/CZ/moments/model_moments_cz.py` používá posteriorní průměry M5 a řešení ověřuje proti uloženým výstupům Dynare 6.0 (směrodatné odchylky a IRF, tolerance 1e-6).
+
+Data mají jen 48 čtvrtletí, takže se od teoretických momentů mohou lišit i náhodou. Tabulka proto uvádí i 5. až 95. percentil momentů na simulovaných vzorcích stejné délky (20 000 replikací, seed 2012), počítaných stejnými odhady jako u dat (D7). Pásmo nezahrnuje nejistotu odhadu parametrů. Srovnatelnost vyžaduje stejný postup pro EA.

@@ -1,0 +1,10 @@
+moment,data,model,model_p05,model_p50,model_p95
+SD outputgap,2.0533,1.9608,1.2933,1.8206,2.5214
+SD inflationq,2.5353,3.509,2.5074,3.3729,4.4728
+SD interest,1.2319,1.2234,0.7269,1.1245,1.629
+Autokorelace outputgap lag 1,0.915,0.8124,0.5814,0.7633,0.8655
+Autokorelace inflationq lag 1,0.4328,0.72,0.4817,0.68,0.8047
+Autokorelace interest lag 1,0.8815,0.9134,0.7733,0.8769,0.9296
+"Corr(outputgap, inflationq)",0.5221,0.1223,-0.1924,0.1777,0.4987
+"Corr(outputgap, interest)",0.366,-0.3478,-0.6035,-0.3181,0.0528
+"Corr(inflationq, interest)",0.2152,0.5184,0.2749,0.5081,0.6834

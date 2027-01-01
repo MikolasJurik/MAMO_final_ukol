@@ -1,0 +1,9 @@
+Nejvetsi absolutni odchylka od Dynare 6.0 (tolerance 1e-6):
+  SD, kalibrovany model: 2.4e-14
+  SD, bez hybridnich clenu: 4.7e-15
+  IRF, kalibrovany model: 5.7e-14
+  IRF, bez hybridnich clenu: 7.1e-15
+  IRF, odhad CR: 9.2e-11
+Dlouha simulace vs. teorie, 9 momentu (200 x 20000, tolerance 0.02): 2.6e-03
+Vlastni cisla reseni: 0.6703, 0.8633, 0.8633
+OVERALL: PASS

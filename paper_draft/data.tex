@@ -1,0 +1,90 @@
+% !TEX root = nahled.tex
+%% Sekce Data (CR i eurozona). Autor: Osoba 2, revident: Osoba 4.
+%% Obsahuje \section. Obrazky: images/data_series.pdf.
+%% Odkazuje na obr:sa_nsa v priloha_data.tex.
+
+\section{Data}
+\label{sec:data}
+
+Model odhadujeme na~čtvrtletních řadách mezery výstupu, inflace a~krátkodobé úrokové sazby za~období 2001Q1--2012Q4 (48~pozorování). Vzorek končí rokem 2012, protože ČNB v~listopadu 2012 snížila repo sazbu na~technickou nulu a~o~rok později začala používat kurzový závazek~\cite{cnb_zavazek}. Taylorovo pravidlo by její politiku dál nepopisovalo. Kvůli srovnatelnosti volíme stejné období i~pro~eurozónu.
+
+\subsection{Zdroje a~transformace}
+\label{sec:transformace}
+
+Všechny použité řady pocházejí z~webu Eurostatu~\cite{eurostat}, obě ekonomiky zpracováváme stejným postupem popsaným dále.
+
+\begin{table}[htb]
+\centering
+\caption{Použité datové řady. \textbf{Zdroj:} Eurostat.}
+\label{tab:zdroje}
+\small
+\begin{tabular}{lllll}
+\hline
+\textbf{Ukazatel} & \textbf{Tabulka} & \textbf{Česká republika} & \textbf{Eurozóna} & \textbf{Frekvence} \\
+\hline
+Reálný HDP & \texttt{namq\_10\_gdp} & mil. Kč (2020) & mil. EUR (2020) & čtvrtletní \\
+HICP & \texttt{prc\_hicp\_midx} & 2015 = 100 & 2015 = 100 & měsíční \\
+Tříměsíční sazba & \texttt{irt\_st\_m} & 3M PRIBOR & 3M EURIBOR & měsíční \\
+\hline
+\end{tabular}
+\end{table}
+
+\textbf{Mezera výstupu} je cyklická složka logaritmu reálného HDP z~Hodrickova--Prescottova filtru~\cite{hodrick1997} s~$\lambda = 1600$:
+\begin{equation}
+outputgap_t = 100 \cdot \left( \ln Y_t - \tau_t \right),
+\label{eq:outputgap}
+\end{equation}
+kde $Y_t$ je sezónně očištěný reálný HDP a~$\tau_t$ jeho trend. Filtr počítáme na~delším období 2000Q1--2019Q4, protože na~koncích řady je odhad trendu nejméně přesný. Za~eurozónu používáme pevné složení dvanácti zemí (EA12). V~proměnlivém složení by HDP při~vstupu nových členů skokově vzrostl a~mohlo by tak dojít ke~zkreslení odhadů.
+
+\textbf{Inflace} je anualizovaná mezičtvrtletní změna harmonizovaného indexu spotřebitelských cen (HICP):
+\begin{equation}
+inflationq_t = 400 \cdot \left( \ln P^{SA}_t - \ln P^{SA}_{t-1} \right),
+\label{eq:inflation}
+\end{equation}
+kde $P^{SA}_t$ je čtvrtletní průměr sezónně očištěného indexu. K~odstranění sezónnosti byla použita metoda X-13ARIMA-SEATS~\cite{x13}, F-test po~očištění sezónnost nenachází (p-hodnota 0,73 pro~Českou republiku a~0,97 pro~eurozónu). Obě verze inflace porovnává Obrázek~\ref{obr:sa_nsa} v~příloze.
+
+\textbf{Úroková sazba} je čtvrtletní průměr tříměsíční sazby PRIBOR, resp. EURIBOR v~procentech ročně.
+
+Od~každé řady odečítáme její průměr za~období odhadu, protože model pracuje s~odchylkami od~ustáleného stavu. Modelovým proměnným řady odpovídají vztahy \texttt{outputgap}~$= x_t$, \texttt{inflationq}~$= 4\pi_t$ a~\texttt{interest}~$= 4i_t$.
+
+\subsection{Vývoj a~datové momenty}
+
+Hospodářský cyklus byl v~obou ekonomikách silně sladěný (Obrázek~\ref{obr:data_series}), korelace mezer výstupu dosahuje 0,92. Český cyklus měl větší výkyvy, krizový propad byl ale podobně hluboký ($-2{,}6$~\% v~České republice a~$-2{,}8$~\% v~eurozóně).
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=.85\textwidth]{images/data_series.pdf}
+\caption{Transformované řady pro~Českou republiku a~eurozónu, 2001Q1--2012Q4, před~centrováním. \textbf{Zdroj:} Eurostat; vlastní výpočty.}
+\label{obr:data_series}
+\end{figure}
+
+Česká inflace kolísala přibližně dvakrát více než evropská (Tabulka~\ref{tab:data_moments}). Nejvíce se odlišuje první čtvrtletí 2008 s~12,6~\%, kdy se zvýšila snížená sazba DPH i~regulované ceny~\cite{csu2008}. Bez~něj by směrodatná odchylka klesla z~2,54 na~2,05~p.b. Druhý skok v~prvním čtvrtletí 2012 (6,4~\%) souvisí s~dalším zvýšením DPH~\cite{cnb2012}.
+
+\begin{table}[htb]
+\centering
+\caption{Datové momenty, Česká republika a~eurozóna, 2001Q1--2012Q4. \textbf{Zdroj:} Eurostat; vlastní výpočty.}
+\label{tab:data_moments}
+\small
+\begin{tabular}{lrrrrrr}
+\hline
+ & \multicolumn{3}{c}{\textbf{Česká republika}} & \multicolumn{3}{c}{\textbf{Eurozóna}} \\
+ & Mezera & Inflace & Sazba & Mezera & Inflace & Sazba \\
+\hline
+Průměr & $0{,}06$ & $2{,}28$ & $2{,}54$ & $0{,}07$ & $2{,}10$ & $2{,}52$ \\
+Směrodatná odchylka & $2{,}05$ & $2{,}54$ & $1{,}23$ & $1{,}43$ & $1{,}14$ & $1{,}39$ \\
+Minimum & $-2{,}56$ & $-1{,}13$ & $0{,}58$ & $-2{,}76$ & $-1{,}40$ & $0{,}20$ \\
+Maximum & $4{,}34$ & $12{,}64$ & $5{,}41$ & $3{,}33$ & $4{,}75$ & $4{,}98$ \\
+Autokorelace (lag 1) & $0{,}92$ & $0{,}43$ & $0{,}88$ & $0{,}89$ & $0{,}36$ & $0{,}89$ \\
+\hline
+\multicolumn{7}{l}{\emph{Korelace}} \\
+Mezera výstupu & $1$ & $0{,}52$ & $0{,}37$ & $1$ & $0{,}51$ & $0{,}66$ \\
+Inflace &  & $1$ & $0{,}22$ &  & $1$ & $0{,}15$ \\
+Úroková sazba &  &  & $1$ &  &  & $1$ \\
+\hline
+\end{tabular}
+
+\smallskip
+{\footnotesize Pozn.: Řady před centrováním, 48 čtvrtletí. Mezera výstupu v~\% odchylky od~HP trendu, inflace anualizovaná mezičtvrtletní v~\%, sazba 3M PRIBOR/3M EURIBOR v~\% p.a.}
+\end{table}
+
+Mezera výstupu a~sazba jsou v~obou ekonomikách velmi setrvačné, inflace mnohem méně. Ekonomiky se liší hlavně vazbou sazby na~hospodářský cyklus: její korelace s~mezerou výstupu činí v~eurozóně 0,66, v~České republice jen 0,37.
