@@ -1,0 +1,93 @@
+====================================================================
+BLOK OSOBY 2: DATA ČR A EUROZÓNY (3 minuty)
+Projekt: NK_CGG99 – srovnání ČR a eurozóny (vzorek 2001Q1–2012Q4)
+Slidy: final_prezentace/osoba2_slidy.pptx (slidy 1–3, záloha 4–5)
+Zdroje: paper_draft/data.tex,
+        results/data/cz_data_moments.csv, ea_data_moments.csv,
+        results/data/robustness_moments.csv, DECISIONS.md (D2–D11)
+====================================================================
+
+ROZVRŽENÍ ČASU
+- Slide 1: Zdroje a transformace ......................... ~0:50
+- Slide 2: Vývoj proměnných .............................. ~0:45
+- Slide 3: Datové momenty ................................ ~0:50
+Celkem: zhruba 2:25, zbytek do 3 minut je rezerva
+
+--------------------------------------------------------------------
+SLIDE 1 – Data: obě ekonomiky z Eurostatu (~0:50)
+--------------------------------------------------------------------
+Mluvený text:
+„Model pracuje se třemi proměnnými: mezerou výstupu, inflací a
+krátkodobou úrokovou sazbou. Pro obě ekonomiky je bereme z Eurostatu
+a zpracováváme stejným postupem, takže srovnáváme stejně definované
+ukazatele.
+
+Mezeru výstupu získáme z reálného HDP Hodrickovým-Prescottovým
+filtrem. Za eurozónu bereme pevné složení dvanácti zemí, protože v
+proměnlivém složení by HDP při vstupu každé nové země uměle skočil.
+Inflaci počítáme z harmonizovaného indexu HICP. Ten Eurostat sezónně
+očištěný nemá, očišťujeme ho proto sami metodou X-13. Úrokovou
+sazbou je tříměsíční PRIBOR a EURIBOR.
+
+Odhadujeme na letech 2001 až 2012. V listopadu 2012 snížila ČNB repo
+sazbu na technickou nulu a o rok později začala používat kurzový
+závazek, takže by Taylorovo pravidlo její politiku dál
+nepopisovalo.“
+
+--------------------------------------------------------------------
+SLIDE 2 – Sladěný cyklus, ale volatilnější česká inflace (~0:45)
+--------------------------------------------------------------------
+Mluvený text:
+„Tady jsou výsledné řady, modře Česko a oranžově eurozóna.
+
+Vlevo je mezera výstupu. Obě ekonomiky se pohybují téměř společně,
+korelace je 0,92. Český cyklus má větší výkyvy, před krizí mezera
+přesáhla 4 procenta. Krizový propad byl ale podobně hluboký, v obou
+případech necelá 3 procenta pod trendem.
+
+U inflace je rozdíl největší. Česká má dva výrazné skoky, v prvním
+čtvrtletí 2008 a 2012. V obou případech se zvyšovala DPH, v roce
+2008 k tomu rostly i regulované ceny.
+
+Vpravo jsou úrokové sazby. Před krizí v obou ekonomikách rostly, po
+ní klesl EURIBOR rychleji a hlouběji než PRIBOR.“
+
+--------------------------------------------------------------------
+SLIDE 3 – Sazba sleduje cyklus těsněji v eurozóně (~0:50)
+--------------------------------------------------------------------
+Mluvený text:
+„Stejné srovnání v číslech. Směrodatná odchylka inflace je v Česku
+2,5 procentního bodu, v eurozóně 1,1. Část rozdílu způsobuje skok z
+roku 2008, bez něj by česká hodnota klesla zhruba na 2.
+
+Setrvačnost je naopak podobná. Mezera výstupu a sazba jsou velmi
+setrvačné, inflace mnohem méně.
+
+Liší se ale vazba sazby na hospodářský cyklus. V eurozóně
+je korelace 0,66, v Česku jen 0,37. Samotná data neřeknou,
+jestli za tím je jiné měnové pravidlo, nebo jiné šoky. Na to
+potřebujeme odhadnutý model.
+
+Stejné momenty proto počítáme i z modelu a k jejich srovnání s daty
+se vrátíme ve výsledcích. Teď předávám slovo k odhadu.“
+
+--------------------------------------------------------------------
+ZÁLOŽNÍ SLIDY (jen k dotazům)
+--------------------------------------------------------------------
+- Slide 4: proč inflaci sezónně očišťujeme (před očištěním a po něm)
+- Slide 5: tříměsíční sazby a sazby centrálních bank
+
+--------------------------------------------------------------------
+POZNÁMKA PRO OSOBU 4 (INTEGRACE DO DECKU)
+- Slidy jsou v šabloně MUNI ECON, grafy jsou nativní a dají se upravit
+  přímo v PowerPointu. Mluvený text je i v poznámkách slidů.
+- České modelové momenty a dekompozice do tohoto bloku nepatří, podle
+  PLAN.md (12.3) je prezentuje Osoba 4. Podklady:
+  1) srovnání data vs. model: paper_draft/momenty_cr.tex
+     hlavní sdělení: korelace mezery výstupu a sazby je v datech 0,37,
+     v modelu -0,35; SD mezery 2,05 vs. 1,96, SD sazby 1,23 vs. 1,22
+  2) dekompozice: paper_draft/dekompozice_cr.tex, graf
+     results/CZ/historical_decomposition/graphs/hist_decomposition_paper.png
+     hlavní sdělení: mezeru výstupu určuje poptávka (-4,0 p.b. v 2009Q2),
+     inflaci nabídka (8,3 z 10,4 p.b. v 2008Q1)
+====================================================================
