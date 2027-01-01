@@ -707,11 +707,13 @@ Tato funkce však současně přepisuje `options_.DynareRandomStreams.seed`
 na právě zvolený seed (`posterior_sampler_initialization.m:299`). Při
 výchozím seedu 0 a dvou blocích (`mh_nblocks=2`) tedy první blok startuje
 ze seedu `0+1=1` (čímž se hodnota změní na 1) a druhý blok ze seedu
-`1+2=3`, nikoli 2. Bitově to potvrzují `record.InitialSeeds` v
+`1+2=3`, nikoli 2. Zaznamenané počáteční stavy RNG `record.InitialSeeds` v
 `results/CZ/metropolis/CGG99_estimation_mh_history_0.mat` a
 `results/robustness/fix_sigma_e/metropolis/CGG99_estimation_mh_history_0.mat`
-(blok 1 odpovídá seedu 1, blok 2 seedu 3); řetězce tedy startovaly ze
-stavů odpovídajících seedům 1 a 3.
+odpovídají seedům 1 a 3 (blok 1 seedu 1, blok 2 seedu 3); bitovou shodu
+těchto stavů se stavy generovanými v GNU Octave 8.4.0 po nastavení seedu
+1 a 3 ověřují `Dynare/test_m5.m` a `Dynare/test_latex_section.m`. Řetězce
+tedy startovaly ze stavů odpovídajících seedům 1 a 3.
 Přesná reprodukce stejných draws je proto vázaná na stejné prostředí
 GNU Octave 8.4.0 + Dynare 6.0. V MATLABu Dynare při výchozím nastavení
 používá generátor `mt19937ar`, takže výsledky budou statisticky shodné,

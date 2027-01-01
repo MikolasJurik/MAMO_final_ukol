@@ -132,7 +132,7 @@ fprintf(fid, 'Minimum ESS (celkem) & %s \\\\\n', fmt_cz(str2double(ess{1}), 1));
 fprintf(fid, '\\hline\n');
 fprintf(fid, '\\end{tabular}\n');
 fprintf(fid, '\\par\\smallskip\n');
-fprintf(fid, '\\parbox{0.92\\textwidth}{\\footnotesize Pozn.: Diagnostika odpovídá odhadu M5 s 20\\,000 iteracemi na blok a dropem 0,2. Dynare 6.0 nativně neukládá návratové kódy $\\texttt{info}(1)$ jednotlivých MCMC návrhů, proto tabulka neobsahuje rozpad zamítnutí podle důvodu. Podle schválené specifikace D13 jsou priory zobecněné: u gamma/inv-gamma je \\texttt{p3} posunem nosiče, horní hodnota je pouze referenční a pravý ocas je volný.}\n');
+fprintf(fid, '\\parbox{0.92\\textwidth}{\\footnotesize Pozn.: Diagnostika odpovídá odhadu M5 s 20\\,000 iteracemi na blok a dropem 0,2. Dynare 6.0 nativně neukládá návratové kódy $\\texttt{info}(1)$ jednotlivých MCMC návrhů, proto tabulka neobsahuje rozpad zamítnutí podle důvodu. Podle schválené specifikace D13 jsou priory zobecněné: u gamma/inv-gamma je \\texttt{p3} posunem nosiče, horní hodnota je pouze referenční a pravý ocas je volný. Gewekeho pár je parametr $\\times$ řetězec (8 parametrů $\\times$ 2 řetězce = 16 párů); pár je problematický, pokud alespoň 2 ze 4 variant (bez taperu a s taperem 4/8/15) mají $p < 0{,}05$; limit je 25\\,\\%% párů.}\n');
 fprintf(fid, '\\end{table}\n');
 fclose(fid);
 

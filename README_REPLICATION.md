@@ -155,7 +155,7 @@ v dočasné pracovní kopii, nakopíruje `data_transformed/ea_obs.csv` a
 ukládá do `results/EA/`. Sdílená šablona zůstává s `cz_obs.csv`
 (neměnit ji pro EA) a CZ režim `final` se pro EA nepoužívá.
 Překročení referenčních horních hodnot u EA draws vykazovat stejným
-způsobem jako u ČR (podíl draws mimo nominální rozsah).
+způsobem jako u ČR (podíl draws mimo referenční rozsah, tj. nad referenční horní hodnotou).
 
 ### 5. LaTeX výstupy a testy
 
