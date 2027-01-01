@@ -37,9 +37,10 @@ Mluvený text:
 „Odhad české ekonomiky staví na čtvrtletních datech za období
 2001Q1 až 2012Q4, tedy na 48 pozorováních pro mezeru výstupu,
 anualizovanou inflaci a anualizovanou tříměsíční úrokovou sazbu.
-Parametry setrvačnosti theta, phi a diskontní faktor beta necháváme
-fixní podle původního modelu Clarida–Galí–Gertler, aby se odhad
-soustředil na přenosový mechanismus a měnové pravidlo. Pro odhad
+Parametry setrvačnosti theta, phi a diskontní faktor beta přebíráme
+z dodaného souboru NK_CGG99, tedy z MacroMod implementace modelu
+Clarida–Galí–Gertler, aby se odhad soustředil na přenosový mechanismus
+a měnové pravidlo. Pro odhad
 přepisujeme obecné pravidlo do standardního Taylorova pravidla s
 vyhlazováním sazby a v IS křivce používáme kladný parametr sigma_e.
 Důležité je, že dlouhodobou reakci na inflaci phi_pi neomezujeme
@@ -86,7 +87,7 @@ SLIDE 3 — Posteriorní výsledky ČR a Taylorův princip (~1:15)
 --------------------------------------------------------------------
 Body na slide:
 - Hlavní posteriorní průměry (90 % HPD v závorce):
-  - lambda  = 0,0159  (0,0017; 0,0333)  — nižší než prior 0,0244
+  - lambda  = 0,0159  (0,0017; 0,0333)  — prakticky neidentifikováno; HPD zahrnuje prior 0,0244
   - sigma_e = 0,1610  (0,1146; 0,2044)  — výrazně pod kalibrací 6,25
   - rho_r   = 0,9014  (0,8764; 0,9269)  — vysoké vyhlazování sazeb
   - phi_pi  = 1,0278  (0,6790; 1,2891)  — Taylorův princip? NEJASNÉ
@@ -114,10 +115,13 @@ Body na slide:
 - Doporučený vizuál: posterior_cr.tex + prior_posterior.pdf
 
 Mluvený text:
-„Z pohledu ekonomické interpretace ukazuje finální odhad ČR mírně
-plošší Phillipsovu křivku s lambdou 0,016 a výrazně nižší citlivost
-IS křivky na reálnou sazbu sigma_e 0,16 oproti původní kalibraci
-6,25. Vyhlazování úrokové sazby je vysoké, rho_r vychází kolem 0,90.
+„Z pohledu ekonomické interpretace vychází bodový odhad sklonu
+Phillipsovy křivky lambda 0,016, ale tento parametr je daty prakticky
+neidentifikován: posteriorní směrodatná odchylka se rovná priorní a
+90% interval 0,002 až 0,033 zahrnuje priorní průměr 0,024. Sklon
+Phillipsovy křivky proto z odhadu neinterpretujeme. Citlivost IS křivky
+na reálnou sazbu je sigma_e 0,16 oproti původní kalibraci 6,25.
+Vyhlazování úrokové sazby je vysoké, rho_r vychází kolem 0,90.
 Pro naši výzkumnou otázku je klíčový parametr phi_pi: jeho průměr je
 1,03, ale devadesátiprocentní HPD interval sahá od 0,68 do 1,29 a
 tedy zahrnuje jedničku. Bod optimalizace leží na hranici determinace,

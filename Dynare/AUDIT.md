@@ -499,8 +499,10 @@ dolní posun nosiče (podpora `[p3, Inf)`), pravý ocas je záměrně volný a
 horní hodnoty z PLAN.md jsou pouze referenční. U beta (`rho_r`) jsou
 `p3/p4` koncovými body skutečné podpory [0.30, 0.98]. Střední hodnoty a SD
 prioru zůstávají zadané hodnoty `p1/p2`. MCMC návrhy navíc omezuje
-`prior_bounds(..., prior_trunc=1e-10)`. Pole LB/UB v `estimated_params`
-jsou pouze optimalizační meze pro hledání módu, nikoli podpora prioru.
+`prior_bounds(..., prior_trunc=1e-10)`. Pole LB/UB nejsou v šablonách zadána
+(`estim_params_` má `init=NaN`, `lb=-Inf`, `ub=+Inf`); pokud se v Dynare
+zadají, slouží pouze jako optimalizační meze pro hledání módu, nikoli jako
+podpora prioru.
 Podrobně viz D13. Výsledek `sd_demand` = 5,69 ve `fix_sigma_e` je proto v
 rámci schváleného prioru přípustný.
 
