@@ -118,6 +118,7 @@ audit_txt = fileread(fullfile(root, 'Dynare', 'AUDIT.md'));
 audit_tokens = {
     'x', 'i', 'pi', 'interest', 'inflation', 'inflationq', 'outputgap', ...
     'demand_', 'inflation_', 'interest_', '(6.1)', '(6.2)', ...
+    '(6.6)', '\frac{1}{\phi^{IS}_{CGG}}g_t', ...
     '2.0443', '0.3528', 'priors', 'sigma = -6.25', ...
     'D13', 'schválené specifikace', 'zobecněných', 'volný pravý ocas'
 };
@@ -130,6 +131,13 @@ end
 if ~isempty(strfind(audit_txt, 'nominální horní mez')) || ...
         ~isempty(strfind(audit_txt, 'Dynare neumí vynutit'))
     fprintf('FAIL: AUDIT.md obsahuje starou nepravdivou formulaci D13\n');
+    failures = failures + 1;
+end
+% Citace CGG (6.6): musi obsahovat faktor 1/phi^IS u g_t; stary prepis bez
+% nej (prvni retezec) ani prosty 1/\phi (druhy, MacroMod phi = 0.48) nesmi byt.
+if ~isempty(strfind(audit_txt, '\gamma_x x_{t-1}+g_t')) || ...
+        ~isempty(strfind(audit_txt, '\frac{1}{\phi}g_t'))
+    fprintf('FAIL: AUDIT.md obsahuje chybny prepis (6.6) bez 1/phi^{IS}\n');
     failures = failures + 1;
 end
 

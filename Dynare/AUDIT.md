@@ -187,9 +187,11 @@ interest_t =
 Toto pravidlo je obecné zpětně/dopředu hledící pravidlo MacroModu s
 vyhlazováním úrokové sazby. Není to přímo optimální pravidlo (6.6) z
 Clarida et al. (1999), str. 1693,
-\(i_t=\gamma_\pi\mathbb{E}_t\pi_{t+1}+\gamma_x x_{t-1}+g_t\); CGG (6.6)
-slouží v paperu jako teoretická motivace pravidla, nikoli jako jeho
-přesná specifikace.
+\(i_t=\gamma_\pi\mathbb{E}_t\pi_{t+1}+\gamma_x x_{t-1}+\frac{1}{\phi^{IS}_{CGG}}g_t\),
+kde \(\phi^{IS}_{CGG}\) je sklon IS křivky z (6.1) (v MacroModu
+\(-\sigma\), viz §2.1 a §2.3), nikoli parametr `phi` z Phillipsovy křivky
+(6.2); CGG (6.6) slouží v paperu jako teoretická motivace pravidla,
+nikoli jako jeho přesná specifikace.
 
 ### 3.1 Dlouhodobé reakce původního pravidla
 
