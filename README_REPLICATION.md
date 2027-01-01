@@ -62,6 +62,9 @@ octave --no-gui --eval "run('Dynare/run_estimation.m')"
 # M5: finalni odhad CR podle D14 (results/CZ/; cca 38 minut)
 octave --no-gui --eval "estimation_mode='final'; run('Dynare/run_estimation.m')"
 
+# EA finalni odhad podle D14 (Osoba 4; results/EA/; plny beh; viz nize)
+octave --no-gui --eval "estimation_mode='final_ea'; run('Dynare/run_estimation.m')"
+
 # M5: konvergencni diagnostika a graficke vystupy
 octave --no-gui --eval "run('Dynare/analyze_m5.m')"
 
@@ -142,8 +145,16 @@ restriktivní monetární šok v t=1 záporná (endogenní reakce pravidla, viz
 `interest(1) > 0`).
 
 EA odhad (Osoba 4) používá stejnou šablonu `Dynare/CGG99_estimation.mod`,
-stejnou specifikaci priorů `p3/p4` podle D13 a stejný `prior_trunc`;
-překročení referenčních horních hodnot u EA draws vykazuje stejným
+stejnou specifikaci priorů `p3/p4` podle D13, stejný `prior_trunc` a
+stejné technické nastavení D14 jako finální M5 ČR (`mode_compute=6`,
+`MCMC_jumping_covariance='hessian'`, `mh_replic=20000`, `mh_nblocks=2`,
+`mh_drop=0.2`), aby byly odhady srovnatelné (PLAN, kritérium M5).
+Liší se jen datový soubor a výstupní složka: režim `final_ea` runneru
+`Dynare/run_estimation.m` přepíše `datafile` na `ea_obs.csv` pouze
+v dočasné pracovní kopii, nakopíruje `data_transformed/ea_obs.csv` a
+ukládá do `results/EA/`. Sdílená šablona zůstává s `cz_obs.csv`
+(neměnit ji pro EA) a CZ režim `final` se pro EA nepoužívá.
+Překročení referenčních horních hodnot u EA draws vykazovat stejným
 způsobem jako u ČR (podíl draws mimo nominální rozsah).
 
 ### 5. LaTeX výstupy a testy

@@ -33,7 +33,7 @@
 
 ### Pravidla spolupráce
 
-- Osoba 3 vytvoří jediný vzorový estimation soubor. Osoba 4 jej pro eurozónu pouze zkopíruje a změní datový soubor a výstupní složku.
+- Osoba 3 vytvoří jediný vzorový estimation soubor. Osoba 4 jej pro eurozónu pouze zkopíruje a změní datový soubor a výstupní složku. V praxi přes režim `final_ea` v `Dynare/run_estimation.m`: sdílená šablona zůstává s `cz_obs.csv`, runner přepíše `datafile` jen v dočasné pracovní kopii a ukládá do `results/EA/`; CZ režim `final` se pro EA nepoužívá.
 - Osoba 2 dodá česká data dříve, než Osoba 4 začne s daty EA, aby bylo možné ověřit transformace na českém vzorku.
 - Osoba 1 píše teorii paralelně od prvního dne; nečeká na výsledky odhadu.
 - Každá osoba reviduje minimálně jednu sekci napsanou jinou osobou.
@@ -349,6 +349,8 @@ Poznámky:
 - `mh_replic = 20000`, `mh_nblocks = 2`, `mh_drop = 0,2`;
 - šablona `Dynare/CGG99_estimation.mod` (kopie v `results/CZ/`);
 - priors a rovnice podle této části; použity jsou schválené zobecněné priory podle D13.
+
+EA odhad (Osoba 4) startuje ze stejné šablony a stejného nastavení D14 jako M5 ČR (včetně `mode_compute=6` a `hessian`); liší se jen datový soubor (`ea_obs.csv`) a výstupní složka (`results/EA/`), řešené režimem `final_ea` runneru. Sdílená šablona se pro EA nemění.
 
 3. Pro každou ekonomiku uložit:
    - log optimization;

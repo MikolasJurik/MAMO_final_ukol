@@ -22,8 +22,11 @@
 //
 // Data: datafile='cz_obs.csv' je relativni k pracovni slozce, ve ktere
 // se Dynare spousti. Run_estimation.m tam kopiruje data_transformed/cz_obs.csv.
-// Pro EA se zkopiruje tento soubor a zmeni se datafile na 'ea_obs.csv'
-// (a vystupni slozka v run skriptu).
+// Pro EA (Osoba 4) se pouzije stejny soubor se stejnym nastavenim D14;
+// rezim 'final_ea' v run_estimation.m prepise datafile jen v docasne
+// pracovni kopii na 'ea_obs.csv', nakopiruje data_transformed/ea_obs.csv
+// a ulozi vystupy do results/EA/. Sdilenou sablonu pro EA nemennit
+// (kopie v results/CZ musi zustat bitove shodna s touto sablonou).
 //**************************************************************************
 
 var x i pi

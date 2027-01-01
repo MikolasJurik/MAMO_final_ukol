@@ -9,9 +9,15 @@
 %   M5 finalni beh (mh_replic=20000):
 %     octave --no-gui --eval "estimation_mode='final'; run('Dynare/run_estimation.m')"
 %
+%   EA finalni beh podle D14 (Osoba 4; stejne technicke nastaveni jako
+%   M5 CR, jina data a vystupni slozka):
+%     octave --no-gui --eval "estimation_mode='final_ea'; run('Dynare/run_estimation.m')"
+%
 % Vystupy:
 %   M4: results/CZ/m4_test/
 %   M5: results/CZ/ (finalni vysledky; M4 zustava v results/CZ/m4_test/)
+%   EA: results/EA/ (final_ea; sdilena sablona zustava s cz_obs.csv,
+%        datafile se prepise jen v docasne pracovni kopii)
 
 this_file = mfilename('fullpath');
 if isempty(this_file)
@@ -27,6 +33,9 @@ end
 estimation_mode = lower(estimation_mode);
 is_m4 = strcmp(estimation_mode, 'm4');
 is_final = ~is_m4;
+% Datovy soubor v data_transformed/ a v pracovni kopii .mod (datafile=...).
+% Vychozi CZ; prepisuje jen case 'final_ea'. Sdilena sablona se nemeni.
+data_file_name = 'cz_obs.csv';
 
 switch estimation_mode
     case 'm4'
@@ -39,6 +48,15 @@ switch estimation_mode
         mh_replic_target = 20000;
         mod_file_name = 'CGG99_estimation.mod';
         summary_txt_name = 'm5_summary.txt';
+    case 'final_ea'
+        % EA finalni odhad (Osoba 4): stejne D14 nastaveni jako 'final'
+        % (mode_compute=6, hessian, mh_replic=20000, mh_nblocks=2,
+        % mh_drop=0.2 v CGG99_estimation.mod), jen ea_obs.csv a results/EA.
+        out_dir = fullfile(root, 'results', 'EA');
+        mh_replic_target = 20000;
+        mod_file_name = 'CGG99_estimation.mod';
+        summary_txt_name = 'm5_ea_summary.txt';
+        data_file_name = 'ea_obs.csv';
     case 'fix_sigma_e'
         out_dir = fullfile(root, 'results', 'robustness', 'fix_sigma_e');
         mh_replic_target = 20000;
@@ -94,22 +112,26 @@ if exist(log_file, 'file'), delete(log_file); end
 log_fid = fopen(log_file, 'w');
 fprintf(log_fid, 'Spusteno: %s\nModel: Dynare/%s\nRezim: %s (mh_replic=%d)\n', ...
         datestr(now), mod_file_name, estimation_mode, mh_replic_target);
-fprintf(log_fid, 'Data: data_transformed/cz_obs.csv\n');
+fprintf(log_fid, 'Data: data_transformed/%s\n', data_file_name);
 
 t_start = tic;
 old_dir = pwd;
 try
-    % Nacist .mod a pro M4 zmenit jen mh_replic; ostatni nastaveni zustava.
+    % Nacist .mod a pro M4 zmenit jen mh_replic; pro EA ('final_ea')
+    % zmenit jen datafile v docasne pracovni kopii. Ostatni nastaveni
+    % (vcetne D14 mode_compute=6/hessian) zustava podle sablony.
     mod_txt = fileread(fullfile(dynare_dir, mod_file_name));
     if mh_replic_target ~= 20000
         mod_txt = strrep(mod_txt, 'mh_replic=20000', ...
                          sprintf('mh_replic=%d', mh_replic_target));
     end
+    mod_txt = strrep(mod_txt, sprintf('datafile=''%s''', 'cz_obs.csv'), ...
+                     sprintf('datafile=''%s''', data_file_name));
     fid = fopen(fullfile(work_dir, 'CGG99_estimation.mod'), 'w');
     fwrite(fid, mod_txt);
     fclose(fid);
-    copyfile(fullfile(root, 'data_transformed', 'cz_obs.csv'), ...
-             fullfile(work_dir, 'cz_obs.csv'));
+    copyfile(fullfile(root, 'data_transformed', data_file_name), ...
+             fullfile(work_dir, data_file_name));
 
     cd(work_dir);
     % Plny vystup Dynare ulozit do estimation.log (evalc funguje v Octave i MATLABu).
@@ -160,8 +182,10 @@ try
             if exist(dst_graphs, 'dir'), rmdir(dst_graphs, 's'); end
             copyfile(src_graphs, dst_graphs);
         end
-        % Kopie pouzite estimation sablony pro handover.
-        copyfile(fullfile(dynare_dir, mod_file_name), ...
+        % Kopie pouzite estimation sablony pro handover: pracovni kopie
+        % (u 'final_ea' obsahuje datafile='ea_obs.csv'; u 'final' je
+        % obsahove totozna se sdilenou sablonou).
+        copyfile(fullfile(work_dir, 'CGG99_estimation.mod'), ...
                  fullfile(out_dir, mod_file_name));
     end
 
