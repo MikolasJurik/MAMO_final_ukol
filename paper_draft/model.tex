@@ -1,0 +1,228 @@
+% Cast Osoby 1: Model a hybridni rozsireni (sekce 3 paperu podle PLAN.md 12.1)
+
+\section{Teoretický model a hybridní rozšíření}
+\label{sec:model}
+
+Výchozím analytickým rámcem práce je malý třírovnicový novokeynesiánský DSGE model uzavřené
+ekonomiky podle Claridy, Galího a Gertlera (1999) \cite{Clarida1999}, konkrétně jeho hybridní
+verze ze sekce~6 původního článku (str.~1691), distribuovaná v databázi MacroMod jako soubor
+\texttt{NK\_CGG99.mod} \cite{Wieland2009}. Model abstrahuje od kapitálu, zahraničního
+obchodu i finančních zprostředkovatelů a soustředí se na vzájemnou interakci tří agregátních
+veličin: mezery výstupu, inflace a nominální úrokové sazby.
+
+\subsection{Ekonomická motivace tří rovnic a hybridní specifikace}
+\label{subsec:motivace-rovnic}
+
+Dynamika modelu je v souladu s původním souborem \texttt{NK\_CGG99.mod} popsána třemi
+klíčovými vztahy:
+
+\begin{enumerate}
+    \item \textbf{Hybridní IS křivka (poptávková strana):} Vychází z log-linearizované
+    Eulerovy podmínky mezičasové optimalizace spotřeby reprezentativní domácnosti. Vyšší
+    očekávaná reálná úroková sazba $(i_t - \mathbb{E}_t\pi_{t+1})$ zvyšuje motivaci k
+    odkladu spotřeby do budoucnosti a tlumí současnou mezeru výstupu $x_t$. V čistě dopředné
+    verzi závisí $x_t$ výlučně na očekávané budoucí mezeře výstupu $\mathbb{E}_t x_{t+1}$ a
+    reálné sazbě; hybridní verze podle Claridy et al. (1999, rovnice~6.1) doplňuje vážený
+    průměr minulé a očekávané budoucí mezery výstupu s vahou setrvačnosti $\theta \in [0,1)$:
+    \begin{equation}
+        x_t = -\sigma_e\bigl(i_t - \mathbb{E}_t\pi_{t+1}\bigr)
+        + \theta x_{t-1} + (1-\theta)\mathbb{E}_t x_{t+1} + \varepsilon^d_t,
+        \label{eq:is-hybrid}
+    \end{equation}
+    kde $\varepsilon^d_t$ (v Dynare \texttt{demand\_}) označuje exogenní poptávkový šok.
+    Parametr $\sigma_e > 0$ měří citlivost mezery výstupu na čtvrtletní reálnou úrokovou
+    sazbu. V původním souboru \texttt{NK\_CGG99.mod} je tento koeficient zapsán přímo se
+    záporným znaménkem jako $\sigma = -6{,}25$ (tj. $+\sigma(i_t - \mathbb{E}_t\pi_{t+1})$).
+    Pro bayesovský odhad používáme ekvivalentní zápis s kladným parametrem $\sigma_e = -\sigma$,
+    takže kalibrovaná hodnota $\sigma_e = 6{,}25$ je algebraicky totožná s původním souborem.
+
+    \item \textbf{Hybridní novokeynesiánská Phillipsova křivka (nabídková strana):} Vychází z
+    cenotvorby monopolisticky konkurenčních firem při Calvově cenové rigiditě \cite{Calvo1983},
+    kdy každé čtvrtletí může cenu optimalizovat jen část firem. Kladná mezera výstupu $x_t$
+    zvyšuje reálné mezní náklady a tlačí čtvrtletní inflaci $\pi_t$ vzhůru se sklonem
+    $\lambda > 0$ (vyšší cenová rigidita znamená nižší hodnotu $\lambda$). Hybridní rozšíření
+    podle Claridy et al. (1999, rovnice~6.2) kombinuje dopředná inflační očekávání
+    $\mathbb{E}_t\pi_{t+1}$ (diskontovaná faktorem $\beta$) s minulou inflací $\pi_{t-1}$ s
+    vahou $\varphi \in [0,1)$:
+    \begin{equation}
+        \pi_t = \lambda x_t + \varphi \pi_{t-1}
+        + (1-\varphi)\beta\mathbb{E}_t\pi_{t+1} + \varepsilon^s_t,
+        \label{eq:nkpc-hybrid}
+    \end{equation}
+    kde $\varepsilon^s_t$ (v Dynare \texttt{inflation\_}) je nabídkový (nákladový,
+    \textit{cost-push}) šok zachycující změny mezních nákladů a přirážek nad rámec mezery
+    výstupu.
+
+    \item \textbf{Pravidlo měnové politiky (Taylorovo pravidlo):} Uzavírá model popisem
+    reakce centrální banky na inflaci a hospodářský cyklus. Všechny tři exogenní šoky
+    ($\varepsilon^d_t$, $\varepsilon^s_t$, $\varepsilon^m_t$) jsou v souladu s původním
+    souborem \texttt{NK\_CGG99.mod} modelovány jako sériově nekorelovaný bílý šum
+    (odpovídající $\mu = \rho = 0$ v Clarida et al. 1999, str.~1691).
+\end{enumerate}
+
+Je důležité zdůraznit, že hybridní členy $\theta x_{t-1}$ v rovnici~\eqref{eq:is-hybrid} a
+$\varphi \pi_{t-1}$ v rovnici~\eqref{eq:nkpc-hybrid} \emph{nejsou} odvozeny ze základního
+mikroekonomického optimalizačního problému uvedeného v sekci~\ref{sec:odvozeni}. Jde o
+empiricky motivované rozšíření zavedené autory modelu \cite{Clarida1999} v sekci~6
+(str.~1691), které v redukované formě zachycuje setrvačnost spotřeby (např. formování zvyků či
+náklady přizpůsobení) a částečnou indexaci cen na minulou inflaci. Při volbě
+$\theta = \varphi = 0$ se model redukuje zpět na čistě dopřednou základní verzi
+(\textit{baseline}); dopad tohoto zjednodušení zkoumáme v analýze robustnosti v
+sekci~\ref{sec:robustnost}.
+
+\subsection{Přeparametrizace pravidla měnové politiky a jednotky modelu}
+\label{subsec:pravidlo}
+
+Struktura IS křivky~\eqref{eq:is-hybrid} a hybridní Phillipsovy
+křivky~\eqref{eq:nkpc-hybrid} zůstává v celé práci beze změny. V původním souboru
+\texttt{NK\_CGG99.mod} jsou k čtvrtletním endogenním proměnným $x_t$, $\pi_t$ a $i_t$
+definovány pomocné (Modelbase) proměnné:
+\begin{align}
+    \texttt{outputgap}_t &= x_t, \\
+    \texttt{inflationq}_t &= 4\pi_t, \\
+    \texttt{interest}_t &= 4i_t,
+\end{align}
+kde $\texttt{inflationq}_t$ představuje anualizovanou čtvrtletní inflaci a
+$\texttt{interest}_t$ anualizovanou nominální úrokovou sazbu (v procentních bodech ročně).
+Původní soubor definuje rovněž čtyřčtvrtletní kumulativní inflaci
+$\texttt{inflation}_t = \pi_t + \pi_{t-1} + \pi_{t-2} + \pi_{t-3}$, ta však do žádné ze tří
+modelových rovnic nevstupuje; měnové pravidlo reaguje přímo na anualizovanou čtvrtletní
+inflaci $\texttt{inflationq}_t$.
+
+V kalibrovaném souboru z MacroModu (po extrakci koeficientů z
+\texttt{NK\_CGG99\_results.mat}) má obecné pravidlo měnové politiky tvar
+\begin{equation}
+    \texttt{interest}_t = 0{,}8103\,\texttt{interest}_{t-1}
+    + 0{,}3878\,\texttt{inflationq}_t
+    + 0{,}9657\,\texttt{outputgap}_t
+    - 0{,}8988\,\texttt{outputgap}_{t-1}
+    + \varepsilon^m_t,
+    \label{eq:rule-mmb}
+\end{equation}
+což implikuje dlouhodobou reakci na inflaci
+$\phi_\pi^{\mathrm{LR}} = 0{,}3878 / (1 - 0{,}8103) \approx 2{,}04$ a dlouhodobou reakci na
+mezeru výstupu $\phi_y^{\mathrm{LR}} = (0{,}9657 - 0{,}8988) / (1 - 0{,}8103) \approx 0{,}35$.
+Toto pravidlo slouží výhradně pro ověřovací kalibrovanou simulaci a jako vodítko pro
+nastavení apriorních středních hodnot.
+
+Pro bayesovský odhad na datech ČR a eurozóny provádíme jedinou technickou úpravu: obecné
+pravidlo~\eqref{eq:rule-mmb} přeparametrizujeme na standardní vyhlazené Taylorovo pravidlo
+bez zpožděné mezery výstupu:
+\begin{equation}
+    \texttt{interest}_t = \rho_r\,\texttt{interest}_{t-1}
+    + (1 - \rho_r)\bigl(\phi_\pi\,\texttt{inflationq}_t + \phi_y\,\texttt{outputgap}_t\bigr)
+    + \varepsilon^m_t,
+    \label{eq:taylor-est}
+\end{equation}
+kde $\rho_r \in (0,1)$ zachycuje stupeň vyhlazování úrokové sazby, $\phi_\pi$ měří
+dlouhodobou reakci nominální sazby na anualizovanou inflaci, $\phi_y$ dlouhodobou reakci na
+mezeru výstupu a $\varepsilon^m_t$ (v Dynare \texttt{interest\_}) je anualizovaný monetární
+šok (v procentních bodech p.a.). V této specifikaci lze přímo testovat \textbf{Taylorův
+princip} ve formě $\phi_\pi > 1$: zvýší-li centrální banka při nárůstu inflace o jeden
+procentní bod nominální sazbu dlouhodobě o více než jeden procentní bod, vzroste reálná
+úroková sazba a prostřednictvím IS křivky~\eqref{eq:is-hybrid} tlumí poptávku i inflaci.
+Obecnější podmínkou jednoznačnosti a stability řešení (determinace) v hybridním modelu je
+zobecněný Taylorův princip
+\begin{equation}
+    \mathrm{GTP} = \phi_\pi + \phi_y\frac{(1-\varphi)(1-\beta)}{4\lambda} > 1,
+    \label{eq:gtp}
+\end{equation}
+který zohledňuje i nepřímý stabilizační účinek reakce na mezeru výstupu $\phi_y$.
+
+\subsection{Upozornění na kolizi značení}
+\label{subsec:kolize}
+
+V původním článku Claridy, Galího a Gertlera (1999) \cite{Clarida1999} jsou některé řecké
+symboly použity v různých sekcích v rozdílném významu a liší se rovněž od názvů parametrů v
+souboru \texttt{NK\_CGG99.mod}. Pro zamezení záměny platí v této práci následující konvence:
+\begin{itemize}
+    \item $\theta$ označuje váhu zpožděné mezery výstupu v hybridní IS
+    křivce~\eqref{eq:is-hybrid} (parametr \texttt{theta} v \texttt{.mod}, odpovídající
+    $\theta$ v CGG rovnici~6.1); pravděpodobnost nezměny ceny v Calvově mechanismu proto v
+    sekci~\ref{sec:odvozeni} označujeme symbolem $\omega$ (v CGG rovnici~2.2 byla značena
+    $\theta$).
+    \item $\varphi$ označuje váhu minulé inflace v hybridní Phillipsově
+    křivce~\eqref{eq:nkpc-hybrid} (parametr \texttt{phi} v \texttt{.mod}, odpovídající
+    $\varphi$ v CGG rovnici~6.2).
+    \item $\sigma_e > 0$ označuje citlivost mezery výstupu na reálnou sazbu v IS křivce
+    (v CGG rovnicích~2.1 a~6.1 značena $\phi$, v \texttt{NK\_CGG99.mod} zapsána se záporným
+    znaménkem jako $\sigma = -\sigma_e$).
+\end{itemize}
+
+\subsection{Přehled proměnných, parametrů a zjednodušení modelu}
+\label{subsec:tabulky-zjednoduseni}
+
+Přehled všech endogenních, pomocných a exogenních proměnných modelu včetně jejich jednotek a
+přiřazení k pozorovatelným datovým řadám z Eurostatu (sjednoceným pro obě ekonomiky dle
+dohodnuté metodiky) uvádí tabulka~\ref{tab:promenne}. Přehled kalibrovaných a odhadovaných
+parametrů včetně jejich ekonomického významu, hodnot a zdrojů shrnuje
+tabulka~\ref{tab:parametry}.
+
+\begin{table}[htbp]
+\centering
+\caption{Přehled proměnných modelu \texttt{NK\_CGG99} a jejich datových protějšků.}
+\label{tab:promenne}
+\small
+\begin{tabularx}{\textwidth}{l l l X}
+\hline
+\textbf{Proměnná} & \textbf{Kód v Dynare} & \textbf{Jednotky} & \textbf{Význam a pozorovatelná řada (ČR / EA)} \\
+\hline
+$x_t$ & \texttt{x}, \texttt{outputgap} & \% odchylka & Mezera výstupu; pozorována jako $100\times$ cyklická složka HP filtru ($\lambda=1600$) z log reálného HDP (Eurostat \texttt{namq\_10\_gdp}, SA; pro EA pevné složení EA12), centrováno na 2001Q1--2012Q4. \\
+$\pi_t$ & \texttt{pi} & \% za čtvrtletí & Čtvrtletní míra inflace (vstupuje do IS a Phillipsovy křivky). \\
+$4\pi_t$ & \texttt{inflationq} & p.b. p.a. & Anualizovaná čtvrtletní inflace; pozorována jako $400\,\Delta\ln\mathrm{HICP}$ z měsíčního HICP (Eurostat \texttt{prc\_hicp\_midx}, sezónně očištěno X-13ARIMA-SEATS), centrováno. \\
+$i_t$ & \texttt{i} & \% za čtvrtletí & Čtvrtletní nominální úroková sazba (vstupuje do IS křivky). \\
+$4i_t$ & \texttt{interest} & \% p.a. & Anualizovaná krátká sazba; pozorována jako čtvrtletní průměr 3M PRIBOR (ČR) a 3M EURIBOR (EA) (Eurostat \texttt{irt\_st\_m}), centrováno. \\
+$\varepsilon^d_t$ & \texttt{demand\_} & \% HDP & Exogenní poptávkový šok v IS křivce (bílý šum). \\
+$\varepsilon^s_t$ & \texttt{inflation\_} & p.b. za čtvrtletí & Exogenní nabídkový (cost-push) šok v Phillipsově křivce (bílý šum). \\
+$\varepsilon^m_t$ & \texttt{interest\_} & p.b. p.a. & Exogenní monetární šok v Taylorově pravidle (bílý šum). \\
+\hline
+\end{tabularx}
+\par\smallskip
+\parbox{0.96\textwidth}{\footnotesize Pozn.: Pomocná proměnná \texttt{inflation} (čtyřčtvrtletní kumulativní inflace) je v původním \texttt{NK\_CGG99.mod} deklarována, ale v rovnicích modelu se nepoužívá. Všechny tři pozorovatelné řady (\texttt{outputgap}, \texttt{inflationq}, \texttt{interest}) jsou před vstupem do Dynare centrovány na nulový průměr nad základním vzorkem 2001Q1--2012Q4.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Přehled kalibrovaných a odhadovaných parametrů modelu.}
+\label{tab:parametry}
+\small
+\begin{tabularx}{\textwidth}{l X l l l}
+\hline
+\textbf{Parametr} & \textbf{Ekonomický význam} & \textbf{Režim / rozdělení} & \textbf{Hodnota (průměr; SD)} & \textbf{Zdroj / podpora} \\
+\hline
+$\beta$ & Diskontní faktor domácností a firem & kalibrován & $0{,}9913$ & CGG / MacroMod ($r \approx 3{,}5\,\%$ p.a.) \\
+$\theta$ & Setrvačnost mezery výstupu (IS) & kalibrován & $0{,}44$ & CGG (1999) / MacroMod \\
+$\varphi$ & Váha minulé inflace (Phillipsova kř.) & kalibrován & $0{,}48$ & CGG (1999) / MacroMod \\
+\hline
+$\lambda$ & Sklon Phillipsovy křivky & gamma & $0{,}0244$; $0{,}012$ & MacroMod; $p_3=0{,}001$ (ref. $0{,}12$) \\
+$\sigma_e$ & Citlivost IS na reálnou sazbu ($-\sigma$) & gamma & $6{,}25$; $3{,}00$ & MacroMod; $p_3=0{,}1$ (ref. $20$) \\
+$\rho_r$ & Vyhlazování úrokové sazby & beta & $0{,}81$; $0{,}05$ & MacroMod; $[0{,}30;\, 0{,}98]$ \\
+$\phi_\pi$ & Dlouhodobá reakce na inflaci & gamma & $2{,}00$; $0{,}60$ & $\phi_\pi^{\mathrm{LR}}\approx 2{,}04$; $p_3=0{,}05$ (ref. $5{,}0$) \\
+$\phi_y$ & Dlouhodobá reakce na mezeru výst. & gamma & $0{,}50$; $0{,}35$ & $\phi_y^{\mathrm{LR}}\approx 0{,}35$; $p_3=0$ (ref. $3{,}0$) \\
+$\mathrm{sd}_{demand}$ & SD poptávkového šoku (\texttt{demand\_}) & inv. gamma & $0{,}63$; $0{,}30$ & MacroMod; $p_3=0{,}01$ (ref. $3{,}0$) \\
+$\mathrm{sd}_{supply}$ & SD nabídkového šoku (\texttt{inflation\_}) & inv. gamma & $0{,}40$; $0{,}20$ & MacroMod; $p_3=0{,}01$ (ref. $2{,}0$) \\
+$\mathrm{sd}_{monetary}$ & SD monetárního šoku (\texttt{interest\_}) & inv. gamma & $0{,}40$; $0{,}20$ & literatura; $p_3=0{,}01$ (ref. $2{,}0$) \\
+\hline
+\end{tabularx}
+\par\smallskip
+\parbox{0.96\textwidth}{\footnotesize Pozn.: Diskontní faktor je přesně $\beta = 0{,}9913258984 = 1/(1+0{,}035/4)$. Pro ČR i eurozónu jsou použita shodná zobecněná apriorní rozdělení: u gamma a inverzní gamma udává $p_3$ dolní posun nosiče (pravý ocas zůstává volný a hodnoty v závorce jsou referenční), u beta tvoří uvedený interval skutečnou podporu rozdělení. Parametr $\phi_\pi$ není zdola omezen jedničkou, aby bylo možné testovat Taylorův princip.}
+\end{table}
+
+Zvolený třírovnicový rámec přináší transparentnost a dobrou srovnatelnost mezi ekonomikami,
+avšak opírá se o řadu podstatných teoretických zjednodušení, která je nutné mít na zřeteli při
+interpretaci výsledků:
+\begin{itemize}
+    \item \textbf{Uzavřená ekonomika:} Model nezahrnuje zahraniční obchod, zahraniční poptávku
+    ani směnný kurz. V případě malé otevřené ekonomiky, jakou je Česká republika, tak
+    abstrahuje od kurzového kanálu měnové politiky a importovaných cenových šoků (tato
+    abstrakce je však pro účely porovnání se standardním modelem uzavřené ekonomiky vědomou
+    součástí metodiky projektu).
+    \item \textbf{Absence kapitálu a investic:} Produkce využívá výhradně práci; v ekonomice
+    neexistuje akumulace fyzického kapitálu ani investiční poptávka.
+    \item \textbf{Absence trhu práce, mezd a finančního sektoru:} Model neobsahuje mzdové
+    rigidity, nezaměstnanost ani bankovní zprostředkování či úvěrové frikce, a nedokáže tak
+    endogenně rozlišit mezi měnověpolitickou sazbou a rizikovou prémií mezibankovního trhu.
+    \item \textbf{Nepozorovatelnost mezery výstupu:} Potenciální produkt není přímo měřitelný;
+    mezera výstupu $x_t$ je proto externě aproximována pomocí HP filtru, což zavádí závislost
+    odhadu na zvolené filtrační metodě.
+\end{itemize}

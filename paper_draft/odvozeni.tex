@@ -1,0 +1,223 @@
+% Cast Osoby 1: Odvozeni FOC a log-linearizace (sekce 4 paperu podle PLAN.md 12.1)
+
+\section{Odvození podmínek prvního řádu a log-linearizace}
+\label{sec:odvozeni}
+
+Tato sekce představuje mikroekonomické základy základní (čistě dopředné) verze
+novokeynesiánského modelu podle Claridy, Galího a Gertlera (1999) \cite{Clarida1999} a
+Galího (2008) \cite{Gali2008}. Podrobně odvozujeme optimalizační problém reprezentativní
+domácnosti až k log-linearizované IS křivce a ve zkrácené podobě ukazujeme odvození
+novokeynesiánské Phillipsovy křivky z cenotvorby firem při Calvově cenové rigiditě. V
+závěru sekce vymezujeme přechod k odhadované hybridní verzi modelu.
+
+\subsection{Optimalizační problém domácností a odvození IS křivky}
+\label{subsec:foc-domacnosti}
+
+Ekonomika je tvořena nekonečně žijící reprezentativní domácností, která v každém období $t$
+volí agregátní spotřebu $C_t$, nabídku práce $N_t$ a držbu bezrizikových jednoobdobních
+nominálních dluhopisů $B_t$ s cílem maximalizovat očekávanou diskontovanou hodnotu
+celoživotního užitku:
+\begin{equation}
+    \max_{\{C_t,\, N_t,\, B_t\}_{t=0}^{\infty}} \;
+    \mathbb{E}_0 \sum_{t=0}^{\infty} \beta^t
+    \left( \frac{C_t^{1-\sigma_c}}{1-\sigma_c} - \frac{N_t^{1+\eta}}{1+\eta} \right),
+    \label{eq:hh-obj}
+\end{equation}
+kde $\beta \in (0,1)$ je subjektivní diskontní faktor, $\sigma_c > 0$ je koeficient relativní
+averze k riziku (inverze mezičasové elasticity substituce spotřeby, tedy
+$\sigma_e = 1/\sigma_c$) a $\eta > 0$ je inverzní Frischova elasticita nabídky práce.
+
+Optimalizace probíhá za posloupnosti nominálních rozpočtových omezení v každém období $t$:
+\begin{equation}
+    P_t C_t + \frac{B_t}{1 + i_t} \le W_t N_t + B_{t-1} + \Pi_t,
+    \label{eq:hh-bc}
+\end{equation}
+kde $P_t$ je agregátní cenová hladina, $i_t$ je čtvrtletní nominální úroková sazba z
+dluhopisů koupených v období $t$ a splatných v období $t+1$, $W_t$ je nominální mzda a
+$\Pi_t$ jsou nominální zisky (dividendy) plynoucí z vlastnictví firem. (Pro vyloučení
+Ponziho her předpokládáme standardní podmínku transverzality.)
+
+Sestavíme-li Lagrangeovu funkci s multiplikátorem $\Lambda_t$ u rozpočtového omezení v období
+$t$:
+\begin{equation}
+    \mathcal{L} = \mathbb{E}_0 \sum_{t=0}^{\infty} \beta^t
+    \left[
+        \frac{C_t^{1-\sigma_c}}{1-\sigma_c} - \frac{N_t^{1+\eta}}{1+\eta}
+        + \Lambda_t \left( W_t N_t + B_{t-1} + \Pi_t - P_t C_t - \frac{B_t}{1+i_t} \right)
+    \right],
+    \label{eq:hh-lagrangian}
+\end{equation}
+dostaneme derivováním podle $C_t$, $N_t$ a $B_t$ podmínky prvního řádu (FOC):
+\begin{align}
+    \frac{\partial \mathcal{L}}{\partial C_t} = 0 &: \quad C_t^{-\sigma_c} = \Lambda_t P_t,
+    \label{eq:foc-c} \\
+    \frac{\partial \mathcal{L}}{\partial N_t} = 0 &: \quad N_t^{\eta} = \Lambda_t W_t,
+    \label{eq:foc-n} \\
+    \frac{\partial \mathcal{L}}{\partial B_t} = 0 &: \quad \frac{\Lambda_t}{1+i_t}
+    = \beta\,\mathbb{E}_t \Lambda_{t+1}.
+    \label{eq:foc-b}
+\end{align}
+
+Vyloučením multiplikátoru $\Lambda_t = C_t^{-\sigma_c}/P_t$ z rovnice~\eqref{eq:foc-c} do
+podmínek~\eqref{eq:foc-n} a~\eqref{eq:foc-b} získáme dva fundamentální vztahy:
+\begin{enumerate}
+    \item \textbf{Intratemporální podmínku nabídky práce:}
+    \begin{equation}
+        \frac{W_t}{P_t} = N_t^{\eta} C_t^{\sigma_c},
+        \label{eq:labor-supply}
+    \end{equation}
+    podle níž se reálná mzda v optimu rovná mezní míře substituce mezi volným časem a
+    spotřebou. Tato podmínka bude klíčová v sekci~\ref{subsec:foc-firmy} při vyjádření
+    reálných mezních nákladů pomocí mezery výstupu.
+
+    \item \textbf{Eulerovu podmínku pro spotřebu:}
+    \begin{equation}
+        C_t^{-\sigma_c} = \beta (1 + i_t)\,\mathbb{E}_t
+        \left( C_{t+1}^{-\sigma_c} \frac{P_t}{P_{t+1}} \right),
+        \label{eq:euler}
+    \end{equation}
+    která vyrovnává mezní užitek ze spotřeby dnes s očekávaným diskontovaným mezním užitkem
+    ze spotřeby zítra po zohlednění reálného výnosu dluhopisu $(1+i_t)P_t/P_{t+1}$.
+\end{enumerate}
+
+\subsubsection*{Log-linearizace Eulerovy podmínky a přechod k IS rovnici}
+
+Označíme-li hrubou inflaci $1 + \pi_{t+1} = P_{t+1}/P_t$ a malé písmeno jako logaritmickou
+odchylku proměnné od jejího deterministického ustáleného stavu (např.
+$\hat{c}_t = \ln(C_t / \bar{C})$, zatímco $\hat{i}_t = i_t - \bar{i}$ a
+$\hat{\pi}_t = \pi_t - \bar{\pi}$), lze Eulerovu rovnici~\eqref{eq:euler} v ustáleném stavu
+zapsat jako $1 = \beta(1 + \bar{r})$, kde $1 + \bar{r} = (1+\bar{i})/(1+\bar{\pi})$.
+Aplikací Taylorova rozvoje prvního řádu kolem ustáleného stavu (při využití aproximace
+$\ln(1+z) \approx z$) získáme log-linearizovanou Eulerovu rovnici:
+\begin{equation}
+    -\sigma_c \hat{c}_t = \hat{i}_t - \mathbb{E}_t \hat{\pi}_{t+1}
+    - \sigma_c \mathbb{E}_t \hat{c}_{t+1},
+\end{equation}
+což po úpravě a dosazení $\sigma_e = 1/\sigma_c$ dává:
+\begin{equation}
+    \hat{c}_t = \mathbb{E}_t \hat{c}_{t+1}
+    - \sigma_e \bigl(\hat{i}_t - \mathbb{E}_t \hat{\pi}_{t+1}\bigr).
+    \label{eq:euler-loglin}
+\end{equation}
+
+V uzavřené ekonomice bez kapitálu a investic platí rovnováha na trhu statků
+$Y_t = C_t + G_t$, kde $G_t$ představuje exogenní autonomní (vládní) výdaje. V
+log-linearizované podobě platí $\hat{y}_t = \hat{c}_t + \tilde{g}_t$ (případně v čistě
+soukromé ekonomice bez vládních výdajů přímo $\hat{y}_t = \hat{c}_t$, kde
+$\tilde{g}_t$ zachycuje autonomní poptávkové výkyvy). Dosazením do~\eqref{eq:euler-loglin}
+dostaneme dynamiku výstupu:
+\begin{equation}
+    \hat{y}_t = \mathbb{E}_t \hat{y}_{t+1}
+    - \sigma_e \bigl(\hat{i}_t - \mathbb{E}_t \hat{\pi}_{t+1}\bigr)
+    + (\tilde{g}_t - \mathbb{E}_t \tilde{g}_{t+1}).
+    \label{eq:y-is}
+\end{equation}
+Definujeme-li přirozenou (potenciální) úroveň produktu $\hat{y}_t^n$ jako výstup při plně
+pružných cenách a mezeru výstupu jako $x_t \equiv \hat{y}_t - \hat{y}_t^n$, odečteme
+od rovnice~\eqref{eq:y-is} její protějšek za pružných cen. Tím získáme standardní čistě
+dopřednou novokeynesiánskou IS křivku (Clarida et al. 1999, rovnice~2.1):
+\begin{equation}
+    x_t = -\sigma_e \bigl(i_t - \mathbb{E}_t \pi_{t+1}\bigr)
+    + \mathbb{E}_t x_{t+1} + g_t,
+    \label{eq:is-baseline}
+\end{equation}
+kde proměnné $i_t$ a $\pi_t$ od tohoto místa chápeme jako odchylky od ustáleného stavu a
+souhrnný poptávkový šok $g_t$ zachycuje kombinaci výkyvů autonomní poptávky a očekávaného
+růstu přirozeného produktu (odpovídá $\varepsilon^d_t$, resp. \texttt{demand\_} v modelu).
+
+\subsection{Cenotvorba firem a novokeynesiánská Phillipsova křivka}
+\label{subsec:foc-firmy}
+
+Nabídková strana sestává z kontinua monopolisticky konkurenčních firem $j \in [0,1]$, které
+vyrábějí diferencované statky agregované do finálního produktu pomocí Dixit--Stiglitzova
+agregátoru s elasticitou substituce $\epsilon > 1$. Každá firma $j$ čelí izoelastické
+poptávce $Y_t(j) = \bigl(P_t(j)/P_t\bigr)^{-\epsilon} Y_t$ a vyrábí podle lineární produkční
+funkce $Y_t(j) = A_t N_t(j)$, kde $A_t$ je agregátní produktivita. Reálné mezní náklady
+jsou stejné pro všechny firmy a činí $MC_t = (W_t / P_t) / A_t$.
+
+Cenová rigidita je modelována Calvovým mechanismem \cite{Calvo1983}: v každém období může
+svou cenu reoptimalizovat pouze náhodně vybraný podíl $(1-\omega)$ firem, zatímco zbývající
+podíl $\omega \in (0,1)$ ponechává svou cenu z minulého období beze změny.\footnote{Jak bylo
+uvedeno v sekci~\ref{subsec:kolize}, Clarida et al. (1999) v sekci~2 označují Calvovu
+pravděpodobnost symbolem $\theta$. Zde volíme symbol $\omega$, aby nedošlo ke kolizi s
+parametrem setrvačnosti IS křivky $\theta$ ze sekce~6 a souboru \texttt{NK\_CGG99.mod}.}
+Firma, která v období $t$ smí nastavit novou optimální cenu $P_t^*$, maximalizuje očekávanou
+diskontovanou současnou hodnotu budoucích zisků za všechna období, po která tato cena
+zůstane v platnosti:
+\begin{equation}
+    \max_{P_t^*} \; \mathbb{E}_t \sum_{k=0}^{\infty} \omega^k
+    Q_{t,t+k} \left[
+        P_t^* Y_{t+k|t} - P_{t+k}\, MC_{t+k}\, Y_{t+k|t}
+    \right],
+    \label{eq:firm-obj}
+\end{equation}
+kde $Q_{t,t+k} = \beta^k (C_{t+k}/C_t)^{-\sigma_c}(P_t/P_{t+k})$ je stochastický diskontní
+faktor a $Y_{t+k|t} = (P_t^*/P_{t+k})^{-\epsilon} Y_{t+k}$ je poptávka v období $t+k$ při
+ceně $P_t^*$. Podmínka prvního řádu podle $P_t^*$ dává:
+\begin{equation}
+    \mathbb{E}_t \sum_{k=0}^{\infty} \omega^k Q_{t,t+k}\, Y_{t+k|t}
+    \left( P_t^* - \frac{\epsilon}{\epsilon - 1} P_{t+k}\, MC_{t+k} \right) = 0,
+    \label{eq:firm-foc}
+\end{equation}
+kde $\mathcal{M} = \epsilon / (\epsilon - 1)$ je žádaná cenová přirážka nad mezní náklady
+při pružných cenách.
+
+Log-linearizací podmínky~\eqref{eq:firm-foc} kolem ustáleného stavu s nulovou inflací
+získáme optimální resetovanou cenu jako vážený průměr očekávaných budoucích cenových hladin
+a logaritmických odchylek reálných mezních nákladů $\widehat{mc}_{t+k}$:
+\begin{equation}
+    p_t^* = (1 - \omega\beta) \sum_{k=0}^{\infty} (\omega\beta)^k
+    \mathbb{E}_t \bigl( p_{t+k} + \widehat{mc}_{t+k} \bigr).
+    \label{eq:opt-price}
+\end{equation}
+Protože agregátní cenový index splňuje v log-linearizované formě vztah
+$p_t = \omega p_{t-1} + (1-\omega) p_t^*$, lze vyjádřit inflaci jako
+$\pi_t = p_t - p_{t-1} = (1-\omega)(p_t^* - p_{t-1})$. Spojením tohoto vztahu s
+kvazidiferencí rovnice~\eqref{eq:opt-price} dostaneme inflaci jako funkci reálných mezních
+nákladů:
+\begin{equation}
+    \pi_t = \beta \mathbb{E}_t \pi_{t+1}
+    + \frac{(1-\omega)(1-\omega\beta)}{\omega}\,\widehat{mc}_t.
+    \label{eq:nkpc-mc}
+\end{equation}
+
+V posledním kroku využijeme intratemporální podmínku nabídky práce~\eqref{eq:labor-supply},
+produkční funkci $\hat{y}_t = \hat{a}_t + \hat{n}_t$ a tržní rovnováhu. Log-linearizované
+reálné mezní náklady činí
+$\widehat{mc}_t = (\hat{w}_t - \hat{p}_t) - \hat{a}_t = \sigma_c \hat{c}_t + \eta \hat{n}_t - \hat{a}_t$.
+Protože v rovnováze s pružnými cenami platí $\widehat{mc}_t^n = 0$, odečtením pružnocenové
+rovnováhy plyne proporcionální vztah mezi reálnými mezními náklady a mezerou výstupu:
+\begin{equation}
+    \widehat{mc}_t = (\sigma_c + \eta)\, x_t.
+    \label{eq:mc-gap}
+\end{equation}
+Dosazením~\eqref{eq:mc-gap} do rovnice~\eqref{eq:nkpc-mc} a doplněním exogenního nákladového
+šoku $u_t$ (zachycujícího např. výkyvy přirážek či nákladů nesouvisejících s mezerou
+výstupu) získáme čistě dopřednou novokeynesiánskou Phillipsovu křivku (Clarida et al. 1999,
+rovnice~2.2):
+\begin{equation}
+    \pi_t = \beta \mathbb{E}_t \pi_{t+1} + \lambda x_t + u_t,
+    \qquad
+    \lambda \equiv \frac{(1-\omega)(1-\omega\beta)}{\omega}\,(\sigma_c + \eta).
+    \label{eq:nkpc-baseline}
+\end{equation}
+Sklon Phillipsovy křivky $\lambda$ je klesající funkcí parametru Calvovy cenové rigidity
+$\omega$: čím delší dobu nechávají firmy ceny fixní ($\omega \to 1$), tím je Phillipsova
+křivka plošší ($\lambda \to 0$) a inflace reaguje na výkyvy mezery výstupu slaběji.
+
+\subsection{Přechod k hybridní specifikaci modelu}
+\label{subsec:prechod-hybrid}
+
+Odvozené rovnice~\eqref{eq:is-baseline} a~\eqref{eq:nkpc-baseline} tvoří čistě dopředný
+základní model ($\theta = \varphi = 0$), v němž ekonomické veličiny reagují na šoky
+skokově a bez endogenní setrvačnosti. Empirická data však vykazují výraznou autokorelaci
+mezery výstupu i inflace a postupnou („hrbovitou“) odezvu na měnověpolitické šoky. Clarida,
+Galí a Gertler (1999, sekce~6, str.~1691) proto v aplikované části článku rozšiřují
+rovnice~\eqref{eq:is-baseline} a~\eqref{eq:nkpc-baseline} o zpětně hledící členy
+$\theta x_{t-1}$ a $\varphi \pi_{t-1}$, čímž vznikají hybridní rovnice~\eqref{eq:is-hybrid}
+a~\eqref{eq:nkpc-hybrid} použité v souboru \texttt{NK\_CGG99.mod}. Zatímco v pozdější
+literatuře lze takové členy mikroekonomicky motivovat formováním zvyků ve spotřebě a
+částečnou indexací cen neoptimalizujících firem na minulou inflaci, v samotném modelu
+\texttt{NK\_CGG99} jsou parametry $\theta = 0{,}44$ a $\varphi = 0{,}48$ zavedeny přímo v
+redukované lineární formě. Význam tohoto rozšíření pro dynamiku modelu ověřujeme srovnáním s
+čistě dopřednou verzí ($\theta = \varphi = 0$) v následující analýze robustnosti.

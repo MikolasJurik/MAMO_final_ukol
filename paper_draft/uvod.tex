@@ -1,0 +1,72 @@
+% Cast Osoby 1: Uvod a vyzkumna otazka (sekce 2 paperu podle PLAN.md 12.1)
+%
+% --- NAVRH ABSTRAKTU PRO INTEGRACI (doplnit finalni vysledky EA po odhadu Osoby 4) ---
+% \begin{abstract}
+% Tato práce porovnává reakci mezery výstupu, anualizované inflace a krátkodobé úrokové
+% sazby na monetární, poptávkový a nabídkový šok v České republice a v eurozóně pomocí
+% hybridního novokeynesiánského DSGE modelu Clarida--Galí--Gertler (1999) z databáze
+% MacroMod (\texttt{NK\_CGG99}). Model je odhadnut bayesovskou metodou (MCMC) na
+% čtvrtletních datech Eurostatu za období 2001Q1--2012Q4 za použití jednotné specifikace
+% a shodných apriorních rozdělení pro obě ekonomiky, aby bylo možné oddělit strukturální
+% rozdíly v cenové rigiditě a měnových pravidlech od odlišné velikosti šoků. Pro Českou
+% republiku výsledky ukazují silné vyhlazování úrokových sazeb ($\rho_r \approx 0{,}90$),
+% výrazně nižší citlivost mezery výstupu na reálnou sazbu ($\sigma_e \approx 0{,}16$), než
+% předpokládá původní kalibrace modelu, a neprůkazné potvrzení přímého Taylorova principu
+% ($P(\phi_\pi > 1) \approx 55\,\%$). [DOPLNIT 1--2 VĚTY O SROVNÁNÍ S EUROZÓNOU PO DOKONČENÍ
+% ODHADU EA.] Analýza robustnosti potvrzuje význam hybridních členů setrvačnosti i silné
+% napětí mezi původní kalibrací IS křivky a českými daty.
+% \end{abstract}
+% Klicova slova: DSGE model, Clarida--Galí--Gertler, měnová politika, Taylorův princip,
+% Česká republika, eurozóna, bayesovský odhad.
+% JEL kody: E31, E32, E52, E58.
+
+\section{Úvod a výzkumná otázka}
+\label{sec:uvod}
+
+Porovnání fungování transmisního mechanismu měnové politiky mezi malou ekonomikou s vlastní
+měnou a velkou měnovou unií patří k dlouhodobě diskutovaným tématům aplikované makroekonomie.
+Česká republika je obchodně i cyklicky úzce provázána s eurozónou, avšak na rozdíl od jejích
+členských států provádí Česká národní banka (ČNB) samostatnou měnovou politiku v režimu
+cílování inflace, zatímco Evropská centrální banka (ECB) nastavuje jednotné měnové podmínky
+pro heterogenní měnový blok. Z praktického hlediska má toto srovnání přímý přesah k debatě o
+nákladech případného vzdání se vlastní měnové politiky: pokud obě ekonomiky reagují na
+makroekonomické šoky srovnatelně, ztráta autonomního úrokového nástroje představuje menší
+stabilizační ztrátu, než pokud se v nich výrazně liší cenová rigidita, setrvačnost výstupu a
+inflace nebo nastavení měnověpolitických pravidel.
+
+Cílem této práce je srovnat reakci mezery výstupu, anualizované inflace a krátkodobé úrokové
+sazby na monetární, poptávkový a nabídkový šok v České republice a v eurozóně pomocí
+hybridního třírovnicového novokeynesiánského DSGE modelu podle Claridy, Galího a Gertlera
+(1999) \cite{Clarida1999}, implementovaného v databázi MacroMod jako model
+\texttt{NK\_CGG99} \cite{Wieland2009}. Aby byly výsledky obou ekonomik metodologicky
+srovnatelné, používáme totožnou strukturu rovnic, jednotný postup transformace dat z jednoho
+zdroje (Eurostat) a shodná apriorní rozdělení při bayesovském odhadu metodou Markov Chain
+Monte Carlo (MCMC).
+
+Analýza je zaměřena na tři propojené výzkumné otázky:
+\begin{enumerate}
+    \item Liší se reakce mezery výstupu a inflace na monetární, poptávkový a nabídkový šok v
+    České republice a v eurozóně?
+    \item Lze zjištěné rozdíly připsat odlišné cenové rigiditě, setrvačnosti ekonomiky a
+    odlišné reakci měnověpolitických pravidel ČNB a ECB?
+    \item Je odhadnutá dlouhodobá reakce měnové politiky na inflaci v obou ekonomikách
+    konzistentní s Taylorovým principem?
+\end{enumerate}
+
+Základní odhadované období pokrývá čtvrtletní data za roky 2001Q1--2012Q4 (48 pozorování).
+Tato volba zachycuje standardní režim úrokové měnové politiky v obou ekonomikách, včetně
+období hospodářského růstu před rokem 2008 i globální finanční krize 2008--2009, a zároveň se
+záměrně vyhýbá období po roce 2012, kdy krátkodobé sazby narazily na nulovou dolní mez (ZLB)
+a ČNB zavedla asymetrický kurzový závazek (2013--2017). V takovém režimu standardní lineární
+Taylorovo pravidlo přestává adekvátně popisovat měnovou politiku. Surové řady jsou však
+zpracovány na širším okně 2000Q1--2019Q4, aby se omezilo zkreslení koncových bodů při
+aplikaci Hodrick--Prescottova (HP) filtru a sezónního očištění.
+
+Struktura práce je následující. Sekce~\ref{sec:model} představuje teoretický rámec modelu
+\texttt{NK\_CGG99}, jeho hybridní rozšíření, přeparametrizaci pravidla pro odhad, přehled
+proměnných a parametrů i klíčová zjednodušení. Sekce~\ref{sec:odvozeni} odvozuje podmínky
+prvního řádu a log-linearizovanou podobu základní verze modelu pro sektor domácností a firem.
+Následující sekce popisují datovou sadu a její transformaci, bayesovský odhad, srovnání
+impulzních odezev, momentů a historickou šokovou dekompozici. Sekce~\ref{sec:robustnost}
+vyhodnocuje robustnost výsledků a shrnuje teoretická i datová omezení práce, a závěrečná
+sekce shrnuje hlavní zjištění ve vztahu k výzkumným otázkám.
